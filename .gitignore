@@ -1,1 +1,5 @@
 .DS_Store
+tmp
+generate/generated-tasks/*
+img/*
+__pycache__

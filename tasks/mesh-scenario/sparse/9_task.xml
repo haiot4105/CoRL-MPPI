@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<root>
+	<default_agent model_type="diff_drive" size="0.3" r_vis="30.0" v_max="1.0" v_min="-1.0" w_max="2.0" w_min="-2.0"/>
+	<agents number="4">
+		<agent id="0" s.x="0.6" s.y="3.0" s.th="0.0" g.x="3.0" g.y="0.6" g.th="0.0"/>
+		<agent id="1" s.x="3.0" s.y="3.0" s.th="0.0" g.x="0.6" g.y="0.6" g.th="0.0"/>
+		<agent id="2" s.x="0.6" s.y="0.6" s.th="0.0" g.x="3.0" g.y="3.0" g.th="0.0"/>
+		<agent id="3" s.x="3.0" s.y="0.6" s.th="0.0" g.x="0.6" g.y="3.0" g.th="0.0"/>
+	</agents>
+</root>
