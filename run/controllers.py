@@ -12,6 +12,8 @@ def get_controller_type(alg_params: BaseAlgParams) -> Optional[type]:
         return BaseController
     if alg_params.alg_name == "rl-base":
         return RLBaseController
+    if alg_params.alg_name == "synchronization":
+        return SynchronizationController
     else:
         return None
 
@@ -33,16 +35,55 @@ class BaseController:
         neighbours_sizes: npt.NDArray,
         goal_state: npt.NDArray,
     ) -> npt.NDArray:
-        pass
+        raise NotImplementedError
 
 
 State = namedtuple("State", ["agent_pos", "agent_vel", "goal_pos", "agent_angle"])
+
+class SyncParms(BaseAlgParams):
+    alg_name = "synchronization"
+
+
+
+class SynchronizationController(BaseController):
+    
+    def __init__(self, a_id: int):
+        self.a_id = a_id
+        self.agent_params = None
+        self.t = 0
+
+
+    def set_agent_params(self, agent_params: BaseAgentParams):
+        self.agent_params = agent_params
+
+    def set_alg_params(self, alg_params: BaseAlgParams):
+        pass
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+        
+        v = self.agent_params.v_max
+        w = self.agent_params.w_max
+
+        linear_speed = v * np.cos(0.05 * self.t)
+        angular_speed = w * np.cos(0.1 * self.t)
+
+        self.t += 1
+
+
+        return np.array([linear_speed, angular_speed], dtype=np.float64)
+
+
 
 class RLBaseParams(BaseAlgParams):
     alg_name = "rl-base"
 
 class RLBaseController(BaseController):
-    State = namedtuple("State", ["agent_pos", "agent_vel", "goal_pos", "agent_angle"])
     
     def __init__(self, a_id: int):
         self.a_id = a_id

@@ -205,7 +205,9 @@ def create_image(
         ax2.set_ylim((0, max_vel + 0.1 * max_vel))
         ax2.set_xlim((0, (len(steps_log) - 1) * dt))
         ax2.yaxis.set_ticks(np.arange(0, max_vel + 0.1 * max_vel, 0.2))
-        ax2.xaxis.set_ticks(np.arange(0, (len(steps_log) - 1) * dt, 1.0))
+        time_tick = 1.0 if (len(steps_log) - 1) * dt < 10 else (len(steps_log) - 1) * dt / 10
+
+        ax2.xaxis.set_ticks(np.arange(0, len(steps_log) * dt, time_tick))
         ax2.legend(
             ["Avg speed (all agents, by step)", "Avg speed (all agents, total)"],
             loc="lower left",
@@ -254,8 +256,8 @@ def create_animation(steps_log, goal_states, agents_params, exp_params, scale, s
     d.append(draw.Rectangle(0, 0, width, height, fill="#fff"))  # Background
 
     grid_step = scale * 2.5
-    x_grid = np.arange(-min_x * scale, width, grid_step)
-    y_grid = np.arange(-min_y * scale, height, grid_step)
+    x_grid = np.arange(min_x * scale, width, grid_step)
+    y_grid = np.arange(min_y * scale, height, grid_step)
 
     for x in x_grid:
         d.append(draw.Line(x, 0, x, height, stroke="lightgray", stroke_width=1))
