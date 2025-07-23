@@ -1,21 +1,23 @@
 from typing import Optional
 import numpy as np
 import numpy.typing as npt
-from manavlib.common.params import BaseAgentParams, BaseAlgParams
+from manavlib.common.params import BaseAgentParams, BaseAlgParams, DiffDriveAgentParams
 import onnxruntime as ort
 from collections import namedtuple
 
 
 
-def get_controller_type(alg_params: BaseAlgParams) -> Optional[type]:
+def get_controller_type(alg_params: BaseAlgParams) -> type:
     if alg_params.alg_name == "base":
         return BaseController
     if alg_params.alg_name == "rl-base":
         return RLBaseController
     if alg_params.alg_name == "synchronization":
         return SynchronizationController
+    if alg_params.alg_name == "const":
+        return ConstController
     else:
-        return None
+        return BaseController
 
 
 class BaseController:
@@ -23,10 +25,10 @@ class BaseController:
         self.a_id = a_id
 
     def set_agent_params(self, agent_params: BaseAgentParams):
-        pass
+        raise NotImplementedError
 
     def set_alg_params(self, alg_params: BaseAlgParams):
-        pass
+        raise NotImplementedError
 
     def next_step(
         self,
@@ -40,7 +42,7 @@ class BaseController:
 
 State = namedtuple("State", ["agent_pos", "agent_vel", "goal_pos", "agent_angle"])
 
-class SyncParms(BaseAlgParams):
+class SynchronizationParams(BaseAlgParams):
     alg_name = "synchronization"
 
 
@@ -49,14 +51,14 @@ class SynchronizationController(BaseController):
     
     def __init__(self, a_id: int):
         self.a_id = a_id
-        self.agent_params = None
+        self.agent_params: DiffDriveAgentParams = DiffDriveAgentParams()
         self.t = 0
 
 
-    def set_agent_params(self, agent_params: BaseAgentParams):
+    def set_agent_params(self, agent_params: DiffDriveAgentParams):
         self.agent_params = agent_params
 
-    def set_alg_params(self, alg_params: BaseAlgParams):
+    def set_alg_params(self, alg_params: SynchronizationParams):
         pass
 
     def next_step(
@@ -77,6 +79,38 @@ class SynchronizationController(BaseController):
 
 
         return np.array([linear_speed, angular_speed], dtype=np.float64)
+    
+
+class ConstParams(BaseAlgParams):
+    alg_name = "const"
+
+    def __init__(self):
+        self.control: npt.NDArray = np.zeros(0)
+
+
+class ConstController(BaseController):
+    
+    def __init__(self, a_id: int):
+        self.a_id = a_id
+        self.agent_params: DiffDriveAgentParams = DiffDriveAgentParams()
+        self.control: npt.NDArray = np.zeros(0)
+
+
+    def set_agent_params(self, agent_params: DiffDriveAgentParams):
+        self.agent_params = agent_params
+
+    def set_alg_params(self, alg_params: ConstParams):
+        self.control = alg_params.control
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+        
+        return self.control
 
 
 
@@ -95,7 +129,7 @@ class RLBaseController(BaseController):
         self.scale = 0.03 / agent_params.size
         self.window = agent_params.r_vis * self.scale
 
-    def set_alg_params(self, alg_params: BaseAlgParams):
+    def set_alg_params(self, alg_params: RLBaseParams):
         pass
 
     def next_step(

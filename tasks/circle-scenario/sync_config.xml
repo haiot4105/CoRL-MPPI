@@ -10,6 +10,8 @@
 		<noise_in_goal_std>[0.0, 0.0, 0.0]</noise_in_goal_std>
 		<noise_in_neigh_pos_std>[0.0, 0.0]</noise_in_neigh_pos_std>
 		<noise_in_neigh_vel_std>[0.0, 0.0]</noise_in_neigh_vel_std>
+		<integrator>euler_substeps</integrator>
+		<euler_substeps>20</euler_substeps>
 	</experiment>
 	<algorithm name="synchronization"/>
 </root>
