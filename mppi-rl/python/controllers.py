@@ -1,0 +1,195 @@
+from typing import Optional
+import numpy as np
+import numpy.typing as npt
+from manavlib.common.params import BaseAgentParams, BaseAlgParams, DiffDriveAgentParams
+import onnxruntime as ort
+from collections import namedtuple
+from .params import *
+import os
+
+from ._mppi_rl import _BaseAgentParams, _DiffDriveAgentParams, _BaseAlgParams, _RLParams, _IController, _RLController
+
+
+def get_controller_type(alg_params: BaseAlgParams) -> type:
+    controllers = {BaseAlgParams.alg_name: BaseController, RLParams.alg_name: RLController, RLParamsPython.alg_name: RLControllerPython, SynchronizationParams.alg_name: SynchronizationController, ConstParams.alg_name: ConstController}
+    return controllers[alg_params.alg_name]
+
+
+class BaseController:
+    def __init__(self, a_id: int):
+        self.a_id = a_id
+
+    def set_agent_params(self, agent_params: BaseAgentParams):
+        raise NotImplementedError
+
+    def set_alg_params(self, alg_params: BaseAlgParams):
+        raise NotImplementedError
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+        raise NotImplementedError
+
+
+class SynchronizationController(BaseController):
+
+    def __init__(self, a_id: int):
+        super().__init__(a_id)
+        self.agent_params: DiffDriveAgentParams = DiffDriveAgentParams()
+        self.t = 0
+
+    def set_agent_params(self, agent_params: DiffDriveAgentParams):
+        self.agent_params = agent_params
+
+    def set_alg_params(self, alg_params: SynchronizationParams):
+        pass
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+
+        v = self.agent_params.v_max
+        w = self.agent_params.w_max
+
+        linear_speed = v * np.cos(0.05 * self.t)
+        angular_speed = w * np.cos(0.1 * self.t)
+
+        self.t += 1
+
+        return np.array([linear_speed, angular_speed], dtype=np.float64)
+
+
+class ConstController(BaseController):
+
+    def __init__(self, a_id: int):
+        super().__init__(a_id)
+        self.control: npt.NDArray = np.zeros(0)
+
+    def set_agent_params(self, agent_params: BaseAgentParams):
+        pass
+
+    def set_alg_params(self, alg_params: ConstParams):
+        self.control = alg_params.control
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+
+        return self.control
+
+
+class RLController(BaseController):
+
+    def __init__(self, a_id: int):
+        super().__init__(a_id)
+        self.cpp_controller = _RLController(a_id)
+
+    def set_agent_params(self, agent_params: BaseAgentParams):
+        agent_params_cpp = convert_params_python_cpp(agent_params)
+        self.cpp_controller.set_agent_params(agent_params_cpp)
+
+    def set_alg_params(self, alg_params: RLParams):
+        alg_params_cpp = convert_params_python_cpp(alg_params)
+        self.cpp_controller.set_alg_params(alg_params_cpp)
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+
+        return self.cpp_controller.next_step(curr_state, neighbours_states, neighbours_sizes, goal_state)
+
+
+class RLControllerPython(BaseController):
+
+    def __init__(self, a_id: int):
+        self.a_id = a_id
+        self.max_obs = None
+        self.scale = None
+        self.session = None
+        self.window = None
+
+    def set_agent_params(self, agent_params: BaseAgentParams):
+        self.scale = 0.03 / agent_params.size
+        self.window = agent_params.r_vis * self.scale
+
+    def set_alg_params(self, alg_params: RLParams):
+        cwd = os.getcwd()
+        self.session = ort.InferenceSession(alg_params.weights_path, providers=["CPUExecutionProvider"])
+        self.max_obs = alg_params.max_obs
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+
+        obs = self._get_obs(curr_state, neighbours_states, neighbours_sizes, goal_state)
+
+        assert obs.shape == (1, self.max_obs * 2 + 2)
+        obs = obs.reshape(1, 1, self.max_obs * 2 + 2)
+        obs = obs.astype(np.float32)
+        output = self.session.run(None, {"agents_observation": obs})
+
+        agents_loc = output[0]
+        agents_scale = output[1]
+        action = agents_loc.reshape(-1)
+        linear_speed = np.clip(action[0], a_min=-1, a_max=1)
+        angular_speed = np.clip(2.0 * action[1], a_min=-2.0, a_max=2.0)
+
+        return np.array([linear_speed, angular_speed], dtype=np.float64)
+    
+
+    def _get_obs(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ):
+        agent_pos = np.concatenate((curr_state[None, 0:2], neighbours_states[:, 0:2])) * self.scale
+        agent_vel = np.concatenate((curr_state[None, 3:], neighbours_states[:, 2:])) * self.scale
+
+        agent_angle = (curr_state[2] + np.pi) % (2 * np.pi) - np.pi
+        goal_pos = goal_state[0:2] * self.scale
+        ego_agent_pos = agent_pos[:, :] - agent_pos[0, :]
+        dists = np.linalg.norm(ego_agent_pos, axis=1)
+
+        nearest_ids = np.argsort(dists, kind="stable")[1 : self.max_obs + 1]
+        nearest_dists = dists[nearest_ids]
+
+        nearest_ego_agent_pos = ego_agent_pos[nearest_ids]
+
+        nearest_angles = np.arctan2(nearest_ego_agent_pos[:, 1], nearest_ego_agent_pos[:, 0])
+        nearest_angles = nearest_angles - agent_angle
+
+        nearest_angles = np.remainder(nearest_angles + np.pi, 2 * np.pi) - np.pi
+
+        nearest_angles = np.where(nearest_dists < self.window, nearest_angles / np.pi, 1.0).reshape(self.max_obs, 1)
+        nearest_dists = np.where(nearest_dists < self.window, nearest_dists / self.window, 1.0).reshape(self.max_obs, 1)
+
+        obs = np.concatenate((nearest_dists, nearest_angles), axis=-1).reshape(-1)
+        ego_goal = goal_pos - agent_pos[0]
+        goal_dist = np.linalg.norm(ego_goal)
+        goal_dist_norm = np.where(goal_dist < self.window, goal_dist / self.window, 1.0).reshape(1)
+        angle2goal = np.arctan2(ego_goal[1], ego_goal[0]).reshape(1)
+        angle2goal = np.remainder(angle2goal - agent_angle + np.pi, 2 * np.pi) - np.pi
+        obs = np.concatenate((goal_dist_norm, angle2goal / np.pi, obs), axis=0)
+        return obs.reshape(1, -1)
