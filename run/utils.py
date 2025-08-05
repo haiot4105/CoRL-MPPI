@@ -10,8 +10,7 @@ from dyn_models import *
 from manavlib.common.params import BaseAlgParams, BaseAgentParams
 from manavlib.common import params as ma_params
 from functools import partial
-
-from controllers import *
+from mppi_rl.controllers import *
 
 
 def _euler_integrate(dyn_model: BaseDyn, state, control, dt) -> npt.NDArray:
@@ -159,7 +158,7 @@ class Experiment:
             )
 
     def _compute_action(self, a_id):
-        # TODO: generalize
+        # TODO: add traj save
         # self.new_controls[a_id], traj, cov = self.controllers[a_id].next_step(
         #     self.curr_state,
         #     self.neighbours_states,

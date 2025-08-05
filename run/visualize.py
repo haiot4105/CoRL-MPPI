@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 import trace
 import drawsvg as draw
 import numpy as np
@@ -7,7 +7,6 @@ from manavlib.common.params import ExperimentParams, BaseAgentParams
 import matplotlib.pyplot as plt
 import matplotlib
 import matplotlib.colors as mcolors
-
 
 
 OUTLINE_COLORS = [
@@ -49,7 +48,7 @@ TRACE_COLORS = [
 ]
 
 
-def _create_star(cx: float, cy: float, r: float, color: str, stroke_width:int = 1):
+def _create_star(cx: float, cy: float, r: float, color: str, stroke_width: int = 1):
     """
     Create a star-shaped polygon for SVG rendering.
 
@@ -92,9 +91,10 @@ def create_image(
     goal_states: npt.NDArray,
     exp_params: ExperimentParams,
     agents_params: List[BaseAgentParams],
-    dpi:int=300,
-    show_y:bool=True,
-    show_vel:bool=True,
+    dpi: int = 300,
+    show_y: bool = True,
+    show_vel: bool = True,
+    title: Optional[str] = None 
 ) -> matplotlib.figure.Figure:
     """
     Create a matplotlib figure visualizing multi-agent trajectories, goals, and optionally speed over time.
@@ -116,7 +116,8 @@ def create_image(
         If True, show Y-axis labels on the trajectory plot. Default is True.
     show_vel : bool, optional
         If True, include a subplot showing average velocities over time. Default is True.
-
+    title: str, optional
+        Title to show
     Returns
     -------
     matplotlib.figure.Figure
@@ -179,14 +180,8 @@ def create_image(
     for step in range(len(steps_log) - 1):
         curr_avg_vel = 0
         for a in range(agents_num):
-            curr_avg_vel += (
-                np.linalg.norm(steps_log[step + 1, a, 0:2] - steps_log[step, a, 0:2])
-                / dt
-            )
-            all_velocities.append(
-                np.linalg.norm(steps_log[step + 1, a, 0:2] - steps_log[step, a, 0:2])
-                / dt
-            )
+            curr_avg_vel += np.linalg.norm(steps_log[step + 1, a, 0:2] - steps_log[step, a, 0:2]) / dt
+            all_velocities.append(np.linalg.norm(steps_log[step + 1, a, 0:2] - steps_log[step, a, 0:2]) / dt)
 
         curr_avg_vel /= agents_num
         velocities.append(curr_avg_vel)
@@ -218,6 +213,12 @@ def create_image(
             ax2.set_ylabel("Speed, m/s", fontsize=18)
         ax2.set_xlabel("Time, s", fontsize=18)
         ax2.tick_params(axis="both", labelsize=16)
+
+    if title is not None:
+        fig.suptitle(title, fontsize=26)
+
+    fig.tight_layout()
+
     return fig
 
 
@@ -284,9 +285,7 @@ def create_animation(steps_log, goal_states, agents_params, exp_params, scale, s
             for i in range(0, steps, 3):
                 x, y = traj[i]
                 r = agents_params[a].size * scale
-                circle_trace = draw.Circle(
-                    x, y, r, fill=trace_colors[a % len(trace_colors)], opacity=0
-                )
+                circle_trace = draw.Circle(x, y, r, fill=trace_colors[a % len(trace_colors)], opacity=0)
                 t0 = i * dt
                 circle_trace.append_anim(
                     draw.Animate(

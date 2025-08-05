@@ -1,8 +1,8 @@
-<?xml version="1.0" ?>
+<?xml version="1.0"?>
 <root>
-<experiment>
+	<experiment>
 		<timestep>0.1</timestep>
-		<xy_goal_tolerance>0.4</xy_goal_tolerance>
+		<xy_goal_tolerance>0.3</xy_goal_tolerance>
 		<max_steps>1000</max_steps>
 		<seed>0</seed>
 		<noise_in_pos_std>[0.0, 0.0, 0.0]</noise_in_pos_std>
@@ -13,5 +13,8 @@
 		<integrator>euler_substeps</integrator>
 		<euler_substeps>20</euler_substeps>
 	</experiment>
-	<algorithm name="rl-base"/>
+	<algorithm name="rl">
+		<max_obs>2</max_obs>
+		<weights_path>../../src/weights/policy_onnx2_v2.onnx</weights_path>
+	</algorithm>
 </root>

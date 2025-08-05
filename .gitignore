@@ -3,3 +3,5 @@ tmp
 generate/generated-tasks/*
 img/*
 __pycache__
+.pytest_cache
+test/img/
