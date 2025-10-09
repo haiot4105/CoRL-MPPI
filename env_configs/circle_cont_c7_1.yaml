@@ -1,0 +1,25 @@
+map_generator: "circle_cont"
+dynamic: "DiffDriveDynamic"
+lifelong: False
+window: 30.0
+max_steps: 1500
+frameskip: 19
+max_obs: 5
+pos_shaping_factor: 0.5
+contact_force: 20000
+contact_margin: 0.001
+
+map_kwargs:
+  num_agents: 32
+  circle_rad: 7
+  agent_rad: 0.3
+  goal_rad: null
+  borders: False
+
+dynamic_kwargs:
+  linear_speed_max: 1.0
+  linear_speed_min: -1.0
+  angular_speed_max: 2.0
+  angular_speed_min: -2.0
+  mass: 1.0
+  dt: 0.005
