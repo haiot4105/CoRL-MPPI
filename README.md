@@ -1,6 +1,8 @@
 # Enhancing MPPI With Learnable Behaviours For Efficent And Provably-Safe Multi-Robot Collision Avoidance
 
-> Placeholder for animation (trajectories with MPPI)
+<p align="center">
+<img src="animations/mppi_rl4.svg"/>
+</p>
 
 ---
 
