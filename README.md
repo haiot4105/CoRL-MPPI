@@ -1,7 +1,7 @@
 # Enhancing MPPI With Learnable Behaviours For Efficent And Provably-Safe Multi-Robot Collision Avoidance
 
 <p align="center">
-<img src="animations/mppi_rl4.svg"/>
+  <img src="animations/mppi_rl3.svg" width="500"/>
 </p>
 
 ---
