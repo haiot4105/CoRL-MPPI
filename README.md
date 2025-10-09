@@ -1,4 +1,4 @@
-### MPPI-RL Collision Avoidance (Research Repo for AAMAS-2026 submission id: 1052)
+# Enhancing MPPI With Learnable Behaviours For Efficent And Provably-Safe Multi-Robot Collision Avoidance
 
 > Placeholder for animation (trajectories with MPPI)
 
