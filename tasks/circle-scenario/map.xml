@@ -1,8 +1,8 @@
 <?xml version="1.0" ?>
 <root>
 	<occupancy_grid>
-		<width>20</width>
-		<height>20</height>
+		<width>200</width>
+		<height>200</height>
 		<cell_size>1.0</cell_size>
 		<grid>
 			<row>0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0</row>

@@ -21,15 +21,6 @@ services:
       dockerfile: ./mppi-rl-experiments/docker/Dockerfile
       target: mppi-rl-build
     user: ${USERNAME:-devuser}
-
-  # mppi-ca-example:
-  #   extends:  mppi-build
-  #   image: mppi_collision_avoidance:mppi-ca-example
-  #   build:
-  #     context: ../
-  #     dockerfile: ./mppi-ca-experiments/docker/Dockerfile
-  #     target: mppi-ca-example
-
   mppi-rl-dev:
     extends:  mppi-rl-build
     image: mppi_rl_collision_avoidance:mppi-rl-dev
@@ -40,10 +31,11 @@ services:
     volumes:
       - ../mppi-rl-src/mppi-rl/:/home/${USERNAME:-devuser}/mppi-rl-project/src/:rw
       - ../mppi-rl-experiments/img:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/img:rw
-      # - ../mppi-rl-experiments/processing:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/processing:rw
-      # - ../mppi-rl-experiments/results:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/results:rw
+      - ../mppi-rl-experiments/test:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/test:rw
+      - ../mppi-rl-experiments/processing:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/processing:rw
+      - ../mppi-rl-experiments/results:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/results:rw
+      - ../mppi-rl-experiments/visualization:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/visualization:rw
       - ../mppi-rl-experiments/run:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/run:rw
       - ../mppi-rl-experiments/tasks:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/tasks:rw
-      # - ../mppi-rl-experiments/visualization:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/visualization:rw
     user: ${USERNAME:-devuser}
     

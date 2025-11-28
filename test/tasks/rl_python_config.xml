@@ -13,8 +13,9 @@
 		<integrator>euler_substeps</integrator>
 		<euler_substeps>20</euler_substeps>
 	</experiment>
-	<algorithm name="rl-python">
+	<algorithm name="rl_python">
+		<rad_eps>0.0</rad_eps>
 		<max_obs>2</max_obs>
-		<weights_path>../../src/weights/policy_onnx2_v2.onnx</weights_path>
+		<weights_path>../src/weights/policy1.onnx</weights_path>
 	</algorithm>
 </root>

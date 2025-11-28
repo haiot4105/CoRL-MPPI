@@ -55,11 +55,12 @@ RUN pip3 install \
         drawsvg \
         jupyter \
         onnxruntime \
+        optuna \
+        optuna-dashboard \
         ninja --break-system-packages
 
 RUN pip3 install pytest hypothesis --break-system-packages
 
-# RUN groupadd --gid $USER_GID $USERNAME
 RUN usermod -l $USERNAME ubuntu && \
     usermod -d /home/$USERNAME -m $USERNAME && \
     groupmod -n $USERNAME ubuntu
@@ -83,45 +84,44 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
 
 FROM base AS mppi-rl-build
 
-# WORKDIR /home/$USERNAME/
-# RUN git clone https://github.com/google/or-tools
-# WORKDIR /home/$USERNAME/or-tools
-# RUN git fetch --all --tags --prune
-# RUN git checkout tags/v9.11 -b v9.11
-# RUN cmake -S . -B build -DBUILD_DEPS=ON
-# RUN cmake --build build --config Release --target all -j8 -v
-# RUN sudo cmake --build build --config Release --target install -v
+# Install or-tools
+WORKDIR /home/$USERNAME/
+RUN git clone https://github.com/google/or-tools
+WORKDIR /home/$USERNAME/or-tools
+RUN git fetch --all --tags --prune
+RUN git checkout tags/v9.11 -b v9.11
+RUN cmake -S . -B build -DBUILD_DEPS=ON
+RUN cmake --build build --config Release --target all -j8 -v
+RUN sudo cmake --build build --config Release --target install -v
 
+# Install lib for xml configs
 WORKDIR /home/$USERNAME/
 RUN git clone https://github.com/haiot4105/multi-agent-nav-lib.git -b main
 WORKDIR /home/$USERNAME/multi-agent-nav-lib
 RUN pip install . --break-system-packages
 
 
+# Install onnxruntime
+WORKDIR /home/$USERNAME/
+RUN git clone https://github.com/microsoft/onnxruntime.git
+WORKDIR /home/$USERNAME/onnxruntime
+RUN git fetch --all --tags --prune
+RUN git checkout tags/v1.22.2 -b v1.22.2
+RUN ./build.sh --config Release --build_shared_lib --parallel --compile_no_warning_as_error --skip_submodule_sync
+WORKDIR  /home/$USERNAME/onnxruntime/build/Linux/Release
+RUN sudo cmake --build . --target install
+RUN sudo ldconfig
+
+# Install mppi-rl
 RUN mkdir -p /home/$USERNAME/mppi-rl-project/src
 RUN mkdir -p /home/$USERNAME/mppi-rl-project/experiments
-
-
 COPY --chown=$USERNAME ./mppi-rl-src/mppi-rl /home/$USERNAME/mppi-rl-project/src
 WORKDIR /home/$USERNAME/mppi-rl-project/src
+RUN pip install . --break-system-packages -v
 
-
-
-# RUN pip3 install . -v
-
-
-# FROM mppi-build AS mppi-ca-example
-
-# WORKDIR /home/$USERNAME/mppi-ca-project/experiments/run
-
-# ENTRYPOINT [ "jupyter", "notebook", "--no-browser", "--allow-root"]
 
 FROM mppi-rl-build AS mppi-rl-dev
-
-# WORKDIR /home/$USERNAME/mppi-ca-project/experiments/run
 WORKDIR /home/$USERNAME/mppi-rl-project
-
-
 ENTRYPOINT [ "/bin/zsh" ]
 
 
