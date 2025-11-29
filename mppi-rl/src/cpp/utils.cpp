@@ -1,4 +1,5 @@
 #include "utils.hpp"
+#include "xtensor/xslice.hpp"
 
 #include <cmath>
 #include <fstream>
@@ -38,6 +39,51 @@ xt::xtensor<size_t, 1> stable_argsort(const xt::xtensor<double, 1> &arr) {
 	return xt::adapt(indices);
 }
 
+double mppirl::pointToLineSegmentDistance(const xt::xtensor<double, 1> &line_p1,
+										  const xt::xtensor<double, 1> &line_p2,
+										  const xt::xtensor<double, 1> &point) {
+	if (xt::allclose(line_p1, point) or xt::allclose(line_p2, point))
+		return 0.0;
+
+	auto v = line_p2 - line_p1;
+	auto w = point - line_p1;
+	double c1, c2;
+
+	c1 = xt::linalg::dot(w, v)[0];
+
+	if (c1 <= 0.0)
+		return xt::linalg::norm(w, 2);
+	c2 = xt::linalg::dot(v, v)[0];
+	if (c2 <= c1)
+		return xt::linalg::norm(point - line_p2, 2);
+
+	double b = c1 / c2;
+	auto pb = line_p1 + v * b;
+	return xt::linalg::norm(point - pb, 2);
+}
+
+double mppirl::determinant2D(const xt::xtensor<double, 1> &ab,
+							 const xt::xtensor<double, 1> &cd) {
+	return ab[0] * cd[1] - ab[1] * cd[0];
+}
+
+std::tuple<bool, double, double>
+mppirl::lineIntersection(const xt::xtensor<double, 1> &line1,
+						 const xt::xtensor<double, 1> &line2) {
+	double a1 = line1[0], b1 = line1[1], c1 = line1[2];
+
+	double a2 = line2[0], b2 = line2[1], c2 = line2[2];
+	double determinant = a1 * b2 - a2 * b1;
+
+	if (std::abs(determinant) <= 1e-10)
+		return {false, 0, 0};
+	else {
+		double x = (b2 * -c1 - b1 * -c2) / determinant;
+		double y = (a1 * -c2 - a2 * -c1) / determinant;
+		return {true, x, y};
+	}
+}
+
 xt::xtensor<double, 1>
 mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
 					   const xt::xtensor<double, 2> &neighbors_states,
@@ -46,6 +92,7 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
 					   const int &max_obs, const double &window,
 					   const double &scale) {
 
+	auto agents_num = neighbors_states.shape(0);
 	xt::xtensor<double, 1> agent_pos =
 		xt::view(curr_state, xt::range(0, 2)) * scale;
 	xt::xtensor<double, 1> goal_pos =
@@ -54,46 +101,45 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
 	xt::xtensor<double, 2> ego_agent_pos =
 		xt::view(neighbors_states, xt::all(), xt::range(0, 2)) * scale -
 		agent_pos;
-	xt::xtensor<double, 1> dists = xt::norm_l2(ego_agent_pos, {1});
-
-	// for (auto &d : dists) {
-	// 	d = std::round(d * 1e6) / 1e6;
-	// }
+	xt::xtensor<double, 1> dists =  xt::round(xt::norm_l2(ego_agent_pos, {1}) * 1e10) * 1e-10;
 
 	double agent_angle = curr_state[2];
-	// auto sorted_ids = xt::argsort(dists);
-
 	auto sorted_ids = stable_argsort(dists);
+
 	auto nearest_ids = xt::view(sorted_ids, xt::range(0, max_obs));
 
 	xt::xtensor<double, 1> nearest_dists = xt::index_view(dists, nearest_ids);
 	xt::xtensor<double, 2> nearest_ego_agent_pos =
 		xt::view(ego_agent_pos, xt::keep(nearest_ids), xt::all());
 
-
 	xt::xtensor<double, 1> nearest_angles =
 		xt::atan2(xt::col(nearest_ego_agent_pos, 1),
 				  xt::col(nearest_ego_agent_pos, 0)) -
 		agent_angle;
 
+	
+
 	nearest_angles = NPRemainder(nearest_angles + M_PI, 2 * M_PI) - M_PI;
 
-	auto cond = nearest_dists < window;
-
-	nearest_angles = xt::where(cond, nearest_angles / M_PI, 1.0);
-	nearest_dists = xt::where(cond, nearest_dists / window, 1.0);
+	auto cond = (nearest_dists < window) & (xt::abs(nearest_dists - window) > 1e-10);
+	
+	auto norm_nearest_angles = xt::where(cond, nearest_angles / M_PI, 1.0);
+	auto norm_nearest_dists = xt::where(cond, nearest_dists / window, 1.0);
 
 	xt::xtensor<double, 2> norm_dists_col =
-		xt::reshape_view(nearest_dists, {max_obs, 1});
+		xt::reshape_view(norm_nearest_dists, {max_obs, 1});
+
 	xt::xtensor<double, 2> norm_angles_col =
-		xt::reshape_view(nearest_angles, {max_obs, 1});
+		xt::reshape_view(norm_nearest_angles, {max_obs, 1});
+
+
+	
 
 	xt::xtensor<double, 2> obs_stack =
 		xt::concatenate(xt::xtuple(norm_dists_col, norm_angles_col), 1);
 
 	xt::xtensor<double, 1> obs_flat =
 		xt::reshape_view(obs_stack, {2 * max_obs});
-
 	auto ego_goal = goal_pos - agent_pos;
 	double goal_dist = xt::linalg::norm(ego_goal);
 	double goal_dist_norm = (goal_dist < window) ? goal_dist / window : 1.0;
@@ -103,8 +149,19 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
 		NPRemainder(angle_to_goal - agent_angle + M_PI, 2 * M_PI) - M_PI;
 	double norm_angle_to_goal = angle_to_goal / M_PI;
 
-	xt::xtensor<double, 1> final_obs = xt::concatenate(
-		xt::xtuple(xt::xtensor<double, 1>({goal_dist_norm}),
-				   xt::xtensor<double, 1>({norm_angle_to_goal}), obs_flat));
+	xt::xtensor<double, 1> final_obs;
+
+	if (agents_num >= max_obs) {
+		final_obs = xt::concatenate(
+			xt::xtuple(xt::xtensor<double, 1>({goal_dist_norm}),
+					   xt::xtensor<double, 1>({norm_angle_to_goal}), obs_flat));
+	}
+	else {
+		final_obs = xt::zeros<double>({2 + 2 * max_obs});
+		final_obs[0] = goal_dist_norm;
+		final_obs[1] = norm_angle_to_goal;
+		xt::view(final_obs, xt::range(2, 2 + 2 * agents_num)) = xt::view(obs_flat, xt::range(0, 2 * agents_num));
+	}
+
 	return final_obs;
 }

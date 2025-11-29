@@ -3,13 +3,15 @@
 
 #include <stddef.h>
 #include <string>
+#include <xtensor/xtensor.hpp>
+
 
 namespace mppirl {
 
 struct BaseAgentParams {
 	virtual std::string modelName() const { return "base"; }
 	double size = 1.0;
-	double r_vis = 1.0; // TODO: exclude neighbors outside radius
+	double r_vis = 1.0;
 };
 
 struct DiffDriveAgentParams : public BaseAgentParams {
@@ -27,9 +29,59 @@ struct BaseAlgParams {
 struct RLParams : public BaseAlgParams {
 	virtual std::string algName() const override { return "rl"; }
 
+	double rad_eps;
 	std::string weights_path;
 	int32_t max_obs;
 };
+
+struct MPPIRLParams : public BaseAlgParams {
+	virtual std::string algName() const override { return "mppi_rl"; }
+
+	size_t batch_size;
+    size_t time_steps;
+    xt::xtensor<double, 1> sample_mean;
+    xt::xtensor<double, 2> sample_cov;
+    xt::xtensor<double, 2> control_limits;
+    xt::xtensor<double, 1> initial_values;
+    double dt;
+    double mppi_lambda;
+	double mppi_gamma;
+	xt::xtensor<double, 1> control_noise_std;
+	double rad_eps;
+	bool use_ma_cost;
+	double ma_dist_weight;
+    double ma_collision_value;
+    double ma_dist_threshold;
+    double ma_close_to_goal_dist;
+    size_t ma_close_to_goal_ts;
+    size_t max_neighbors_num;
+    double dist_to_goal_weight;
+    double terminal_weight;
+    double velocity_weight;
+    double velocity_close_to_goal_dist;
+
+	double linear_velocity_weight;
+	double linear_velocity_close_to_goal_dist;
+
+    double terminal_lookahead_distance;
+	double rl_percent;
+	std::string weights_path;
+	int32_t max_obs;
+
+	bool use_chebyshev_rl;
+	bool use_chebyshev_mppi;
+	bool use_orca;
+	bool exclude_trajectories;
+	double orca_time_boundary;
+	double orca_responsibility_factor;
+	bool orca_opt_zero_vel;
+	double orca_ignore_radius;
+	double k_alpha;
+	double k_alpha2;
+	size_t constraints_max_time;
+	bool noise_in_control;
+};
+
 
 } // namespace mppirl
 

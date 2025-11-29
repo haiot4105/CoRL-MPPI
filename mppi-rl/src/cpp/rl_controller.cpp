@@ -21,8 +21,16 @@
 mppirl::RLController::RLController(size_t a_id)
 	: mppirl::IController(a_id),
 	  env(ORT_LOGGING_LEVEL_WARNING, "rl_controller"), session_options(),
-	  session(nullptr) {
+	  session(nullptr), io(nullptr), obs_tensor(nullptr),
+	  rnn_in_tensor(nullptr), means_tensor(nullptr), stds_tensor(nullptr),
+	  rnn_out_tensor(nullptr), run_opts(nullptr),
+	  mem_info(Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU)),
+	  size(0), r_vis(0), rad_eps(0) {
 	session_options.SetIntraOpNumThreads(1);
+	session_options.SetExecutionMode(ORT_SEQUENTIAL);
+	session_options.EnableCpuMemArena();
+	session_options.SetGraphOptimizationLevel(ORT_ENABLE_ALL);
+	session_options.DisableProfiling();
 }
 
 xt::xtensor<double, 1>
@@ -30,27 +38,73 @@ mppirl::RLController::nextStep(const xt::xtensor<double, 1> &curr_state,
 							   const xt::xtensor<double, 2> &neighbors_states,
 							   const xt::xtensor<double, 1> &neighbors_sizes,
 							   const xt::xtensor<double, 1> &goal_state) {
-	// std::cout << "Before get obs" << std::endl;
+
 	xt::xtensor<double, 1> obs =
 		getObservation(curr_state, neighbors_states, neighbors_sizes,
 					   goal_state, max_obs, window, scale);
-	// std::cout << "After get obs" << std::endl;
-	xt::xtensor<float, 1> obs_float = xt::cast<float>(obs);
 
+	for (size_t i = 0; i < obs.size(); ++i) {
+		obs_buf(i) = static_cast<float>(obs(i));
+	}
+
+	session.Run(run_opts, io);
+	double linear_speed = means_buf[0];
+	double angular_speed = 2.0f * means_buf[1];
+	linear_speed = std::clamp(linear_speed, -1.0, 1.0);
+	angular_speed = std::clamp(angular_speed, -2.0, 2.0);
+
+	xt::xtensor<double, 1> control = {linear_speed, angular_speed};
+
+	std::copy(rnn_out_buf.begin(), rnn_out_buf.end(), rnn_in_buf.begin());
+	return control;
+}
+
+void mppirl::RLController::setAgentParams(
+	const std::shared_ptr<BaseAgentParams> &ag_params) {
+
+	size = ag_params->size;
+	r_vis = ag_params->r_vis;
+	scale = 0.03 / (size + rad_eps);
+	window = r_vis * scale;
+}
+
+void mppirl::RLController::setAlgParams(
+	const std::shared_ptr<BaseAlgParams> &alg_params) {
+	auto curr_alg_params = std::dynamic_pointer_cast<RLParams>(alg_params);
+	max_obs = curr_alg_params->max_obs;
+	weights_path = curr_alg_params->weights_path;
+	rad_eps = curr_alg_params->rad_eps;
+	scale = 0.03 / (size + rad_eps);
+	window = r_vis * scale;
+	setupModel();
+}
+
+void mppirl::RLController::reset() {}
+
+void mppirl::RLController::setupModel() {
+
+	session = Ort::Session(env, weights_path.c_str(), session_options);
+	io = Ort::IoBinding(session);
+	mem_info = Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU);
 	Ort::AllocatorWithDefaultOptions allocator;
-	std::vector<std::string> input_names;
-	std::vector<int64_t> input_shapes;
 
+	std::vector<std::string> input_names;
+	input_names.reserve(session.GetInputCount());
 	for (std::size_t i = 0; i < session.GetInputCount(); i++) {
 		input_names.emplace_back(
 			session.GetInputNameAllocated(i, allocator).get());
-		input_shapes =
-			session.GetInputTypeInfo(i).GetTensorTypeAndShapeInfo().GetShape();
+		input_shapes.emplace_back(
+			session.GetInputTypeInfo(i).GetTensorTypeAndShapeInfo().GetShape());
 	}
 
-	for (auto &s : input_shapes) {
-		if (s < 0) {
-			s = 1;
+	model_max_obs = input_shapes[0][1];
+	rnn_states_size = input_shapes[1][1];
+
+	for (auto &inp : input_shapes) {
+		for (auto &s : inp) {
+			if (s < 0) {
+				s = 1;
+			}
 		}
 	}
 
@@ -60,54 +114,45 @@ mppirl::RLController::nextStep(const xt::xtensor<double, 1> &curr_state,
 	for (std::size_t i = 0; i < session.GetOutputCount(); i++) {
 		output_names.emplace_back(
 			session.GetOutputNameAllocated(i, allocator).get());
+		output_shapes.emplace_back(session.GetOutputTypeInfo(i)
+									   .GetTensorTypeAndShapeInfo()
+									   .GetShape());
 	}
 
-	const char *input_name = input_names[0].c_str();
-	const char *output_name_0 = output_names[0].c_str();
-	const char *output_name_1 = output_names[1].c_str();
+	output_shapes[0][0] = 1;
+	output_shapes[0][1] = 2;
 
-	// std::cout << "Input name: " << input_name << std::endl;
-	// std::cout << "Output name 0: " << output_name_0 << std::endl;
-	// std::cout << "Output name 1: " << output_name_1 << std::endl;
+	output_shapes[1][0] = 1;
+	output_shapes[1][1] = 2;
 
-	Ort::MemoryInfo mem_info =
-		Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU);
-	Ort::Value input_tensor = Ort::Value::CreateTensor<float>(
-		mem_info, obs_float.data(), obs_float.size(), input_shapes.data(),
-		input_shapes.size());
+	output_shapes[2][0] = 1;
+	output_shapes[2][1] = rnn_states_size;
 
-	std::vector<Ort::Value> output_tensors = session.Run(
-		Ort::RunOptions{nullptr}, &input_name, &input_tensor, 1,
-		std::array<const char *, 2>{output_name_0, output_name_1}.data(), 2);
+	obs_buf = xt::zeros<float>({input_shapes[0][1]});
+	rnn_in_buf = xt::zeros<float>({rnn_states_size});
+	means_buf = xt::zeros<float>({output_shapes[0][1]});
+	stds_buf = xt::zeros<float>({output_shapes[1][1]});
+	rnn_out_buf = xt::zeros<float>({rnn_states_size});
 
-	const auto agents_loc = output_tensors[0].GetTensorMutableData<float>();
-	const auto agents_scale = output_tensors[1].GetTensorMutableData<float>();
+	obs_tensor = Ort::Value::CreateTensor<float>(
+		mem_info, obs_buf.data(), obs_buf.size(), input_shapes[0].data(),
+		input_shapes[0].size());
+	rnn_in_tensor = Ort::Value::CreateTensor<float>(
+		mem_info, rnn_in_buf.data(), rnn_in_buf.size(), input_shapes[1].data(),
+		input_shapes[1].size());
+	means_tensor = Ort::Value::CreateTensor<float>(
+		mem_info, means_buf.data(), means_buf.size(), output_shapes[0].data(),
+		output_shapes[0].size());
+	stds_tensor = Ort::Value::CreateTensor<float>(
+		mem_info, stds_buf.data(), stds_buf.size(), output_shapes[1].data(),
+		output_shapes[1].size());
+	rnn_out_tensor = Ort::Value::CreateTensor<float>(
+		mem_info, rnn_out_buf.data(), rnn_out_buf.size(),
+		output_shapes[2].data(), output_shapes[2].size());
 
-	// std::cout << "Agents loc: " << agents_loc[0] << " " << agents_loc[1]
-	// 		  << std::endl;
-	// std::cout << "Agents scale: " << agents_scale[0] << " " << agents_scale[1]
-	// 		  << std::endl;
-
-	double linear_speed = agents_loc[0];
-	double angular_speed = 2.0f * agents_loc[1];
-	linear_speed = std::clamp(linear_speed, -1.0, 1.0);
-	angular_speed = std::clamp(angular_speed, -2.0, 2.0);
-	xt::xtensor<double, 1> control = {linear_speed, angular_speed};
-
-	return control;
+	io.BindInput(input_names[0].c_str(), obs_tensor);
+	io.BindInput(input_names[1].c_str(), rnn_in_tensor);
+	io.BindOutput(output_names[0].c_str(), means_tensor);
+	io.BindOutput(output_names[1].c_str(), stds_tensor);
+	io.BindOutput(output_names[2].c_str(), rnn_out_tensor);
 }
-
-void mppirl::RLController::setAgentParams(
-	const std::shared_ptr<BaseAgentParams> &ag_params) {
-	scale = 0.03 / ag_params->size;
-	window = ag_params->r_vis * scale;
-}
-
-void mppirl::RLController::setAlgParams(
-	const std::shared_ptr<BaseAlgParams> &alg_params) {
-    auto curr_alg_params = std::dynamic_pointer_cast<RLParams>(alg_params);
-	max_obs = curr_alg_params->max_obs;
-    session = Ort::Session(env, curr_alg_params->weights_path.c_str(), session_options);
-}
-
-void mppirl::RLController::reset() {}

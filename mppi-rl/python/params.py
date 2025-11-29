@@ -1,29 +1,50 @@
-from manavlib.common.params import ExperimentParams, BaseAlgParams, BaseAgentParams, DiffDriveAgentParams
+from manavlib.common.params import (
+    ExperimentParams,
+    BaseAlgParams,
+    BaseAgentParams,
+    DiffDriveAgentParams,
+)
 import numpy.typing as npt
 import numpy as np
 
-from ._mppi_rl import _BaseAgentParams, _DiffDriveAgentParams, _BaseAlgParams, _RLParams
+from ._mppi_rl import (
+    _BaseAgentParams,
+    _DiffDriveAgentParams,
+    _BaseAlgParams,
+    _RLParams,
+    _MPPIRLParams,
+)
 
 
 def _python_cpp_types(obj_type):
     types = {
-        BaseAgentParams : _BaseAgentParams,
-        DiffDriveAgentParams : _DiffDriveAgentParams,
-        BaseAlgParams : _BaseAlgParams,
-        RLParams : _RLParams
+        BaseAgentParams: _BaseAgentParams,
+        DiffDriveAgentParams: _DiffDriveAgentParams,
+        UncertaintyDiffDriveAgentParams: _DiffDriveAgentParams,
+        BaseAlgParams: _BaseAlgParams,
+        RLParams: _RLParams,
+        MPPIRLParams: _MPPIRLParams,
     }
     return types[obj_type]
+
 
 def convert_params_python_cpp(params):
     new_type = _python_cpp_types(type(params))
     new_params = new_type()
 
     for key, value in params.__dict__.items():
-        setattr(new_params, key, value)
-    
+        if hasattr(new_params, key):
+            setattr(new_params, key, value)
+
     return new_params
 
 
+class UncertaintyDiffDriveAgentParams(DiffDriveAgentParams):
+    model_name = "unc_diff_drive"
+
+    def __init__(self):
+        super().__init__()
+        self.control_noise_std = np.zeros(0, np.float64)
 
 
 class SynchronizationParams(BaseAlgParams):
@@ -41,13 +62,61 @@ class RLParams(BaseAlgParams):
     alg_name = "rl"
 
     def __init__(self):
+        self.rad_eps: float = 0.0
         self.weights_path: str = ""
         self.max_obs: int = 0
 
 
 class RLParamsPython(BaseAlgParams):
-    alg_name = "rl-python"
+    alg_name = "rl_python"
 
     def __init__(self):
+        self.rad_eps: float = 0.0
         self.weights_path: str = ""
         self.max_obs: int = 0
+
+
+class MPPIRLParams(BaseAlgParams):
+    alg_name = "mppi_rl"
+
+    def __init__(self):
+        self.batch_size: int = 0
+        self.time_steps: int = 0
+        self.sample_mean: npt.NDArray = np.zeros(0)
+        self.sample_cov: npt.NDArray = np.zeros(0)
+        self.control_limits: npt.NDArray = np.zeros(0)
+        self.initial_values: npt.NDArray = np.zeros(0)
+        self.dt: float = 0.0
+        self.mppi_lambda: float = 0.0
+        self.mppi_gamma: float = 0.0
+        self.control_noise_std: npt.NDArray = np.zeros(0)
+        self.rad_eps: float = 0.0
+        self.use_ma_cost: bool = False
+        self.ma_dist_weight: float = 0.0
+        self.ma_collision_value: float = 0.0
+        self.ma_dist_threshold: float = 0.0
+        self.ma_close_to_goal_dist: float = 0.0
+        self.ma_close_to_goal_ts: int = 0
+        self.max_neighbors_num: int = 0
+        self.dist_to_goal_weight: float = 0.0
+        self.terminal_weight: float = 0.0
+        self.velocity_weight: float = 0.0
+        self.velocity_close_to_goal_dist: float = 0.0
+        self.linear_velocity_weight: float = 0.0
+        self.linear_velocity_close_to_goal_dist: float = 0.0
+        self.terminal_lookahead_distance: float = 0.0
+        self.rl_percent: float = 0.0
+        self.weights_path: str = ""
+        self.max_obs: int = 0
+        self.use_chebyshev_rl: bool = False
+        self.use_chebyshev_mppi: bool = False
+        self.use_orca: bool = False
+        self.exclude_trajectories: bool = False
+        self.orca_time_boundary: float = 0.0
+        self.orca_responsibility_factor: float = 0.0
+        self.orca_opt_zero_vel: bool = True
+        self.orca_ignore_radius: float = 0.0
+        self.k_alpha: float = 0.0
+        self.k_alpha2: float = 0.0
+        self.constraints_max_time: int = 0
+        self.noise_in_control: bool = False

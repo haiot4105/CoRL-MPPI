@@ -44,7 +44,8 @@ def test_obs_random(inputs):
     ag_params.r_vis = r_vis
 
     rl_params = RLParams()
-    rl_params.weights_path = "weights/policy_onnx2_v1.onnx"
+    rl_params.rad_eps = 0.0
+    rl_params.weights_path = "./weights/policy1.onnx"
     rl_params.max_obs = 2
 
     ctrl.set_agent_params(ag_params)
@@ -55,6 +56,8 @@ def test_obs_random(inputs):
     obs_cpp = get_observation(curr_state, neighbours_states, neighbours_sizes, goal_state, rl_params.max_obs, ctrl.window, ctrl.scale)
 
 
+    print("py:", obs_py, "cpp:", obs_cpp)
+    
     assert obs_py.shape == obs_cpp.shape
     assert np.allclose(obs_py, obs_cpp, atol=1e-6), f"Mismatch:\npy={obs_py}\ncpp={obs_cpp}"
 
