@@ -17,6 +17,8 @@ from ._mppi_rl import (
     _BaseAlgParams,
     _RLParams,
     _IController,
+    _MPPIRLControllerOld,
+    _MPPIORCAController,
     _MPPIRLController,
     _RLController,
 )
@@ -124,17 +126,17 @@ class RLController(BaseController):
         )
     
 
-class MPPIRLController(BaseController):
+class MPPIRLControllerOld(BaseController):
 
     def __init__(self, a_id: int):
         super().__init__(a_id)
-        self.cpp_controller = _MPPIRLController(a_id)
+        self.cpp_controller = _MPPIRLControllerOld(a_id)
 
     def set_agent_params(self, agent_params: BaseAgentParams):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: RLParams):
+    def set_alg_params(self, alg_params: MPPIRLOldParams):
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -155,6 +157,86 @@ class MPPIRLController(BaseController):
     
     def get_rollout_trajectories(self):
         return self.cpp_controller.get_rollout_trajectories()
+    
+    
+class MPPIORCAController(BaseController):
+
+    def __init__(self, a_id: int):
+        super().__init__(a_id)
+        self.cpp_controller = _MPPIORCAController(a_id)
+
+    def set_agent_params(self, agent_params: BaseAgentParams):
+        agent_params_cpp = convert_params_python_cpp(agent_params)
+        self.cpp_controller.set_agent_params(agent_params_cpp)
+
+    def set_alg_params(self, alg_params: MPPIORCAParams):
+        alg_params_cpp = convert_params_python_cpp(alg_params)
+        self.cpp_controller.set_alg_params(alg_params_cpp)
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+
+        return self.cpp_controller.next_step(
+            curr_state, neighbours_states, neighbours_sizes, goal_state
+        )
+    
+    def get_main_trajectory(self):
+        return self.cpp_controller.get_main_trajectory()
+    
+    def get_rollout_trajectories(self):
+        return self.cpp_controller.get_rollout_trajectories()
+    
+    
+    
+    
+    
+class MPPIRLController(MPPIORCAController):
+
+    def __init__(self, a_id: int):
+        super().__init__(a_id)
+        self.cpp_controller = _MPPIRLController(a_id)
+
+    def set_agent_params(self, agent_params: BaseAgentParams):
+        agent_params_cpp = convert_params_python_cpp(agent_params)
+        self.cpp_controller.set_agent_params(agent_params_cpp)
+
+    def set_alg_params(self, alg_params: MPPIRLParams):
+        alg_params_cpp = convert_params_python_cpp(alg_params)
+        self.cpp_controller.set_alg_params(alg_params_cpp)
+
+    def next_step(
+        self,
+        curr_state: npt.NDArray,
+        neighbours_states: npt.NDArray,
+        neighbours_sizes: npt.NDArray,
+        goal_state: npt.NDArray,
+    ) -> npt.NDArray:
+
+        return self.cpp_controller.next_step(
+            curr_state, neighbours_states, neighbours_sizes, goal_state
+        )
+    
+    def get_main_trajectory(self):
+        return self.cpp_controller.get_main_trajectory()
+    
+    def get_rollout_trajectories(self):
+        return self.cpp_controller.get_rollout_trajectories()  
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
 
 class RLControllerPython(BaseController):

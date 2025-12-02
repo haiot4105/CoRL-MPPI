@@ -12,6 +12,8 @@ from ._mppi_rl import (
     _DiffDriveAgentParams,
     _BaseAlgParams,
     _RLParams,
+    _MPPIRLOldParams,
+    _MPPIORCAParams,
     _MPPIRLParams,
 )
 
@@ -23,6 +25,8 @@ def _python_cpp_types(obj_type):
         UncertaintyDiffDriveAgentParams: _DiffDriveAgentParams,
         BaseAlgParams: _BaseAlgParams,
         RLParams: _RLParams,
+        MPPIRLOldParams: _MPPIRLOldParams,
+        MPPIORCAParams: _MPPIORCAParams,
         MPPIRLParams: _MPPIRLParams,
     }
     return types[obj_type]
@@ -76,8 +80,8 @@ class RLParamsPython(BaseAlgParams):
         self.max_obs: int = 0
 
 
-class MPPIRLParams(BaseAlgParams):
-    alg_name = "mppi_rl"
+class MPPIRLOldParams(BaseAlgParams):
+    alg_name = "mppi_rl_old"
 
     def __init__(self):
         self.batch_size: int = 0
@@ -104,13 +108,11 @@ class MPPIRLParams(BaseAlgParams):
         self.velocity_close_to_goal_dist: float = 0.0
         self.linear_velocity_weight: float = 0.0
         self.linear_velocity_close_to_goal_dist: float = 0.0
-        self.terminal_lookahead_distance: float = 0.0
+        self.lookahead_distance: float = 0.0
         self.rl_percent: float = 0.0
         self.weights_path: str = ""
         self.max_obs: int = 0
-        self.use_chebyshev_rl: bool = False
-        self.use_chebyshev_mppi: bool = False
-        self.use_orca: bool = False
+        self.use_chebyshev: bool = False
         self.exclude_trajectories: bool = False
         self.orca_time_boundary: float = 0.0
         self.orca_responsibility_factor: float = 0.0
@@ -120,3 +122,53 @@ class MPPIRLParams(BaseAlgParams):
         self.k_alpha2: float = 0.0
         self.constraints_max_time: int = 0
         self.noise_in_control: bool = False
+
+
+class MPPIORCAParams(BaseAlgParams):
+    alg_name = "mppi_orca"
+
+    def __init__(self):
+        self.batch_size: int = 0
+        self.time_steps: int = 0
+        self.sample_mean: npt.NDArray = np.zeros(0)
+        self.sample_cov: npt.NDArray = np.zeros(0)
+        self.control_limits: npt.NDArray = np.zeros(0)
+        self.initial_values: npt.NDArray = np.zeros(0)
+        self.dt: float = 0.0
+        self.mppi_lambda: float = 0.0
+        self.mppi_gamma: float = 0.0
+        self.control_noise_std: npt.NDArray = np.zeros(0)
+        self.rad_eps: float = 0.0
+        self.use_ma_cost: bool = False
+        self.ma_dist_weight: float = 0.0
+        self.ma_collision_value: float = 0.0
+        self.ma_dist_threshold: float = 0.0
+        self.ma_close_to_goal_dist: float = 0.0
+        self.ma_close_to_goal_ts: int = 0
+        self.max_neighbors_num: int = 0
+        self.dist_to_goal_weight: float = 0.0
+        self.terminal_weight: float = 0.0
+        self.velocity_weight: float = 0.0
+        self.velocity_close_to_goal_dist: float = 0.0
+        self.linear_velocity_weight: float = 0.0
+        self.linear_velocity_close_to_goal_dist: float = 0.0
+        self.lookahead_distance: float = 0.0
+        self.use_chebyshev: bool = False
+        self.exclude_trajectories: bool = False
+        self.orca_time_boundary: float = 0.0
+        self.orca_responsibility_factor: float = 0.0
+        self.orca_opt_zero_vel: bool = True
+        self.orca_ignore_radius: float = 0.0
+        self.k_alpha: float = 0.0
+        self.k_alpha2: float = 0.0
+        self.noise_in_control: bool = False
+
+
+class MPPIRLParams(MPPIORCAParams):
+    alg_name = "mppi_rl"
+
+    def __init__(self):
+        self.rl_percent: float = 0.0
+        self.weights_path: str = ""
+        self.max_obs: int = 0
+        self.constraints_max_time: int = 0

@@ -1,6 +1,5 @@
 #include <cmath>
 #include <iostream>
-#include <xtensor/xarray.hpp>
 #include <xtensor/xfixed.hpp>
 #include <xtensor/xio.hpp>
 #include <xtensor/xrandom.hpp>
@@ -10,7 +9,7 @@
 #include "params.hpp"
 
 #ifndef MPPI_RL_CPP_DYNAMICS_HPP
-#define MPPI_CA_CPP_DYNAMICS_HPP
+#define MPPI_RL_CPP_DYNAMICS_HPP
 
 namespace mppirl {
 
@@ -73,4 +72,4 @@ class DiffDrive : public BaseDynamics {
 std::shared_ptr<BaseDynamics> getDynamics(const std::shared_ptr<BaseAgentParams> &ag_params);
 
 } // namespace mppirl
-#endif // MPPI_CA_CPP_DYNAMICS_HPP
+#endif // MPPI_RL_CPP_DYNAMICS_HPP
