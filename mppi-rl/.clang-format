@@ -1,5 +1,27 @@
- BasedOnStyle: LLVM
- UseTab: Always
- IndentWidth: 4
- TabWidth: 4 
- ColumnLimit: 200
+# Use a predefined style as a base
+BasedOnStyle: LLVM
+
+# Indentation settings
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# Brace style
+BreakBeforeBraces: Attach
+
+# Space settings
+# SpaceBeforeParens: Never
+# SpaceAfterCStyleCast: Never
+
+# Column limit
+# ColumnLimit: 80
+
+# Align consecutive declarations
+# AlignConsecutiveDeclarations: true
+
+# Align consecutive assignments
+AlignConsecutiveAssignments: true
+
+
+# Allow short functions to be put on a single line
+AllowShortFunctionsOnASingleLine: All

@@ -256,7 +256,7 @@ class RLControllerPython(BaseController):
         self.size = agent_params.size
         self.r_vis = agent_params.r_vis
         self.scale = 0.03 / (self.size + self.rad_eps)
-        self.window = agent_params.r_vis * self.scale
+
 
     def set_alg_params(self, alg_params: RLParams):
         cwd = os.getcwd()
@@ -268,7 +268,7 @@ class RLControllerPython(BaseController):
         self.rnn_states = np.zeros((1, self.rnn_states_size), dtype=np.float32)
         self.rad_eps = alg_params.rad_eps
         self.scale = 0.03 / (self.size + self.rad_eps)
-        self.window = self.r_vis * self.scale
+        self.window = alg_params.window * self.scale
 
     def next_step(
         self,
@@ -284,9 +284,8 @@ class RLControllerPython(BaseController):
 
         assert obs.shape == (1, self.max_obs * 2 + 2)
         obs = obs.astype(np.float32)
-        
         ort_input = {
-            "obs": obs[0, :].reshape(1, 6).astype(np.float32),
+            "obs": obs[0, :].reshape(1, 2 + 2 * self.max_obs).astype(np.float32),
             "rnn_states": self.rnn_states.reshape(1, self.rnn_states_size).astype(np.float32)
         }
 

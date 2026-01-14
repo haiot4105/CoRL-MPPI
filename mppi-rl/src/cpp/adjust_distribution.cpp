@@ -1,6 +1,8 @@
 #include "adjust_distribution.hpp"
 #include "orca_lines.hpp"
 
+#include <xtensor/xio.hpp>
+
 #include <ortools/linear_solver/linear_solver.h>
 
 xt::xtensor<double, 2> mppirl::computeLinearConstraintsForState(
@@ -37,9 +39,9 @@ xt::xtensor<double, 2> mppirl::computeLinearConstraintsForState(
 std::tuple<xt::xtensor<double, 1>, xt::xtensor<double, 1>>
 mppirl::translateConstraintsToControlSpace(
 	const xt::xtensor<double, 1> &state,
-	const xt::xtensor<double, 1> &linear_constraints,
+	const xt::xtensor<double, 2> &linear_constraints,
 	const xt::xtensor<double, 1> &control_noise_std, bool noise_in_control,
-	float k_alpha) {
+	double k_alpha) {
 	// TODO: Generalize to common dynamics using SOCP
 	xt::xtensor<double, 1> coefs =
 		xt::zeros<double>({linear_constraints.shape(0)});
@@ -67,15 +69,16 @@ mppirl::translateConstraintsToControlSpace(
 }
 
 std::tuple<bool, const xt::xtensor<double, 1>, const xt::xtensor<double, 1>> mppirl::computeNewDistribution(
+	int agent_id,
 	const xt::xtensor<double, 1> &state, 
     const xt::xtensor<double, 1> &mean,
 	const xt::xtensor<double, 1> &std, 
-    const xt::xtensor<double, 1> &linear_constraints,
+    const xt::xtensor<double, 2> &linear_constraints,
     const xt::xtensor<double, 2> &control_limits,
 	const xt::xtensor<double, 1> &control_noise_std, 
     bool noise_in_control,
-    float k_alpha,
-    float k_alpha2,
+    double k_alpha,
+    double k_alpha2,
     bool use_chebyshev) {
 	// TODO: Generalize to common dynamics using SOCP
 	using operations_research::MPConstraint;

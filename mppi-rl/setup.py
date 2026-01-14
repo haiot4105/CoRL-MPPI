@@ -31,9 +31,6 @@ class CMakeBuild(build_ext):
         ext_fullpath = Path.cwd() / self.get_ext_fullpath(ext.name)
         extdir = ext_fullpath.parent.resolve()
 
-        # ooo = open("test.txt")
-        # ooo.write(f"-DCMAKE_LIBRARY_OUTPUT_DIRECTORY={extdir}{os.sep}")
-        # ooo.close()
         # Using this requires trailing slash for auto-detection & inclusion of
         # auxiliary "native" libs
 

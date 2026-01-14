@@ -9,119 +9,126 @@
 namespace mppirl {
 
 struct BaseAgentParams {
-	virtual std::string modelName() const { return "base"; }
-	double size = 1.0;
-	double r_vis = 1.0;
+    virtual std::string modelName() const { return "base"; }
+    double size  = 1.0;
+    double r_vis = 1.0;
 };
 
 struct DiffDriveAgentParams : public BaseAgentParams {
-	virtual std::string modelName() const override { return "diff_drive"; }
-	double v_max = 1.0;
-	double v_min = -1.0;
-	double w_max = 2.0;
-	double w_min = -2.0;
+    virtual std::string modelName() const override { return "diff_drive"; }
+    double v_max = 1.0;
+    double v_min = -1.0;
+    double w_max = 2.0;
+    double w_min = -2.0;
 };
 
 struct BaseAlgParams {
-	virtual std::string algName() const { return "base"; }
+    virtual std::string algName() const { return "base"; }
 };
 
 struct RLParams : public BaseAlgParams {
-	virtual std::string algName() const override { return "rl"; }
+    virtual std::string algName() const override { return "rl"; }
 
-	double rad_eps;
-	std::string weights_path;
-	int32_t max_obs;
+    double rad_eps;
+    std::string weights_path;
+    int32_t max_obs;
+    double window;
 };
 
-
 struct MPPIRLOldParams : public BaseAlgParams {
-	virtual std::string algName() const override { return "mppi_rl_old"; }
-	size_t batch_size;
-	size_t time_steps;
-	xt::xtensor<double, 1> sample_mean;
-	xt::xtensor<double, 2> sample_cov;
-	xt::xtensor<double, 2> control_limits;
-	xt::xtensor<double, 1> initial_values;
-	double dt;
-	double mppi_lambda;
-	double mppi_gamma;
-	xt::xtensor<double, 1> control_noise_std;
-	double rad_eps;
-	bool use_ma_cost;
-	double ma_dist_weight;
-	double ma_collision_value;
-	double ma_dist_threshold;
-	double ma_close_to_goal_dist;
-	size_t ma_close_to_goal_ts;
-	size_t max_neighbors_num;
-	double dist_to_goal_weight;
-	double terminal_weight;
-	double velocity_weight;
-	double velocity_close_to_goal_dist;
-	double linear_velocity_weight;
-	double linear_velocity_close_to_goal_dist;
-	double lookahead_distance;
-	double rl_percent;
-	std::string weights_path;
-	int32_t max_obs;
-	bool use_chebyshev;
-	bool exclude_trajectories;
-	double orca_time_boundary;
-	double orca_responsibility_factor;
-	bool orca_opt_zero_vel;
-	double orca_ignore_radius;
-	double k_alpha;
-	double k_alpha2;
-	size_t constraints_max_time;
-	bool noise_in_control;
+    virtual std::string algName() const override { return "mppi_rl_old"; }
+    size_t batch_size;
+    size_t time_steps;
+    xt::xtensor<double, 1> sample_mean;
+    xt::xtensor<double, 2> sample_cov;
+    xt::xtensor<double, 2> control_limits;
+    xt::xtensor<double, 1> initial_values;
+    double dt;
+    double mppi_lambda;
+    double mppi_gamma;
+    xt::xtensor<double, 1> control_noise_std;
+    double rad_eps;
+    bool use_ma_cost;
+    double ma_av_dist_weight;
+    double ma_dist_weight;
+    double ma_collision_value;
+    double ma_dist_threshold;
+    double ma_close_to_goal_dist;
+    size_t ma_close_to_goal_ts;
+    size_t max_neighbors_num;
+    double dist_to_goal_weight;
+    double terminal_weight;
+    double velocity_weight;
+    double velocity_close_to_goal_dist;
+    double linear_velocity_weight;
+    double linear_velocity_close_to_goal_dist;
+    double lookahead_distance;
+    double rl_percent;
+    std::string weights_path;
+    int32_t max_obs;
+    double window;
+    bool use_chebyshev_mppi;
+    bool use_chebyshev_rl;
+    bool exclude_trajectories;
+    double orca_time_boundary;
+    double orca_responsibility_factor;
+    bool orca_opt_zero_vel;
+    double orca_ignore_radius;
+    double k_alpha;
+    double k_alpha2;
+    size_t constraints_max_time;
+    bool noise_in_control;
 };
 
 struct MPPIORCAParams : public BaseAlgParams {
-	virtual std::string algName() const override { return "mppi_orca"; }
-	size_t batch_size;
-	size_t time_steps;
-	xt::xtensor<double, 1> sample_mean;
-	xt::xtensor<double, 2> sample_cov;
-	xt::xtensor<double, 2> control_limits;
-	xt::xtensor<double, 1> initial_values;
-	double dt;
-	double mppi_lambda;
-	double mppi_gamma;
-	xt::xtensor<double, 1> control_noise_std;
-	double rad_eps;
-	bool use_ma_cost;
-	double ma_dist_weight;
-	double ma_collision_value;
-	double ma_dist_threshold;
-	double ma_close_to_goal_dist;
-	size_t ma_close_to_goal_ts;
-	size_t max_neighbors_num;
-	double dist_to_goal_weight;
-	double terminal_weight;
-	double velocity_weight;
-	double velocity_close_to_goal_dist;
-	double linear_velocity_weight;
-	double linear_velocity_close_to_goal_dist;
-	double lookahead_distance;
-	bool use_chebyshev;
-	bool exclude_trajectories;
-	double orca_time_boundary;
-	double orca_responsibility_factor;
-	bool orca_opt_zero_vel;
-	double orca_ignore_radius;
-	double k_alpha;
-	double k_alpha2;
-	bool noise_in_control;
+    virtual std::string algName() const override { return "mppi_orca"; }
+    size_t batch_size;
+    size_t time_steps;
+    xt::xtensor<double, 1> sample_mean;
+    xt::xtensor<double, 2> sample_cov;
+    xt::xtensor<double, 2> control_limits;
+    xt::xtensor<double, 1> initial_values;
+    double dt;
+    double mppi_lambda;
+    double mppi_gamma;
+    xt::xtensor<double, 1> control_noise_std;
+    double rad_eps;
+    bool use_ma_cost;
+    double ma_av_dist_weight;
+    double ma_dist_weight;
+    double ma_side_weight;
+    double ma_collision_value;
+    double ma_dist_threshold;
+    double ma_close_to_goal_dist;
+    size_t ma_close_to_goal_ts;
+    size_t max_neighbors_num;
+    double dist_to_goal_weight;
+    double terminal_weight;
+    double velocity_weight;
+    double velocity_close_to_goal_dist;
+    double linear_velocity_weight;
+    double linear_velocity_close_to_goal_dist;
+    double lookahead_distance;
+    bool use_chebyshev_mppi;
+    bool exclude_trajectories;
+    double orca_time_boundary;
+    double orca_responsibility_factor;
+    bool orca_opt_zero_vel;
+    double orca_ignore_radius;
+    double k_alpha;
+    double k_alpha2;
+    bool noise_in_control;
 };
 
 struct MPPIRLParams : public MPPIORCAParams {
-	virtual std::string algName() const override { return "mppi_rl"; }
+    virtual std::string algName() const override { return "mppi_rl"; }
 
-	double rl_percent;
-	std::string weights_path;
-	int32_t max_obs;
-	int32_t constraints_max_time;
+    double rl_percent;
+    std::string weights_path;
+    double window;
+    int32_t max_obs;
+    int32_t constraints_max_time;
+    bool use_chebyshev_rl;
 };
 
 } // namespace mppirl

@@ -35,6 +35,7 @@ PYBIND11_MODULE(_mppi_rl, m) {
 	py::class_<mppirl::RLParams, mppirl::BaseAlgParams, std::shared_ptr<mppirl::RLParams>>(m, "_RLParams")
 		.def(py::init<>())
 		.def_readwrite("rad_eps", &mppirl::RLParams::rad_eps)
+		.def_readwrite("window", &mppirl::RLParams::window)
 		.def_readwrite("weights_path", &mppirl::RLParams::weights_path)
 		.def_readwrite("max_obs", &mppirl::RLParams::max_obs);
 
@@ -52,6 +53,7 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("control_noise_std", &mppirl::MPPIRLOldParams::control_noise_std)
 		.def_readwrite("rad_eps", &mppirl::MPPIRLOldParams::rad_eps)
 		.def_readwrite("use_ma_cost", &mppirl::MPPIRLOldParams::use_ma_cost)
+		.def_readwrite("ma_av_dist_weight", &mppirl::MPPIRLOldParams::ma_av_dist_weight)
 		.def_readwrite("ma_dist_weight", &mppirl::MPPIRLOldParams::ma_dist_weight)
 		.def_readwrite("ma_collision_value", &mppirl::MPPIRLOldParams::ma_collision_value)
 		.def_readwrite("ma_dist_threshold", &mppirl::MPPIRLOldParams::ma_dist_threshold)
@@ -68,7 +70,9 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("rl_percent", &mppirl::MPPIRLOldParams::rl_percent)
 		.def_readwrite("weights_path", &mppirl::MPPIRLOldParams::weights_path)
 		.def_readwrite("max_obs", &mppirl::MPPIRLOldParams::max_obs)
-		.def_readwrite("use_chebyshev", &mppirl::MPPIRLOldParams::use_chebyshev)
+		.def_readwrite("window", &mppirl::MPPIRLOldParams::window)
+		.def_readwrite("use_chebyshev_mppi", &mppirl::MPPIRLOldParams::use_chebyshev_mppi)
+		.def_readwrite("use_chebyshev_rl", &mppirl::MPPIRLOldParams::use_chebyshev_rl)
 		.def_readwrite("exclude_trajectories", &mppirl::MPPIRLOldParams::exclude_trajectories)
 		.def_readwrite("orca_time_boundary", &mppirl::MPPIRLOldParams::orca_time_boundary)
 		.def_readwrite("orca_responsibility_factor", &mppirl::MPPIRLOldParams::orca_responsibility_factor)
@@ -94,6 +98,8 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("rad_eps", &mppirl::MPPIORCAParams::rad_eps)
 		.def_readwrite("use_ma_cost", &mppirl::MPPIORCAParams::use_ma_cost)
 		.def_readwrite("ma_dist_weight", &mppirl::MPPIORCAParams::ma_dist_weight)
+		.def_readwrite("ma_av_dist_weight", &mppirl::MPPIORCAParams::ma_av_dist_weight)
+		.def_readwrite("ma_side_weight", &mppirl::MPPIORCAParams::ma_side_weight)
 		.def_readwrite("ma_collision_value", &mppirl::MPPIORCAParams::ma_collision_value)
 		.def_readwrite("ma_dist_threshold", &mppirl::MPPIORCAParams::ma_dist_threshold)
 		.def_readwrite("ma_close_to_goal_dist", &mppirl::MPPIORCAParams::ma_close_to_goal_dist)
@@ -106,7 +112,7 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("linear_velocity_weight", &mppirl::MPPIORCAParams::linear_velocity_weight)
 		.def_readwrite("linear_velocity_close_to_goal_dist", &mppirl::MPPIORCAParams::linear_velocity_close_to_goal_dist)
 		.def_readwrite("lookahead_distance", &mppirl::MPPIORCAParams::lookahead_distance)
-		.def_readwrite("use_chebyshev", &mppirl::MPPIORCAParams::use_chebyshev)
+		.def_readwrite("use_chebyshev_mppi", &mppirl::MPPIORCAParams::use_chebyshev_mppi)
 		.def_readwrite("exclude_trajectories", &mppirl::MPPIORCAParams::exclude_trajectories)
 		.def_readwrite("orca_time_boundary", &mppirl::MPPIORCAParams::orca_time_boundary)
 		.def_readwrite("orca_responsibility_factor", &mppirl::MPPIORCAParams::orca_responsibility_factor)
@@ -120,8 +126,11 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def(py::init<>())
 		.def_readwrite("rl_percent", &mppirl::MPPIRLParams::rl_percent)
 		.def_readwrite("weights_path", &mppirl::MPPIRLParams::weights_path)
+		.def_readwrite("window", &mppirl::MPPIRLParams::window)
 		.def_readwrite("max_obs", &mppirl::MPPIRLParams::max_obs)
-		.def_readwrite("constraints_max_time", &mppirl::MPPIRLParams::constraints_max_time);
+		.def_readwrite("constraints_max_time", &mppirl::MPPIRLParams::constraints_max_time)
+		.def_readwrite("use_chebyshev_rl", &mppirl::MPPIRLParams::use_chebyshev_rl);
+
 
 	py::class_<mppirl::IController, std::shared_ptr<mppirl::IController>>(m, "_IController")
 		.def("next_step", &mppirl::IController::nextStep)

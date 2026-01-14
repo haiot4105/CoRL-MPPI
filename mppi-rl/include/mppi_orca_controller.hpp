@@ -72,6 +72,8 @@ class MPPIORCAController : public IController {
 
 	virtual void commonStateCost();
 
+	virtual void jiggleCost();
+
 	virtual void controlCost();
 
 	virtual void computeVelocityCost();
@@ -133,6 +135,8 @@ class MPPIORCAController : public IController {
 	double mppi_gamma;
 	double rad_eps;
 	bool use_ma_cost;
+	double ma_side_weight;
+	double ma_av_dist_weight;
 	double ma_dist_weight;
 	double ma_collision_value;
 	double ma_dist_threshold;
@@ -146,7 +150,7 @@ class MPPIORCAController : public IController {
 	double linear_velocity_weight;
 	double linear_velocity_close_to_goal_dist;
 	double lookahead_distance;
-	bool use_chebyshev;
+	bool use_chebyshev_mppi;
 
 	bool exclude_trajectories;
 	ORCAParams orca_params;

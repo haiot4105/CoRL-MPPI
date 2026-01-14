@@ -84,6 +84,8 @@ class MPPIRLController : public MPPIORCAController {
 
 	size_t rl_batches;
 	size_t mppi_batches;
+
+	bool use_chebyshev_rl;
 };
 
 } // namespace mppirl
