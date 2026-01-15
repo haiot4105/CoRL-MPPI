@@ -114,7 +114,7 @@ class Experiment:
         sign = np.ones_like(curr_spped)
         sign[dot < 0.0] = -1
 
-        diff = curr_spped - sign * prev_speed
+        diff = prev_speed - sign * curr_spped
         diff[diff < 0.0] = 0
         self.jiggle += np.sum(diff)
 
@@ -225,6 +225,9 @@ class Experiment:
                 )
             )
         for i, u in results:
+            # if i == 2:
+            #     print(self.agents_states[0])
+            #     print(i, u)
             self.new_controls[i] = u
             if self.save_logs and self.save_traj_lines:
                 main_traj = copy.deepcopy(
@@ -233,6 +236,11 @@ class Experiment:
                 rollouts = copy.deepcopy(
                     self.controllers[i].get_rollout_trajectories()[::30, ::3, 0:2]
                 )
+                
+                # rollouts = copy.deepcopy(
+                #     self.controllers[i].get_rollout_trajectories()[::1, ::3, 0:2]
+                # )
+                
                 main_traj_expanded = np.expand_dims(main_traj, axis=0)
                 self.step_traj.append(
                     np.concatenate([main_traj_expanded, rollouts], axis=0)

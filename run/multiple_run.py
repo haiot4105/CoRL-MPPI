@@ -8,7 +8,7 @@ import multiprocessing as mp
 import argparse
 import os
 import copy
-
+from pathlib import Path
 
 from utils.dyn_models import get_dynamics
 from utils.experiment import Experiment
@@ -28,7 +28,7 @@ ma_params.ExperimentParams = UncertaintyExperimentParams
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Script for experimental evaluation of MPPI-RL method with several XML-files"
+        description="Script for experimental evaluation of collision avoidance methods with several XML-files"
     )
     parser.add_argument("indir", type=str, help="Input dir with files")
     parser.add_argument("configdir", type=str, help="Input dir with configs")
@@ -51,6 +51,7 @@ def run_exp(experiment_obj) -> ExperimentResults:
 
 
 def main():
+    weights_dir = Path(__file__).resolve().parents[2] / "src" / "weights"
     mp.set_start_method("fork")
     args = parse_args()
 
@@ -91,6 +92,21 @@ def main():
     now_day_time = today.strftime("%d_%m_%Y_%H_%M_%S")
     result_file_path = os.path.join(resultsdir, f"{alg_name}_result_{now_day_time}.txt")
     result_file = open(result_file_path, "w+")
+    
+    config_file = os.path.join(configs_dir, f"{alg_name}_config.xml")
+
+    exp_params, alg_params = xml_io.read_xml_config(config_file)    
+            
+    if getattr(alg_params, "weights_path", None) is not None:
+        weights_path = weights_dir / alg_params.weights_path
+        assert weights_path.exists(), "Weights file does not exist!"
+        alg_params.weights_path = str(weights_path.absolute())
+    
+    if not isinstance(exp_params, UncertaintyExperimentParams):
+        unc_exp_params = UncertaintyExperimentParams()
+        for key, value in exp_params.__dict__.items():
+            unc_exp_params.__setattr__(key, value)
+        exp_params = unc_exp_params
 
     header_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10}".format(
         "number", "success", "collisions", "makespan", "time", "task_id"
@@ -104,15 +120,8 @@ def main():
     for task_id in range(tasks_from, tasks_to + 1, tasks_step):
         for agents_num in range(agents_from, agents_to + 1, agents_step):
             task_file = os.path.join(tasks_dir, f"{task_id}_task.xml")
-            config_file = os.path.join(configs_dir, f"{alg_name}_config.xml")
-
-            exp_params, alg_params = xml_io.read_xml_config(config_file)            
+                    
             default_agent_params, start_states, goal_states, agents_params = xml_io.read_xml_agents(task_file)
-            if not isinstance(exp_params, UncertaintyExperimentParams):
-                unc_exp_params = UncertaintyExperimentParams()
-                for key, value in exp_params.__dict__.items():
-                    unc_exp_params.__setattr__(key, value)
-                exp_params = unc_exp_params
                 
             if not use_variable_agents_num:
                 agents_num = len(start_states)

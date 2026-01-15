@@ -13,9 +13,9 @@
 		<integrator>euler_substeps</integrator>
 		<euler_substeps>20</euler_substeps>
 	</experiment>
-	<algorithm name="mppi_rl_old">
+	<algorithm name="mppi_rl">
 		<batch_size>1000</batch_size>
-		<time_steps>30</time_steps>
+		<time_steps>10</time_steps>
 		<sample_mean>[0.0, 0.0]</sample_mean>
 		<sample_cov>[[0.15, 0.0], [0.0, 0.6]]</sample_cov>
         <control_limits>[[-1.0, 1.0], [-2.0, 2.0]]</control_limits>
@@ -26,7 +26,9 @@
 		<control_noise_std>[0.3, 0.8]</control_noise_std>
         <rad_eps>0.01</rad_eps>
 		<use_ma_cost>true</use_ma_cost>
+		<ma_av_dist_weight>0.0</ma_av_dist_weight>
 		<ma_dist_weight>55.680481781639315</ma_dist_weight>
+		<ma_side_weight>0.0</ma_side_weight>
 		<ma_collision_value>828649.8413942215</ma_collision_value>
 		<ma_dist_threshold>2.0</ma_dist_threshold>
         <ma_close_to_goal_dist>0.5</ma_close_to_goal_dist>
@@ -39,10 +41,8 @@
 		<velocity_close_to_goal_dist>0.5</velocity_close_to_goal_dist>
 		<linear_velocity_weight>1.0510573493958753</linear_velocity_weight>
 		<linear_velocity_close_to_goal_dist>0.5</linear_velocity_close_to_goal_dist>
-		<rl_percent>0.0</rl_percent>
-		<max_obs>0</max_obs>
-		<weights_path>../../src/weights/policy1.onnx</weights_path>
-		<use_chebyshev>true</use_chebyshev>
+		<use_chebyshev_mppi>true</use_chebyshev_mppi>
+		<use_chebyshev_rl>false</use_chebyshev_rl>
 		<exclude_trajectories>true</exclude_trajectories>
 		<orca_time_boundary>0.11</orca_time_boundary>
 		<orca_responsibility_factor>0.5</orca_responsibility_factor>
@@ -50,7 +50,12 @@
 		<orca_ignore_radius>1.0</orca_ignore_radius>
 		<k_alpha>-3.0</k_alpha>
 		<k_alpha2>-3.0</k_alpha2>
-		<constraints_max_time>1</constraints_max_time>
 		<noise_in_control>true</noise_in_control>
+
+		<rl_percent>1.0</rl_percent>
+		<max_obs>5</max_obs>
+		<weights_path>../../src/weights/merge_envs3_a32_o5_3_latest.onnx</weights_path>
+		<constraints_max_time>3</constraints_max_time>
+		<window>30.0</window>
 	</algorithm>
 </root>

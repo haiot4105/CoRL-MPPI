@@ -5,13 +5,12 @@ services:
       context: ../
       dockerfile: ./mppi-rl-experiments/docker/Dockerfile
       args:
-          USERNAME: "${USERNAME}"
+        USERNAME: "${USERNAME}"
       target: base
     stdin_open: true
     tty: true
     network_mode: host
     ipc: host
-
 
   mppi-rl-build:
     extends: base
@@ -22,7 +21,7 @@ services:
       target: mppi-rl-build
     user: ${USERNAME:-devuser}
   mppi-rl-dev:
-    extends:  mppi-rl-build
+    extends: mppi-rl-build
     image: mppi_rl_collision_avoidance:mppi-rl-dev
     build:
       context: ../
@@ -36,6 +35,6 @@ services:
       - ../mppi-rl-experiments/results:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/results:rw
       - ../mppi-rl-experiments/visualization:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/visualization:rw
       - ../mppi-rl-experiments/run:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/run:rw
+      - ../mppi-rl-experiments/scripts:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/scripts:rw
       - ../mppi-rl-experiments/tasks:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/tasks:rw
     user: ${USERNAME:-devuser}
-    

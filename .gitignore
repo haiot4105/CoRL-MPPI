@@ -8,3 +8,4 @@ test/img/
 tasks/configs/current
 results/current/**/*.txt
 *.db
+.ipynb_checkpoints
