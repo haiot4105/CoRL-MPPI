@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<root>
+	<experiment>
+		<timestep>0.1</timestep>
+		<xy_goal_tolerance>0.3</xy_goal_tolerance>
+		<max_steps>1000</max_steps>
+		<seed>0</seed>
+		<noise_in_pos_std>[0.0, 0.0, 0.0]</noise_in_pos_std>
+		<noise_in_vel_std>[0.0, 0.0]</noise_in_vel_std>
+		<noise_in_goal_std>[0.0, 0.0, 0.0]</noise_in_goal_std>
+		<noise_in_neigh_pos_std>[0.0, 0.0]</noise_in_neigh_pos_std>
+		<noise_in_neigh_vel_std>[0.0, 0.0]</noise_in_neigh_vel_std>
+		<integrator>euler_substeps</integrator>
+		<euler_substeps>20</euler_substeps>
+	</experiment>
+	<algorithm name="orca_dd">
+		<agents_max_num>10</agents_max_num>
+		<time_boundary>10.0</time_boundary>
+		<time_boundary_obst>0.0</time_boundary_obst>
+		<r_eps>0.05</r_eps>
+		<type>orca-dd</type>
+	</algorithm>
+</root>
