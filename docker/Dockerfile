@@ -11,53 +11,66 @@ RUN apt-get update && apt-get install -y --no-install-recommends apt-utils sudo 
 
 RUN apt-get update && \
     apt-get install -y \
-        build-essential \
-        python3-tk \
-        python3-pip \
-        cmake && \
+    build-essential \
+    python3-tk \
+    python3-pip \
+    cmake && \
     rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && \
     apt-get install -y \
-        tmux \
-        ranger \
-        wget \
-        neovim \
-        nano \
-        htop \
-        ninja-build \
-        clang \
-        iputils-ping \
-        libopenblas-dev && \
-        rm -rf /var/lib/apt/lists/*
+    tmux \
+    ranger \
+    wget \
+    neovim \
+    nano \
+    htop \
+    ninja-build \
+    clang \
+    clangd \
+    iputils-ping \
+    libopenblas-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    texlive-latex-base \
+    texlive-latex-recommended \
+    texlive-fonts-recommended \
+    texlive-latex-extra \
+    texlive-fonts-extra \
+    dvipng \
+    cm-super \
+    ghostscript \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && \
-      apt-get upgrade -y && \
-        rm -rf /var/lib/apt/lists/*
+    apt-get upgrade -y && \
+    rm -rf /var/lib/apt/lists/*
 
 RUN pip3 install \
-        numpy \
-        scipy \
-        lxml \
-        argparse \
-        pandas \
-        numba \
-        matplotlib \
-        seaborn \
-        tqdm \
-        yaml-1.3 \
-        pynput \
-        vidgear \
-        opencv-python \
-        opencv-contrib-python \
-        jinja2 \
-        filterpy \
-        drawsvg \
-        jupyter \
-        onnxruntime \
-        optuna \
-        optuna-dashboard \
-        ninja --break-system-packages
+    numpy \
+    scipy \
+    lxml \
+    argparse \
+    pandas \
+    numba \
+    matplotlib \
+    seaborn \
+    tqdm \
+    yaml-1.3 \
+    pynput \
+    vidgear \
+    opencv-python \
+    opencv-contrib-python \
+    jinja2 \
+    filterpy \
+    drawsvg \
+    jupyter \
+    onnxruntime \
+    optuna \
+    optuna-dashboard \
+    ninja --break-system-packages
 
 RUN pip3 install pytest hypothesis --break-system-packages
 

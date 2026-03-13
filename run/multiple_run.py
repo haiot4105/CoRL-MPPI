@@ -108,8 +108,8 @@ def main():
             unc_exp_params.__setattr__(key, value)
         exp_params = unc_exp_params
 
-    header_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10}".format(
-        "number", "success", "collisions", "makespan", "time", "task_id"
+    header_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10} {:<10}".format(
+        "number", "success", "collisions", "makespan", "flowtime", "time", "task_id"
     )
 
     print(f"Begin for tasks: {tasks_from} - {tasks_to}")
@@ -154,8 +154,8 @@ def main():
             with Pool(processes=processes) as pool:
     
                 for res in pool.imap_unordered(run_exp, experiments, chunksize=1):        
-                    summary_str = "{:<10} {:<10} {:<10} {:<10} {:<10.3f} {:<10}".format(
-                        agents_num, res.success, res.collisions, res.steps, res.sim_time, task_id
+                    summary_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10.3f} {:<10}".format(
+                        agents_num, res.success, res.collisions, res.steps, res.flowtime, res.sim_time, task_id
                     )
                     print(summary_str)
                     result_file = open(result_file_path, "a")

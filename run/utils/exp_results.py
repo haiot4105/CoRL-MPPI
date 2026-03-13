@@ -8,6 +8,7 @@ class ExperimentResults:
     success: bool
     collisions: int
     steps: int
+    flowtime: float
     sim_time: float
     jiggle: float
     log_state: Optional[List[npt.NDArray]]

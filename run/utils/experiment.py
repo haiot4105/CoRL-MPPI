@@ -51,6 +51,9 @@ class Experiment:
     def _initialize(self):
         seed = self.exp_params.seed
         self.rng = np.random.default_rng(seed)
+        self.goals_xy = np.array(
+            [self.goal_states[a_id, 0:2] for a_id in range(self.agents_num)]
+        )
 
         self.max_sim_steps = self.exp_params.max_steps
         self.dt = self.exp_params.timestep
@@ -86,6 +89,9 @@ class Experiment:
         self.new_controls = np.zeros((self.agents_num, 2), dtype=np.float64)
 
         self.agents_done = np.zeros(self.agents_num, dtype=np.bool)
+        self.all_at_goals = False
+        self.agent_done_steps = np.zeros(self.agents_num, dtype=np.int32)
+        self.flowtime = 0
 
     def _initialize_logs(self):
         self.collisions = 0
@@ -282,6 +288,8 @@ class Experiment:
         self.t_curr = time.time() - self.t_start
         self._compute_jiggle()
         self._check_collisions()
+        self._compute_reached()
+        self._compute_flowtime()
         self._check_done()
         self.steps += 1
         if self.save_logs:
@@ -289,6 +297,16 @@ class Experiment:
             if self.save_traj_lines:
                 self.log_traj.append(self.step_traj.copy())
                 self.step_traj = []
+
+    def _compute_reached(self):
+        diff = self.agents_states[:, 0:2] - self.goals_xy
+        dist2 = np.einsum("ij,ij->i", diff, diff)
+        self.reached = (dist2 <= self.xy_goal_tolerance ** 2)
+
+    def _compute_flowtime(self):
+        newly_done = self.reached & (~self.agents_done)
+        if np.any(newly_done):
+            self.agent_done_steps[newly_done] = self.steps + 1
 
     def _check_collisions(self):
         for a1 in range(self.agents_num):
@@ -303,22 +321,12 @@ class Experiment:
                     self.collisions += 1
 
     def _check_done(self):
-        # done = True
-        # for a_id in range(self.agents_num):
-        #     dist_to_goal = np.linalg.norm(self.agents_states[a_id, 0:2] - self.goal_states[a_id, 0:2])
-        #     if dist_to_goal > self.xy_goal_tolerance:
-        #         done = False
-        #         break
-        # self.done = done
-
-        done = True
-        for a_id in range(self.agents_num):
-            dist_to_goal = np.linalg.norm(
-                self.agents_states[a_id, 0:2] - self.goal_states[a_id, 0:2]
-            )
-            if dist_to_goal <= self.xy_goal_tolerance:
-                self.agents_done[a_id] = True
-        self.done = bool(np.all(self.agents_done))
+        if self.all_at_goals:
+            self.agents_done = self.reached
+            self.done = bool(np.all(self.reached))
+        else:
+            self.agents_done |= self.reached
+            self.done = bool(np.all(self.agents_done))
 
     def _check_stop(self) -> bool:
         return self.collisions > 0 or self.done
@@ -327,12 +335,18 @@ class Experiment:
     def _get_result(
         self,
     ) -> ExperimentResults:
+        incomplete = self.agent_done_steps == 0
+        if np.any(incomplete):
+            self.agent_done_steps[incomplete] = self.steps
+        self.flowtime = int(np.sum(self.agent_done_steps))
+
         results = ExperimentResults(
             success = self.done,
             collisions=self.collisions,
             steps=self.steps,
             sim_time=self.t_curr,
             jiggle=self.jiggle / (self.steps * self.agents_num),
+            flowtime=self.flowtime,
             log_state=self.log_state,
             log_mppi_traj=self.log_traj
         )
