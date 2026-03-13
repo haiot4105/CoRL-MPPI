@@ -259,9 +259,6 @@ void MPPIRLControllerOld::setupModel() {
 
 void MPPIRLControllerOld::computeInitialControlSequence() {
 
-    // if (agent_id == 1) std::cout << "AAAAA " << mppi_batches << " " <<
-    // rl_batches << std::endl;
-
     if (mppi_batches > 0) {
         shiftControlSequence();
         computeInitialControlSequence(control_sequence, control_sequence_std,
@@ -314,32 +311,27 @@ void MPPIRLControllerOld::computeInitialControlSequence(
 
         if (use_rl) {
 
-            // if (agent_id == 1)
-            //     std::cout << max_obs << " " << curr_state << " "
-            //               << neighbors_states_predicted << std::endl;
-
-            auto flipped_curr_state = curr_state;
-            flipped_curr_state[2] = flipped_curr_state[2] + std::numbers::pi;
-            const double two_pi = 2.0 * std::numbers::pi;
-            flipped_curr_state[2] = std::fmod(flipped_curr_state[2] + std::numbers::pi, two_pi);
-            if (flipped_curr_state[2] < 0) flipped_curr_state[2] += two_pi;
-            flipped_curr_state[2] = flipped_curr_state[2] - std::numbers::pi;
 
 
-            obs = getObservation(flipped_curr_state, neighbors_states_predicted,
+            // auto flipped_curr_state = curr_state;
+            // flipped_curr_state[2]   = flipped_curr_state[2] + std::numbers::pi;
+            // const double two_pi     = 2.0 * std::numbers::pi;
+            // flipped_curr_state[2] =
+            //     std::fmod(flipped_curr_state[2] + std::numbers::pi, two_pi);
+            // if (flipped_curr_state[2] < 0)
+            //     flipped_curr_state[2] += two_pi;
+            // flipped_curr_state[2] = flipped_curr_state[2] - std::numbers::pi;
+
+            obs = getObservation(curr_state, neighbors_states_predicted,
                                  curr_neighbors_sizes, curr_goal_state, max_obs,
                                  window, scale);
-            // if (agent_id == 1)
-            //     std::cout << obs << std::endl;
-            // if (agent_id == 1)
-            //     std::cout << xt::sum(rnn_in_buf) << std::endl;
-
+  
             for (size_t i = 0; i < obs.size(); ++i)
                 obs_buf(i) = static_cast<float>(obs(i));
 
             session.Run(run_opts, io);
-            // linear_speed  = means_buf[0];
-            linear_speed  = -means_buf[0];
+            linear_speed  = means_buf[0];
+            // linear_speed = -means_buf[0];
 
             angular_speed = 2.0f * means_buf[1];
             linear_speed  = std::clamp(linear_speed, control_limits[{0, 0}],
@@ -359,11 +351,6 @@ void MPPIRLControllerOld::computeInitialControlSequence(
             std::copy(rnn_out_buf.begin(), rnn_out_buf.end(),
                       rnn_in_buf.begin());
 
-            // if (agent_id == 1) std::cout << linear_speed << " " <<
-            // angular_speed << " " << linear_std << " " << angular_std <<
-            // std::endl << std::endl; if (agent_id == 1) std::cout << t << "
-            // u_curr: " << linear_speed
-            // << " std_curr: " << linear_std << std::endl;
 
         } else {
             linear_speed  = curr_control_sequence[{t, static_cast<size_t>(0)}];
@@ -393,9 +380,12 @@ void MPPIRLControllerOld::computeInitialControlSequence(
             //     std::cout << t << " " << curr_state << " " << linear_speed
             //               << " " << linear_std << " "
             //               << neighbors_states_predicted << " "
-            //               << linear_constraints << " " << control_limits << " "
-            //               << control_noise_std << " " << noise_in_control << " "
-            //               << k_alpha << " " << k_alpha2 << " " << use_chebyshev
+            //               << linear_constraints << " " << control_limits << "
+            //               "
+            //               << control_noise_std << " " << noise_in_control <<
+            //               " "
+            //               << k_alpha << " " << k_alpha2 << " " <<
+            //               use_chebyshev
             //               << " " << std::endl;
             //     // }
             // }
@@ -416,8 +406,6 @@ void MPPIRLControllerOld::computeInitialControlSequence(
             xt::view(curr_vel, xt::range(0, dyn_model->positionDim())) / dt;
     }
 }
-
-
 
 void MPPIRLControllerOld::shiftControlSequence() {
     using namespace xt::placeholders;
@@ -516,17 +504,6 @@ void MPPIRLControllerOld::updateTrajectory() {
     }
 }
 
-// void MPPIRLControllerOld::computeRunningCosts(size_t batch, size_t time_step)
-// {
-//     commonStateCost(batch, time_step);
-//     if (use_ma_cost) {
-//         multiAgentCost(batch, time_step);
-//     }
-//     if (velocity_weight > 0)
-//         computeVelocityCost(batch, time_step);
-//     if (linear_velocity_weight > 0)
-//         computeLinearVelocityCost(batch, time_step);
-// }
 
 void MPPIRLControllerOld::computeRunningCosts() {
 
@@ -534,109 +511,8 @@ void MPPIRLControllerOld::computeRunningCosts() {
 
     if (use_ma_cost)
         multiAgentCost();
-    if (velocity_weight > 0)
-        computeVelocityCost();
-    if (linear_velocity_weight > 0)
-        computeLinearVelocityCost();
 
     jiggleCost();
-}
-
-// void MPPIRLControllerOld::computeLinearVelocityCost(size_t batch,
-//                                                     size_t time_step) {
-//     auto goal_pos    = xt::view(curr_goal_state, xt::range(0, 2));
-//     auto current_pos = xt::view(generated_trajectories, batch,
-//                                 static_cast<size_t>(0), xt::range(0, 2));
-//     auto dist        = xt::linalg::norm(current_pos - goal_pos, 2);
-//     if (dist < linear_velocity_close_to_goal_dist) {
-//         return;
-//     }
-
-//     double v     = sampled_controls(batch, time_step, 0);
-//     double max_v = control_limits(0, 1);
-
-//     traj_costs[batch] += (max_v - v) * linear_velocity_weight;
-// }
-
-void MPPIRLControllerOld::computeLinearVelocityCost() {
-    auto goal_pos    = xt::view(curr_goal_state, xt::range(0, 2));
-    auto current_pos = xt::view(curr_initial_state, xt::range(0, 2));
-    auto dist        = xt::linalg::norm(current_pos - goal_pos, 2);
-    if (dist < linear_velocity_close_to_goal_dist) {
-        return;
-    }
-    constexpr double neg_eps = -1e-5;
-    auto v        = xt::view(sampled_controls, xt::all(), xt::all(), 0);
-    auto neg_mask = v < neg_eps;
-    auto per_step_cost =
-        xt::where(neg_mask, xt::square(v) * linear_velocity_weight, 0.0);
-    traj_costs +=
-        xt::sum(per_step_cost, {1}, xt::evaluation_strategy::immediate);
-}
-
-// void MPPIRLControllerOld::computeVelocityCost(size_t batch, size_t time_step)
-// {
-
-//     auto goal_pos    = xt::view(curr_goal_state, xt::range(0, 2));
-//     auto current_pos = xt::view(generated_trajectories, batch,
-//                                 static_cast<size_t>(0), xt::range(0, 2));
-//     auto dist        = xt::linalg::norm(current_pos - goal_pos, 2);
-//     if (dist < velocity_close_to_goal_dist) {
-//         return;
-//     }
-
-//     if (time_step == 0)
-//         return;
-
-//     auto dx =
-//         generated_trajectories[{batch, time_step, static_cast<size_t>(0)}] -
-//         generated_trajectories[{batch, time_step - 1,
-//         static_cast<size_t>(0)}];
-//     auto dy =
-//         generated_trajectories[{batch, time_step, static_cast<size_t>(1)}] -
-//         generated_trajectories[{batch, time_step - 1,
-//         static_cast<size_t>(1)}];
-
-//     auto step_movement = sqrt(dx * dx + dy * dy);
-//     if (abs(step_movement) < 0.001) {
-//         step_movement = 0.001;
-//     }
-//     // if (agent_id == 0)
-//     // 	std::cout << time_step << " " << (1 / step_movement) *
-//     velocity_weight
-//     // << std::endl;
-//     traj_costs[batch] += (1 / step_movement) * velocity_weight;
-// }
-
-void MPPIRLControllerOld::computeVelocityCost() {
-
-    auto goal_pos    = xt::view(curr_goal_state, xt::range(0, 2));
-    auto current_pos = xt::view(curr_initial_state, xt::range(0, 2));
-    auto dist        = xt::linalg::norm(current_pos - goal_pos, 2);
-    if (dist < velocity_close_to_goal_dist) {
-        return;
-    }
-
-    auto pos_xy_btp =
-        xt::view(generated_trajectories, xt::all(), xt::all(), xt::range(0, 2));
-
-    auto delta_xy_btp =
-        xt::view(pos_xy_btp, xt::all(), xt::range(1, time_steps), xt::all()) -
-        xt::view(pos_xy_btp, xt::all(), xt::range(0, time_steps - 1),
-                 xt::all());
-
-    auto step_move_bt = xt::sqrt(xt::sum(xt::square(delta_xy_btp), {2},
-                                         xt::evaluation_strategy::immediate));
-
-    auto step_move_clipped_bt = xt::maximum(step_move_bt, 1e-3);
-
-    auto per_step_cost_bt = (1.0 / step_move_clipped_bt) * velocity_weight;
-
-    // if (agent_id == 0)
-    // 	std::cout << xt::view(per_step_cost_bt, 0, xt::all()) << std::endl;
-
-    traj_costs +=
-        xt::sum(per_step_cost_bt, {1}, xt::evaluation_strategy::immediate);
 }
 
 void MPPIRLControllerOld::controlCost() {
@@ -693,7 +569,7 @@ void MPPIRLControllerOld::commonStateCost() {
     auto g_vec_bp = goal_p - start_bp;
     auto g_len_b  = xt::sqrt(
         xt::sum(xt::square(g_vec_bp), {1}, xt::evaluation_strategy::immediate));
-    auto far_mask_b    = g_len_b > 0.3; // TODO: param
+    auto far_mask_b    = g_len_b > lookahead_close_to_goal_dist;
     auto g_len_safe_b1 = xt::expand_dims(xt::maximum(g_len_b, eps), 1);
     auto g_norm_bp     = g_vec_bp / g_len_safe_b1;
     auto lookahead_bp  = start_bp + lookahead_distance * g_norm_bp;
@@ -713,17 +589,15 @@ void MPPIRLControllerOld::commonStateCost() {
 
 void MPPIRLControllerOld::jiggleCost() {
 
-
     auto goal_pos    = xt::view(curr_goal_state, xt::range(0, 2));
     auto current_pos = xt::view(curr_initial_state, xt::range(0, 2));
     auto dist        = xt::linalg::norm(current_pos - goal_pos, 2);
-    if (dist < velocity_close_to_goal_dist) {
+    if (dist < jiggle_close_to_goal_dist) {
         return;
     }
 
     auto pos_xy_btp = xt::view(generated_trajectories, xt::all(), xt::all(),
                                xt::range(0, dyn_model->positionDim()));
-
 
     xt::xtensor<double, 3> vel_btp =
         xt::zeros<double>({batch_size, time_steps, dyn_model->positionDim()});
@@ -736,14 +610,13 @@ void MPPIRLControllerOld::jiggleCost() {
                  xt::all()) /
             dt;
 
+    size_t steps_into_account = jiggle_cost_max_time + 1;
 
-    size_t steps_into_account = 1;
-
-    auto curr_vels_btp =
-        xt::view(vel_btp, xt::all(), xt::range(1, steps_into_account+1), xt::all());
-    auto prev_vels_btp =
-        xt::view(vel_btp, xt::all(), xt::range(0, steps_into_account), xt::all());
-    auto dot_bt = xt::sum(curr_vels_btp * prev_vels_btp, {-1});
+    auto curr_vels_btp = xt::view(
+        vel_btp, xt::all(), xt::range(1, steps_into_account + 1), xt::all());
+    auto prev_vels_btp = xt::view(vel_btp, xt::all(),
+                                  xt::range(0, steps_into_account), xt::all());
+    auto dot_bt        = xt::sum(curr_vels_btp * prev_vels_btp, {-1});
 
     auto curr_speed_bt = xt::sqrt(xt::sum(xt::square(curr_vels_btp), {-1}));
     auto prev_speed_bt = xt::sqrt(xt::sum(xt::square(prev_vels_btp), {-1}));
@@ -755,9 +628,8 @@ void MPPIRLControllerOld::jiggleCost() {
     auto diff_bt       = prev_speed_bt - sign_bt * curr_speed_bt;
     auto neg_diff_bt   = xt::where(diff_bt < 0.0 & sign_bt > 0, 0, diff_bt);
     auto jiggle_cost_b = xt::sum(neg_diff_bt, 1);
-    traj_costs += 50 * jiggle_cost_b;
+    traj_costs += jiggle_weight * jiggle_cost_b;
 }
-
 
 void MPPIRLControllerOld::computeTerminalCosts(size_t batch) {
     commonTerminalCost(batch);
@@ -804,7 +676,7 @@ void MPPIRLControllerOld::commonTerminalCost() {
     auto gvec = goal_xy - start_xy;
     auto glen = xt::sqrt(
         xt::sum(xt::square(gvec), {1}, xt::evaluation_strategy::immediate));
-    auto far_mask          = glen > 0.3; // TODO: param
+    auto far_mask          = glen > lookahead_close_to_goal_dist;
     auto gden              = xt::expand_dims(xt::maximum(glen, eps), 1);
     auto ghat              = gvec / gden;
     auto lookahead_target  = start_xy + lookahead_distance * ghat;
@@ -868,6 +740,7 @@ void MPPIRLControllerOld::setAlgParams(
     use_ma_cost                 = mppi_rl_params->use_ma_cost;
     ma_dist_weight              = mppi_rl_params->ma_dist_weight;
     ma_av_dist_weight           = mppi_rl_params->ma_av_dist_weight;
+    ma_side_weight              = mppi_rl_params->ma_side_weight;
     ma_collision_value          = mppi_rl_params->ma_collision_value;
     ma_dist_threshold           = mppi_rl_params->ma_dist_threshold;
     ma_close_to_goal_dist       = mppi_rl_params->ma_close_to_goal_dist;
@@ -875,14 +748,9 @@ void MPPIRLControllerOld::setAlgParams(
     max_neighbors_num           = mppi_rl_params->max_neighbors_num;
     dist_to_goal_weight         = mppi_rl_params->dist_to_goal_weight;
     terminal_weight             = mppi_rl_params->terminal_weight;
-    velocity_weight             = mppi_rl_params->velocity_weight;
-    velocity_close_to_goal_dist = mppi_rl_params->velocity_close_to_goal_dist;
-
-    linear_velocity_weight = mppi_rl_params->linear_velocity_weight;
-    linear_velocity_close_to_goal_dist =
-        mppi_rl_params->linear_velocity_close_to_goal_dist;
 
     lookahead_distance = mppi_rl_params->lookahead_distance;
+    lookahead_close_to_goal_dist = mppi_rl_params->lookahead_close_to_goal_dist;
 
     double rl_percent = mppi_rl_params->rl_percent;
     rl_batches   = static_cast<size_t>(std::round(batch_size * rl_percent));
@@ -911,6 +779,10 @@ void MPPIRLControllerOld::setAlgParams(
     use_orca                   = true;
     exclude_trajectories       = mppi_rl_params->exclude_trajectories;
     noise_in_control           = mppi_rl_params->noise_in_control;
+
+    jiggle_close_to_goal_dist = mppi_rl_params->jiggle_close_to_goal_dist;
+    jiggle_cost_max_time      = mppi_rl_params->jiggle_cost_max_time;
+    jiggle_weight = mppi_rl_params->jiggle_weight;
 
     scale  = 0.03 / (agent_size);
     window = mppi_rl_params->window * scale;
@@ -1032,69 +904,6 @@ void MPPIRLControllerOld::multiAgentCost(size_t batch, size_t time_step) {
 
 void MPPIRLControllerOld::multiAgentCost() {
 
-    // if (neighbors_num == 0)
-    //     return;
-
-    // constexpr double eps = 1e-9;
-
-    // auto goal_xy =
-    //     xt::view(curr_goal_state, xt::range(0, dyn_model->positionDim()));
-    // auto ego_now =
-    //     xt::view(curr_initial_state, xt::range(0, dyn_model->positionDim()));
-
-    // double goal_dist = xt::sqrt(xt::sum(xt::square(ego_now - goal_xy)))[0];
-
-    // xt::xtensor<bool, 2> active_bt = xt::ones<bool>({batch_size,
-    // time_steps}); if (goal_dist < ma_close_to_goal_dist) {
-    //     auto tmask = xt::arange<std::size_t>(time_steps) <=
-    //                  static_cast<std::size_t>(ma_close_to_goal_ts);
-    //     active_bt = xt::broadcast(tmask, {batch_size, time_steps});
-    // }
-
-    // auto ego_btp = xt::view(generated_trajectories, xt::all(), xt::all(),
-    //                         xt::range(0, dyn_model->positionDim()));
-    // auto nb_ntp  = xt::view(neighbors_traj, xt::range(0, neighbors_num),
-    //                         xt::all(), xt::range(0,
-    //                         dyn_model->positionDim()));
-    // auto diff_bntp =
-    //     xt::view(ego_btp, xt::all(), xt::newaxis(), xt::all(), xt::all()) -
-    //     xt::view(nb_ntp, xt::newaxis(), xt::all(), xt::all(), xt::all());
-    // auto dist_bnt = xt::sqrt(xt::sum(xt::square(diff_bntp), {3}));
-    // auto nb_sizes = xt::view(curr_neighbors_sizes, xt::all());
-    // auto thresh_n = nb_sizes + agent_size + 2.0 * rad_eps;
-    // auto collide_bnt =
-    //     dist_bnt < xt::view(thresh_n, xt::newaxis(), xt::all(),
-    //     xt::newaxis());
-    // auto collided_bt      = xt::sum(collide_bnt, {1}) > 0;
-    // auto collided_b       = xt::sum(collided_bt, {1}) > 0;
-    // auto min_dist_bt      = xt::amin(dist_bnt, {1});
-    // auto min_dist_safe_bt = xt::maximum(min_dist_bt, eps);
-    // auto near_mask_bt     = (min_dist_bt <= ma_dist_threshold);
-
-    // auto valid_mask_bt = active_bt;
-
-    // auto near_mask_bnt    = (dist_bnt <= ma_dist_threshold);
-    // auto dist_clipped_bnt = xt::where(near_mask_bnt, dist_bnt, 0.0);
-    // auto sum_dist_bt      = xt::sum(dist_clipped_bnt, {1});
-    // auto num_ag_bt        = xt::sum(near_mask_bnt, {1});
-    // auto inv_av_dist_bt   = num_ag_bt / sum_dist_bt;
-
-    // auto invdist_bt       = 1.0 / min_dist_safe_bt;
-    // auto per_step_cost_bt = xt::where(near_mask_bt & valid_mask_bt,
-    //                                   ma_dist_weight * invdist_bt, 0.0);
-
-    // auto per_step_cost_bt_2 = xt::where(
-    //     near_mask_bt & valid_mask_bt, ma_av_dist_weight * inv_av_dist_bt,
-    //     0.0);
-
-    // auto add_cost_b = xt::sum(per_step_cost_bt, {1});
-
-    // auto add_cost_b_2 = xt::sum(per_step_cost_bt_2, {1});
-
-    // traj_costs = xt::where(
-    //     collided_b, traj_costs + add_cost_b + add_cost_b_2 +
-    //     ma_collision_value, traj_costs + add_cost_b + add_cost_b_2);
-
     if (neighbors_num == 0)
         return;
 
@@ -1167,7 +976,7 @@ void MPPIRLControllerOld::multiAgentCost() {
     auto side_cost_bt        = xt::sum(side_cost_bnt, {1});
     auto active_side_cost_bt = xt::where(valid_mask_bt, side_cost_bt, 0.0);
     xt::xtensor<double, 1> side_cost_b =
-        15.0 * xt::sum(active_side_cost_bt, {1});
+        ma_side_weight * xt::sum(active_side_cost_bt, {1});
 
     traj_costs =
         xt::where(collided_b,

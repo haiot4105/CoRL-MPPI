@@ -100,6 +100,7 @@ class MPPIRLOldParams(BaseAlgParams):
         self.use_ma_cost: bool = False
         self.ma_av_dist_weight: float = 0.0
         self.ma_dist_weight: float = 0.0
+        self.ma_side_weight: float = 0.0
         self.ma_collision_value: float = 0.0
         self.ma_dist_threshold: float = 0.0
         self.ma_close_to_goal_dist: float = 0.0
@@ -107,11 +108,8 @@ class MPPIRLOldParams(BaseAlgParams):
         self.max_neighbors_num: int = 0
         self.dist_to_goal_weight: float = 0.0
         self.terminal_weight: float = 0.0
-        self.velocity_weight: float = 0.0
-        self.velocity_close_to_goal_dist: float = 0.0
-        self.linear_velocity_weight: float = 0.0
-        self.linear_velocity_close_to_goal_dist: float = 0.0
         self.lookahead_distance: float = 0.0
+        self.lookahead_close_to_goal_dist: float = 0.0
         self.rl_percent: float = 0.0
         self.weights_path: str = ""
         self.max_obs: int = 0
@@ -127,6 +125,9 @@ class MPPIRLOldParams(BaseAlgParams):
         self.constraints_max_time: int = 0
         self.noise_in_control: bool = False
         self.window: float = 0.0
+        self.jiggle_cost_max_time: int = 0
+        self.jiggle_close_to_goal_dist: float = 0.0
+        self.jiggle_weight: float = 0.0
 
 
 class MPPIORCAParams(BaseAlgParams):
@@ -155,11 +156,8 @@ class MPPIORCAParams(BaseAlgParams):
         self.max_neighbors_num: int = 0
         self.dist_to_goal_weight: float = 0.0
         self.terminal_weight: float = 0.0
-        self.velocity_weight: float = 0.0
-        self.velocity_close_to_goal_dist: float = 0.0
-        self.linear_velocity_weight: float = 0.0
-        self.linear_velocity_close_to_goal_dist: float = 0.0
         self.lookahead_distance: float = 0.0
+        self.lookahead_close_to_goal_dist: float = 0.0
         self.use_chebyshev_mppi: bool = False
         self.exclude_trajectories: bool = False
         self.orca_time_boundary: float = 0.0
@@ -169,6 +167,9 @@ class MPPIORCAParams(BaseAlgParams):
         self.k_alpha: float = 0.0
         self.k_alpha2: float = 0.0
         self.noise_in_control: bool = False
+        self.jiggle_cost_max_time: int = 0
+        self.jiggle_close_to_goal_dist: float = 0.0
+        self.jiggle_weight: float = 0.0
 
 
 class MPPIRLParams(MPPIORCAParams):

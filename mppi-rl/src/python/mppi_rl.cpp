@@ -55,6 +55,7 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("use_ma_cost", &mppirl::MPPIRLOldParams::use_ma_cost)
 		.def_readwrite("ma_av_dist_weight", &mppirl::MPPIRLOldParams::ma_av_dist_weight)
 		.def_readwrite("ma_dist_weight", &mppirl::MPPIRLOldParams::ma_dist_weight)
+		.def_readwrite("ma_side_weight", &mppirl::MPPIRLOldParams::ma_side_weight)
 		.def_readwrite("ma_collision_value", &mppirl::MPPIRLOldParams::ma_collision_value)
 		.def_readwrite("ma_dist_threshold", &mppirl::MPPIRLOldParams::ma_dist_threshold)
 		.def_readwrite("ma_close_to_goal_dist", &mppirl::MPPIRLOldParams::ma_close_to_goal_dist)
@@ -62,10 +63,6 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("max_neighbors_num", &mppirl::MPPIRLOldParams::max_neighbors_num)
 		.def_readwrite("dist_to_goal_weight", &mppirl::MPPIRLOldParams::dist_to_goal_weight)
 		.def_readwrite("terminal_weight", &mppirl::MPPIRLOldParams::terminal_weight)
-		.def_readwrite("velocity_weight", &mppirl::MPPIRLOldParams::velocity_weight)
-		.def_readwrite("velocity_close_to_goal_dist", &mppirl::MPPIRLOldParams::velocity_close_to_goal_dist)
-		.def_readwrite("linear_velocity_weight", &mppirl::MPPIRLOldParams::linear_velocity_weight)
-		.def_readwrite("linear_velocity_close_to_goal_dist", &mppirl::MPPIRLOldParams::linear_velocity_close_to_goal_dist)
 		.def_readwrite("lookahead_distance", &mppirl::MPPIRLOldParams::lookahead_distance)
 		.def_readwrite("rl_percent", &mppirl::MPPIRLOldParams::rl_percent)
 		.def_readwrite("weights_path", &mppirl::MPPIRLOldParams::weights_path)
@@ -81,7 +78,11 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("k_alpha", &mppirl::MPPIRLOldParams::k_alpha)
 		.def_readwrite("k_alpha2", &mppirl::MPPIRLOldParams::k_alpha2)
 		.def_readwrite("constraints_max_time", &mppirl::MPPIRLOldParams::constraints_max_time)
-		.def_readwrite("noise_in_control", &mppirl::MPPIRLOldParams::noise_in_control);
+		.def_readwrite("noise_in_control", &mppirl::MPPIRLOldParams::noise_in_control)
+		.def_readwrite("jiggle_weight", &mppirl::MPPIRLOldParams::jiggle_weight)
+		.def_readwrite("jiggle_close_to_goal_dist", &mppirl::MPPIRLOldParams::jiggle_close_to_goal_dist)
+		.def_readwrite("jiggle_cost_max_time", &mppirl::MPPIRLOldParams::jiggle_cost_max_time)
+		.def_readwrite("lookahead_close_to_goal_dist", &mppirl::MPPIRLOldParams::lookahead_close_to_goal_dist);
 
 	py::class_<mppirl::MPPIORCAParams, mppirl::BaseAlgParams, std::shared_ptr<mppirl::MPPIORCAParams>>(m, "_MPPIORCAParams")
 		.def(py::init<>())
@@ -107,10 +108,6 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("max_neighbors_num", &mppirl::MPPIORCAParams::max_neighbors_num)
 		.def_readwrite("dist_to_goal_weight", &mppirl::MPPIORCAParams::dist_to_goal_weight)
 		.def_readwrite("terminal_weight", &mppirl::MPPIORCAParams::terminal_weight)
-		.def_readwrite("velocity_weight", &mppirl::MPPIORCAParams::velocity_weight)
-		.def_readwrite("velocity_close_to_goal_dist", &mppirl::MPPIORCAParams::velocity_close_to_goal_dist)
-		.def_readwrite("linear_velocity_weight", &mppirl::MPPIORCAParams::linear_velocity_weight)
-		.def_readwrite("linear_velocity_close_to_goal_dist", &mppirl::MPPIORCAParams::linear_velocity_close_to_goal_dist)
 		.def_readwrite("lookahead_distance", &mppirl::MPPIORCAParams::lookahead_distance)
 		.def_readwrite("use_chebyshev_mppi", &mppirl::MPPIORCAParams::use_chebyshev_mppi)
 		.def_readwrite("exclude_trajectories", &mppirl::MPPIORCAParams::exclude_trajectories)
@@ -120,7 +117,11 @@ PYBIND11_MODULE(_mppi_rl, m) {
 		.def_readwrite("orca_ignore_radius", &mppirl::MPPIORCAParams::orca_ignore_radius)
 		.def_readwrite("k_alpha", &mppirl::MPPIORCAParams::k_alpha)
 		.def_readwrite("k_alpha2", &mppirl::MPPIORCAParams::k_alpha2)
-		.def_readwrite("noise_in_control", &mppirl::MPPIORCAParams::noise_in_control);
+		.def_readwrite("noise_in_control", &mppirl::MPPIORCAParams::noise_in_control)
+		.def_readwrite("jiggle_weight", &mppirl::MPPIORCAParams::jiggle_weight)
+		.def_readwrite("jiggle_close_to_goal_dist", &mppirl::MPPIORCAParams::jiggle_close_to_goal_dist)
+		.def_readwrite("jiggle_cost_max_time", &mppirl::MPPIORCAParams::jiggle_cost_max_time)
+		.def_readwrite("lookahead_close_to_goal_dist", &mppirl::MPPIORCAParams::lookahead_close_to_goal_dist);
 
 	py::class_<mppirl::MPPIRLParams, mppirl::MPPIORCAParams, std::shared_ptr<mppirl::MPPIRLParams>>(m, "_MPPIRLParams")
 		.def(py::init<>())

@@ -51,6 +51,7 @@ struct MPPIRLOldParams : public BaseAlgParams {
     bool use_ma_cost;
     double ma_av_dist_weight;
     double ma_dist_weight;
+    double ma_side_weight;
     double ma_collision_value;
     double ma_dist_threshold;
     double ma_close_to_goal_dist;
@@ -58,11 +59,8 @@ struct MPPIRLOldParams : public BaseAlgParams {
     size_t max_neighbors_num;
     double dist_to_goal_weight;
     double terminal_weight;
-    double velocity_weight;
-    double velocity_close_to_goal_dist;
-    double linear_velocity_weight;
-    double linear_velocity_close_to_goal_dist;
     double lookahead_distance;
+    double lookahead_close_to_goal_dist;
     double rl_percent;
     std::string weights_path;
     int32_t max_obs;
@@ -78,6 +76,10 @@ struct MPPIRLOldParams : public BaseAlgParams {
     double k_alpha2;
     size_t constraints_max_time;
     bool noise_in_control;
+    size_t jiggle_cost_max_time;
+    double jiggle_close_to_goal_dist;
+    double jiggle_weight;
+    
 };
 
 struct MPPIORCAParams : public BaseAlgParams {
@@ -104,11 +106,8 @@ struct MPPIORCAParams : public BaseAlgParams {
     size_t max_neighbors_num;
     double dist_to_goal_weight;
     double terminal_weight;
-    double velocity_weight;
-    double velocity_close_to_goal_dist;
-    double linear_velocity_weight;
-    double linear_velocity_close_to_goal_dist;
     double lookahead_distance;
+    double lookahead_close_to_goal_dist;
     bool use_chebyshev_mppi;
     bool exclude_trajectories;
     double orca_time_boundary;
@@ -118,6 +117,9 @@ struct MPPIORCAParams : public BaseAlgParams {
     double k_alpha;
     double k_alpha2;
     bool noise_in_control;
+    size_t jiggle_cost_max_time;
+    double jiggle_close_to_goal_dist;
+    double jiggle_weight;
 };
 
 struct MPPIRLParams : public MPPIORCAParams {

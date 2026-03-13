@@ -76,10 +76,6 @@ class MPPIORCAController : public IController {
 
 	virtual void controlCost();
 
-	virtual void computeVelocityCost();
-
-	virtual void computeLinearVelocityCost();
-
 	virtual void computeTerminalCosts();
 
 	virtual void commonTerminalCost();
@@ -145,11 +141,12 @@ class MPPIORCAController : public IController {
 	size_t max_neighbors_num;
 	double dist_to_goal_weight;
 	double terminal_weight;
-	double velocity_weight;
-	double velocity_close_to_goal_dist;
-	double linear_velocity_weight;
-	double linear_velocity_close_to_goal_dist;
 	double lookahead_distance;
+	double lookahead_close_to_goal_dist;
+	double jiggle_close_to_goal_dist;
+	double jiggle_weight;
+	size_t jiggle_cost_max_time;
+
 	bool use_chebyshev_mppi;
 
 	bool exclude_trajectories;

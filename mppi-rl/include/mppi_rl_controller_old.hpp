@@ -86,14 +86,6 @@ class MPPIRLControllerOld : public IController {
 
     void controlCost();
 
-    void computeVelocityCost(size_t batch, size_t time_step);
-
-    void computeVelocityCost();
-
-    void computeLinearVelocityCost(size_t batch, size_t time_step);
-
-    void computeLinearVelocityCost();
-
     void computeTerminalCosts(size_t batch);
 
     void computeTerminalCosts();
@@ -206,6 +198,7 @@ class MPPIRLControllerOld : public IController {
     bool use_ma_cost;
     double ma_av_dist_weight;
     double ma_dist_weight;
+    double ma_side_weight;
     double ma_collision_value;
     double ma_dist_threshold;
     double ma_close_to_goal_dist;
@@ -213,13 +206,13 @@ class MPPIRLControllerOld : public IController {
     size_t max_neighbors_num;
     double dist_to_goal_weight;
     double terminal_weight;
-    double velocity_weight;
-    double velocity_close_to_goal_dist;
 
-    double linear_velocity_weight;
-    double linear_velocity_close_to_goal_dist;
+    size_t jiggle_cost_max_time;
+    double jiggle_close_to_goal_dist;
+    double jiggle_weight;
 
     double lookahead_distance;
+    double lookahead_close_to_goal_dist;
 
     bool use_chebyshev_rl;
     bool use_chebyshev_mppi;
