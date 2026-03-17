@@ -113,7 +113,7 @@ std::tuple<bool, const xt::xtensor<double, 1>, const xt::xtensor<double, 1>> mpp
 			MPConstraint *const c0 =
 				solver->MakeRowConstraint(-infinity, bounds[i]);
 			c0->SetCoefficient(variables[0], coefs[i]);
-			c0->SetCoefficient(variables[1], coefs[i] * -k_alpha);
+			c0->SetCoefficient(variables[1], std::abs(coefs[i]) * -k_alpha);
 		}
 		MPConstraint *const c1 =
 			solver->MakeRowConstraint(-infinity, 5 * v_max);
@@ -163,7 +163,7 @@ std::tuple<bool, const xt::xtensor<double, 1>, const xt::xtensor<double, 1>> mpp
 			MPConstraint *const c0 =
 				solver->MakeRowConstraint(-infinity, bounds[i]);
 			c0->SetCoefficient(variables[0], coefs[i]);
-			c0->SetCoefficient(variables[1], coefs[i] * -k_alpha);
+			c0->SetCoefficient(variables[1], std::abs(coefs[i]) * -k_alpha);
 		}
 		MPConstraint *const c1 = solver->MakeRowConstraint(-infinity, v_max);
 		c1->SetCoefficient(variables[0], 1.0);
