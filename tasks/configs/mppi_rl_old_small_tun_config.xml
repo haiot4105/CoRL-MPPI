@@ -13,8 +13,8 @@
 		<integrator>euler_substeps</integrator>
 		<euler_substeps>20</euler_substeps>
 	</experiment>
-	<algorithm name="mppi_orca">
-		<batch_size>1500</batch_size>
+	<algorithm name="mppi_rl_old">
+		<batch_size>250</batch_size>
 		<time_steps>30</time_steps>
 		<sample_mean>[0.0, 0.0]</sample_mean>
 		<sample_cov>[[0.1, 0.0], [0.0, 0.81]]</sample_cov>
@@ -26,18 +26,20 @@
 		<control_noise_std>[0.32, 0.9]</control_noise_std>
 		<rad_eps>0.01</rad_eps>
 		<use_ma_cost>true</use_ma_cost>
-		<ma_av_dist_weight>12.346579905193897</ma_av_dist_weight>
-		<ma_dist_weight>12.22111792568922</ma_dist_weight>
-		<ma_side_weight>0.0</ma_side_weight>
-		<ma_collision_value>34297.71013511283</ma_collision_value>
+		<ma_av_dist_weight>0.33929927876302957</ma_av_dist_weight>
+		<ma_dist_weight>470.7496077272537</ma_dist_weight>
+		<ma_side_weight>3.925392500510124</ma_side_weight>
+		<ma_collision_value>53022.01449256268</ma_collision_value>
 		<ma_dist_threshold>1.0</ma_dist_threshold>
 		<ma_close_to_goal_dist>0.5</ma_close_to_goal_dist>
 		<ma_close_to_goal_ts>3</ma_close_to_goal_ts>
 		<max_neighbors_num>5</max_neighbors_num>
-		<dist_to_goal_weight>15.54515107639084</dist_to_goal_weight>
+		<dist_to_goal_weight>713.4982402229217</dist_to_goal_weight>
 		<lookahead_distance>5.0</lookahead_distance>
-		<terminal_weight>103.05428893906145</terminal_weight>
+		<lookahead_close_to_goal_dist>0.3</lookahead_close_to_goal_dist>
+		<terminal_weight>25.839081816712188</terminal_weight>
 		<use_chebyshev_mppi>true</use_chebyshev_mppi>
+		<use_chebyshev_rl>false</use_chebyshev_rl>
 		<exclude_trajectories>true</exclude_trajectories>
 		<orca_time_boundary>0.11</orca_time_boundary>
 		<orca_responsibility_factor>0.5</orca_responsibility_factor>
@@ -48,7 +50,11 @@
 		<noise_in_control>true</noise_in_control>
 		<jiggle_close_to_goal_dist>1.0</jiggle_close_to_goal_dist>
 		<jiggle_cost_max_time>0</jiggle_cost_max_time>
-		<jiggle_weight>50.0</jiggle_weight>
-		<lookahead_close_to_goal_dist>0.3</lookahead_close_to_goal_dist>
+		<jiggle_weight>0.9624525208527605</jiggle_weight>
+		<rl_percent>0.7</rl_percent>
+		<max_obs>5</max_obs>
+		<weights_path>mlspace_social_v6_latest.onnx</weights_path>
+		<constraints_max_time>3</constraints_max_time>
+		<window>10.0</window>
 	</algorithm>
 </root>

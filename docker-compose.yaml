@@ -6,7 +6,10 @@ services:
       dockerfile: ./mppi-rl-experiments/docker/Dockerfile
       args:
         USERNAME: "${USERNAME}"
+        USER_UID: "${USER_UID}"
+        USER_GID: "${USER_GID}"
       target: base
+    env_file: .env
     stdin_open: true
     tty: true
     network_mode: host
@@ -37,4 +40,6 @@ services:
       - ../mppi-rl-experiments/run:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/run:rw
       - ../mppi-rl-experiments/scripts:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/scripts:rw
       - ../mppi-rl-experiments/tasks:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/tasks:rw
+      - ../mppi-rl-experiments/generate:/home/${USERNAME:-devuser}/mppi-rl-project/experiments/generate:rw
+
     user: ${USERNAME:-devuser}

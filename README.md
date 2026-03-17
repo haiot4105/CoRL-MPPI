@@ -87,11 +87,7 @@ Experiments are intended to be executed inside a Docker container. The project i
 #### Prerequisites
 
 * Docker + Docker compose
-* Set a username used inside the container:
 
-```bash
-export USERNAME=$(whoami) 
-```
 
 #### Required repository layout
 
@@ -134,6 +130,16 @@ git checkout develop/experiments
 ```
 
 #### Build image and run container
+
+Setup `.env` file to use volume binding with correct permissions
+
+```bash
+touch .env
+echo USERNAME=$(whoami) >> .env
+echo USER_UID=$(id -u) >> .env
+echo USER_GID=$(id -g) >> .env
+```
+
 
 Build the dev image:
 

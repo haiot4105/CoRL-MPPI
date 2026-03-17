@@ -74,16 +74,33 @@ RUN pip3 install \
 
 RUN pip3 install pytest hypothesis --break-system-packages
 
-RUN usermod -l $USERNAME ubuntu && \
-    usermod -d /home/$USERNAME -m $USERNAME && \
-    groupmod -n $USERNAME ubuntu
-RUN apt-get update \
-    && apt-get install -y sudo wget \
-    && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
-    && chmod 0440 /etc/sudoers.d/$USERNAME \
-    && apt-get autoremove -y \
-    && apt-get clean -y \
-    && rm -rf /var/lib/apt/lists/*
+
+
+
+RUN set -eux; \
+    if [ "${USER_UID}" = "1000" ] && [ "${USER_GID}" = "1000" ]; then \
+        echo "Using existing ubuntu user/group (1000:1000)"; \
+        usermod -l "${USERNAME}" ubuntu; \
+        usermod -d "/home/${USERNAME}" -m "${USERNAME}"; \
+        groupmod -n "${USERNAME}" ubuntu; \
+    else \
+        echo "Creating ${USERNAME} with UID=${USER_UID} GID=${USER_GID}"; \
+        if getent group "${USER_GID}" >/dev/null; then \
+            old_group="$(getent group "${USER_GID}" | cut -d: -f1)"; \
+            groupdel "${old_group}" || true; \
+        fi; \
+        groupadd --gid "${USER_GID}" "${USERNAME}"; \
+        if getent passwd "${USER_UID}" >/dev/null; then \
+            old_user="$(getent passwd "${USER_UID}" | cut -d: -f1)"; \
+            userdel -r "${old_user}" || true; \
+        fi; \
+        useradd --uid "${USER_UID}" --gid "${USER_GID}" -m -s /bin/bash "${USERNAME}"; \
+    fi; \
+    echo "${USERNAME} ALL=(root) NOPASSWD:ALL" > "/etc/sudoers.d/${USERNAME}"; \
+    chmod 0440 "/etc/sudoers.d/${USERNAME}"
+
+
+
 
 WORKDIR /home/$USERNAME
 

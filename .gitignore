@@ -10,3 +10,4 @@ results/current/**/*.txt
 *.db
 *.db-journal
 .ipynb_checkpoints
+.env
