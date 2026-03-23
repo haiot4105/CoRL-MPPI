@@ -232,7 +232,7 @@ void MPPIORCAController::commonStateCost() {
     auto diff_btp   = target_b1p - pos_btp;
     auto dists_bt   = xt::sqrt(xt::sum(xt::square(diff_btp), {2}));
 
-    traj_costs = dist_to_goal_weight * xt::sum(dists_bt, {1});
+    traj_costs += dist_to_goal_weight * xt::sum(dists_bt, {1});
 }
 
 void MPPIORCAController::jiggleCost() {
@@ -537,7 +537,7 @@ void MPPIORCAController::multiAgentCost() {
 
     double cross_eps   = -1e-5;
     auto side_bnt      = cross_bnt > cross_eps;
-    auto side_cost_bnt = xt::where(side_bnt, 1, 0);
+    auto side_cost_bnt = xt::where(near_mask_bnt & side_bnt, 1, 0);
 
     auto side_cost_bt        = xt::sum(side_cost_bnt, {1});
     auto active_side_cost_bt = xt::where(valid_mask_bt, side_cost_bt, 0.0);

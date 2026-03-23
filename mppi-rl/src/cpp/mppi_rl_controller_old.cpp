@@ -584,7 +584,7 @@ void MPPIRLControllerOld::commonStateCost() {
     auto diff_btp   = target_b1p - pos_btp;
     auto dists_bt   = xt::sqrt(xt::sum(xt::square(diff_btp), {2}));
 
-    traj_costs = dist_to_goal_weight * xt::sum(dists_bt, {1});
+    traj_costs += dist_to_goal_weight * xt::sum(dists_bt, {1});
 }
 
 void MPPIRLControllerOld::jiggleCost() {
@@ -945,6 +945,7 @@ void MPPIRLControllerOld::multiAgentCost() {
 
     auto valid_mask_bt  = active_bt;
     auto sum_dist_bt    = xt::sum(dist_bnt, {1});
+
     auto inv_av_dist_bt = neighbors_num / sum_dist_bt;
 
     auto invdist_bt       = 1.0 / min_dist_safe_bt;
@@ -971,7 +972,8 @@ void MPPIRLControllerOld::multiAgentCost() {
 
     double cross_eps   = -1e-5;
     auto side_bnt      = cross_bnt > cross_eps;
-    auto side_cost_bnt = xt::where(side_bnt, 1, 0);
+    auto side_cost_bnt = xt::where(near_mask_bnt & side_bnt, 1, 0);
+
 
     auto side_cost_bt        = xt::sum(side_cost_bnt, {1});
     auto active_side_cost_bt = xt::where(valid_mask_bt, side_cost_bt, 0.0);
