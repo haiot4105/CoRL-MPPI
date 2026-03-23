@@ -101,5 +101,6 @@ def plot_av_metric_per_agents(
     fig.tight_layout()
     img_path = os.path.join(path, f"{metric}_{scenario.lower()}.pdf")
     plt.savefig(img_path, dpi=300)
+    return fig, ax
 
 

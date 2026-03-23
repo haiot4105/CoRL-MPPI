@@ -88,9 +88,10 @@ def main():
     configs_dir = args.configdir
     resultsdir = args.resultsdir
 
+    scenario = Path(tasks_dir).name.replace('-', '_')
     today = datetime.now()
     now_day_time = today.strftime("%d_%m_%Y_%H_%M_%S")
-    result_file_path = os.path.join(resultsdir, f"{alg_name}_result_{now_day_time}.txt")
+    result_file_path = os.path.join(resultsdir, f"{alg_name}_result_{scenario}_{now_day_time}.txt")
     result_file = open(result_file_path, "w+")
     
     config_file = os.path.join(configs_dir, f"{alg_name}_config.xml")
@@ -108,8 +109,8 @@ def main():
             unc_exp_params.__setattr__(key, value)
         exp_params = unc_exp_params
 
-    header_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10} {:<10}".format(
-        "number", "success", "collisions", "makespan", "flowtime", "time", "task_id"
+    header_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10} {:<10} {:<10} {:<10}".format(
+        "number", "success", "collisions", "makespan", "flowtime", "delay", "time", "task_id", "seed"
     )
 
     print(f"Begin for tasks: {tasks_from} - {tasks_to}")
@@ -154,8 +155,8 @@ def main():
             with Pool(processes=processes) as pool:
     
                 for res in pool.imap_unordered(run_exp, experiments, chunksize=1):        
-                    summary_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10.3f} {:<10}".format(
-                        agents_num, res.success, res.collisions, res.steps, res.flowtime, res.sim_time, task_id
+                    summary_str = "{:<10} {:<10} {:<10} {:<10} {:<10} {:<10} {:<10.3f} {:<10} {:<10}".format(
+                        agents_num, res.success, res.collisions, res.steps, res.flowtime, res.travel_delay, res.sim_time, task_id, res.seed
                     )
                     print(summary_str)
                     result_file = open(result_file_path, "a")

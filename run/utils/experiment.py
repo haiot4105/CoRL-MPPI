@@ -15,6 +15,7 @@ from .integrate import get_integrator
 from .get_controller import get_controller_type
 from .unc_exp_params import UncertaintyExperimentParams
 from .exp_results import ExperimentResults
+from .travel_steps import total_travel_steps
 
 
 
@@ -49,8 +50,8 @@ class Experiment:
         self.use_seed = use_seed
 
     def _initialize(self):
-        seed = self.exp_params.seed
-        self.rng = np.random.default_rng(seed)
+        self.seed = self.exp_params.seed
+        self.rng = np.random.default_rng(self.seed)
         self.goals_xy = np.array(
             [self.goal_states[a_id, 0:2] for a_id in range(self.agents_num)]
         )
@@ -340,12 +341,19 @@ class Experiment:
             self.agent_done_steps[incomplete] = self.steps
         self.flowtime = int(np.sum(self.agent_done_steps))
 
+        max_speeds = []
+        for i in range(self.agents_num):
+            assert hasattr(self.agents_params[i], 'v_max')
+            max_speeds.append(getattr(self.agents_params[i], 'v_max', None))
+        travel_steps = total_travel_steps(self.start_states[0:self.agents_num, 0:2], self.goals_xy[0:self.agents_num, 0:2], np.array(max_speeds), self.dt)
         results = ExperimentResults(
+            seed=self.seed,
             success = self.done,
             collisions=self.collisions,
             steps=self.steps,
             sim_time=self.t_curr,
             jiggle=self.jiggle / (self.steps * self.agents_num),
+            travel_delay=self.flowtime-travel_steps,
             flowtime=self.flowtime,
             log_state=self.log_state,
             log_mppi_traj=self.log_traj
