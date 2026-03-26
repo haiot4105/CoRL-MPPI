@@ -743,6 +743,7 @@ void MPPIRLControllerOld::setAlgParams(
     ma_side_weight              = mppi_rl_params->ma_side_weight;
     ma_collision_value          = mppi_rl_params->ma_collision_value;
     ma_dist_threshold           = mppi_rl_params->ma_dist_threshold;
+    ma_side_dist_threshold      = mppi_rl_params->ma_side_dist_threshold;
     ma_close_to_goal_dist       = mppi_rl_params->ma_close_to_goal_dist;
     ma_close_to_goal_ts         = mppi_rl_params->ma_close_to_goal_ts;
     max_neighbors_num           = mppi_rl_params->max_neighbors_num;
@@ -959,19 +960,24 @@ void MPPIRLControllerOld::multiAgentCost() {
 
     auto add_cost_b_2 = xt::sum(per_step_cost_bt_2, {1});
 
-    auto near_mask_bnt = (dist_bnt <= ma_dist_threshold);
-
     auto goal_vec_norm = goal_vec / goal_dist;
 
     auto cross_bnt = xt::view(diff_bntp, xt::all(), xt::all(), xt::all(), 0) *
-                         xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
-                                  xt::newaxis(), 1) -
-                     xt::view(diff_bntp, xt::all(), xt::all(), xt::all(), 1) *
-                         xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
-                                  xt::newaxis(), 0);
+                        xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
+                                xt::newaxis(), 1) -
+                    xt::view(diff_bntp, xt::all(), xt::all(), xt::all(), 1) *
+                        xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
+                                xt::newaxis(), 0);
 
-    double cross_eps   = -1e-5;
-    auto side_bnt      = cross_bnt > cross_eps;
+    double cross_eps   = 1e-5;
+    auto side_bnt      = cross_bnt < cross_eps;
+
+    auto curr_dists_n = xt::view(dist_bnt, 0, xt::all(), 0);
+    auto curr_dists_bnt = xt::view(curr_dists_n, xt::newaxis(), xt::all(), xt::newaxis());
+    
+    auto near_mask_bnt = (curr_dists_bnt <= ma_side_dist_threshold);
+    
+
     auto side_cost_bnt = xt::where(near_mask_bnt & side_bnt, 1, 0);
 
 

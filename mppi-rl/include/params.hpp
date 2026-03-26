@@ -54,6 +54,7 @@ struct MPPIRLOldParams : public BaseAlgParams {
     double ma_side_weight;
     double ma_collision_value;
     double ma_dist_threshold;
+    double ma_side_dist_threshold;
     double ma_close_to_goal_dist;
     size_t ma_close_to_goal_ts;
     size_t max_neighbors_num;
@@ -101,6 +102,7 @@ struct MPPIORCAParams : public BaseAlgParams {
     double ma_side_weight;
     double ma_collision_value;
     double ma_dist_threshold;
+    double ma_side_dist_threshold;
     double ma_close_to_goal_dist;
     size_t ma_close_to_goal_ts;
     size_t max_neighbors_num;

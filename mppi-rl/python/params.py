@@ -103,6 +103,7 @@ class MPPIRLOldParams(BaseAlgParams):
         self.ma_side_weight: float = 0.0
         self.ma_collision_value: float = 0.0
         self.ma_dist_threshold: float = 0.0
+        self.ma_side_dist_threshold: float = 0.0
         self.ma_close_to_goal_dist: float = 0.0
         self.ma_close_to_goal_ts: int = 0
         self.max_neighbors_num: int = 0
@@ -151,6 +152,7 @@ class MPPIORCAParams(BaseAlgParams):
         self.ma_side_weight: float = 0.0
         self.ma_collision_value: float = 0.0
         self.ma_dist_threshold: float = 0.0
+        self.ma_side_dist_threshold: float = 0.0
         self.ma_close_to_goal_dist: float = 0.0
         self.ma_close_to_goal_ts: int = 0
         self.max_neighbors_num: int = 0

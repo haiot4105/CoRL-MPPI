@@ -217,7 +217,7 @@ void MPPIORCAController::commonStateCost() {
     auto g_vec_bp = goal_p - start_bp;
     auto g_len_b  = xt::sqrt(
         xt::sum(xt::square(g_vec_bp), {1}, xt::evaluation_strategy::immediate));
-    auto far_mask_b = g_len_b > lookahead_close_to_goal_dist;
+    auto far_mask_b    = g_len_b > lookahead_close_to_goal_dist;
     auto g_len_safe_b1 = xt::expand_dims(xt::maximum(g_len_b, eps), 1);
     auto g_norm_bp     = g_vec_bp / g_len_safe_b1;
     auto lookahead_bp  = start_bp + lookahead_distance * g_norm_bp;
@@ -363,6 +363,7 @@ void MPPIORCAController::setAlgParams(
     ma_side_weight        = mppi_orca_params->ma_side_weight;
     ma_collision_value    = mppi_orca_params->ma_collision_value;
     ma_dist_threshold     = mppi_orca_params->ma_dist_threshold;
+    ma_side_dist_threshold = mppi_orca_params->ma_side_dist_threshold;
     ma_close_to_goal_dist = mppi_orca_params->ma_close_to_goal_dist;
     ma_close_to_goal_ts   = mppi_orca_params->ma_close_to_goal_ts;
     max_neighbors_num     = mppi_orca_params->max_neighbors_num;
@@ -524,8 +525,6 @@ void MPPIORCAController::multiAgentCost() {
 
     auto add_cost_b_2 = xt::sum(per_step_cost_bt_2, {1});
 
-    auto near_mask_bnt = (dist_bnt <= ma_dist_threshold);
-
     auto goal_vec_norm = goal_vec / goal_dist;
 
     auto cross_bnt = xt::view(diff_bntp, xt::all(), xt::all(), xt::all(), 0) *
@@ -535,8 +534,15 @@ void MPPIORCAController::multiAgentCost() {
                          xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
                                   xt::newaxis(), 0);
 
-    double cross_eps   = -1e-5;
-    auto side_bnt      = cross_bnt > cross_eps;
+    double cross_eps = 1e-5;
+    auto side_bnt    = cross_bnt < cross_eps;
+
+    auto curr_dists_n = xt::view(dist_bnt, 0, xt::all(), 0);
+    auto curr_dists_bnt =
+        xt::view(curr_dists_n, xt::newaxis(), xt::all(), xt::newaxis());
+
+    auto near_mask_bnt = (curr_dists_bnt <= ma_side_dist_threshold);
+
     auto side_cost_bnt = xt::where(near_mask_bnt & side_bnt, 1, 0);
 
     auto side_cost_bt        = xt::sum(side_cost_bnt, {1});
