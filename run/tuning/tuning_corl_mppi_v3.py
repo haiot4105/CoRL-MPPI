@@ -23,9 +23,9 @@ ma_params.ExperimentParams = UncertaintyExperimentParams
 
 
 SCENARIOS = {
-    "./tasks/circle-scenario-unc": ([10, 30, 45], 5),
-    "./tasks/mesh-dense-scenario-unc": ([0, 5, 20, 25, 30, 35], 10),
-    "./tasks/corridor-scenario-unc": ([9, 14], 5),
+    "./tasks/circle-scenario-unc": ([10, 20, 45], 5),
+    "./tasks/mesh-dense-scenario-unc": ([10, 20, 25, 30, 35], 5),
+    "./tasks/corridor-scenario-unc": ([9, 12], 5),
 }
 
 # SCENARIOS = {
@@ -102,7 +102,7 @@ def preload_scenarios(
 def suggest_params(trial: optuna.trial.Trial):
 
     params = MPPIRLOldParams()
-    params.batch_size = 1000
+    params.batch_size = 700
     params.time_steps = 30
     params.sample_mean = np.array([0.0, 0.0])
     params.sample_cov = np.array([[0.1, 0.0], [0.0, 0.81]])
