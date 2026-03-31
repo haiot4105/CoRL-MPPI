@@ -28,7 +28,7 @@
 		<use_ma_cost>true</use_ma_cost>
 		<ma_av_dist_weight>16.34687010112835</ma_av_dist_weight>
 		<ma_dist_weight>34.91332515985434</ma_dist_weight>
-		<ma_side_weight>15.0</ma_side_weight>
+		<ma_side_weight>0.0</ma_side_weight>
 		<ma_collision_value>215953.40824556732</ma_collision_value>
 		<ma_side_dist_threshold>0.0</ma_side_dist_threshold>
 		<ma_dist_threshold>1.0</ma_dist_threshold>
