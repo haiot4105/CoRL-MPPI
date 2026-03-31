@@ -90,8 +90,6 @@ class MPPIRLControllerOld : public IController {
 
     void computeTerminalCosts();
 
-    void commonTerminalCost(size_t batch);
-
     void commonTerminalCost();
 
     void shiftControlSequence();
@@ -149,7 +147,8 @@ class MPPIRLControllerOld : public IController {
     xt::xtensor<double, 3> generated_trajectories;
     xt::xtensor<double, 1> traj_costs;
 
-    std::vector<size_t> included_traj;
+	xt::xtensor<bool, 1> excluded_traj;
+	size_t excluded_traj_count;
 
     size_t neighbors_num;
     xt::xtensor<double, 3> neighbors_traj;
