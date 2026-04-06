@@ -13,6 +13,7 @@
 #include <iomanip>
 #include <limits>
 #include <numeric>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <unistd.h>
@@ -29,17 +30,23 @@
 
 namespace mppirl {
 
+static std::string d2s(double x) {
+    std::ostringstream os;
+    os << std::setprecision(std::numeric_limits<double>::max_digits10) << x;
+    return os.str();
+}
+
 MPPIORCAController::MPPIORCAController(size_t a_id)
     : mppirl::IController(a_id) {
 
-    eng                    = xt::random::default_engine_type(a_id);
-    dyn_model              = std::make_shared<BaseDynamics>();
-    initial_values         = xt::zeros<double>({0});
-    sample_std             = xt::zeros<double>({0, 0});
-    curr_initial_state     = xt::zeros<double>({0});
-    batch_size             = 1;
-    time_steps             = 1;
-    max_neighbors_num      = 1;
+    eng                = xt::random::default_engine_type(a_id);
+    dyn_model          = std::make_shared<BaseDynamics>();
+    initial_values     = xt::zeros<double>({0});
+    sample_std         = xt::zeros<double>({0, 0});
+    curr_initial_state = xt::zeros<double>({0});
+    batch_size         = 1;
+    time_steps         = 1;
+    max_neighbors_num  = 1;
 }
 
 auto MPPIORCAController::nextStep(
@@ -88,9 +95,13 @@ xt::xtensor<double, 3> MPPIORCAController::getRolloutTrajectories() {
 void MPPIORCAController::resetTrajectories() {
     generated_trajectories =
         xt::zeros<double>({batch_size, time_steps, dyn_model->stateDim()});
-    traj_costs          = xt::zeros<double>({batch_size});
+    traj_costs = xt::zeros<double>({batch_size});
+
     excluded_traj       = xt::zeros<bool>({batch_size});
     excluded_traj_count = 0;
+
+    // included_traj.reserve(batch_size);
+
     control_sequence_std =
         xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
     control_sequence_std =
@@ -102,6 +113,7 @@ void MPPIORCAController::updateSamplingParameters() {
     curr_linear_constraints = mppirl::computeLinearConstraintsForState(
         curr_initial_state, curr_initial_vel, curr_neighbors_states,
         curr_neighbors_vel, curr_neighbors_sizes, orca_params);
+
 
     bool feasible = false;
     xt::xtensor<double, 1> new_mean, new_std;
@@ -319,6 +331,7 @@ void MPPIORCAController::commonTerminalCost() {
 
 void MPPIORCAController::updateControlSequence() {
 
+    // if (included_traj.size() == 0) {
     if (excluded_traj_count == batch_size) {
         control_sequence =
             xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
@@ -326,16 +339,19 @@ void MPPIORCAController::updateControlSequence() {
         return;
     }
 
+    traj_costs = xt::where(excluded_traj, std::numeric_limits<double>::max(),
+                           traj_costs);
 
-    traj_costs = xt::where(
-        excluded_traj, std::numeric_limits<double>::max(), traj_costs);
-
+    // auto traj_costs_excl = xt::view(traj_costs, xt::keep(included_traj));
 
     auto beta = xt::amin(traj_costs, xt::evaluation_strategy::immediate);
     auto eta = xt::sum(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) +
                        1e-10);
     auto weights =
         xt::eval(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) / eta);
+
+    // auto sampled_controls_excl = xt::view(
+    //     sampled_controls, xt::keep(included_traj), xt::all(), xt::all());
 
     control_sequence =
         xt::sum(xt::view(weights, xt::all(), xt::newaxis(), xt::newaxis()) *
@@ -540,9 +556,10 @@ void MPPIORCAController::multiAgentCost() {
         xt::where(near_mask_bt, ma_av_dist_weight * inv_av_dist_bt, 0.0);
     auto av_dist_cost_b = xt::sum(av_dist_cost_bt, {1});
     traj_costs += av_dist_cost_b;
-    
-    if (ma_side_weight == 0.0) return;
-    
+
+    if (ma_side_weight == 0.0)
+        return;
+
     // Side cost
     auto curr_dists_n = xt::view(dist_bnt, 0, xt::all(), 0);
     auto curr_dists_bnt =
@@ -565,7 +582,6 @@ void MPPIORCAController::multiAgentCost() {
     xt::xtensor<double, 1> side_cost_b =
         ma_side_weight * xt::sum(side_cost_bt, {1});
     traj_costs += side_cost_b;
-
 }
 
 void MPPIORCAController::computeMainTrajectory() {
@@ -585,12 +601,12 @@ void MPPIORCAController::computeMainTrajectory() {
 void MPPIORCAController::excludeUnsafeTrajectories() {
     if (not exclude_trajectories)
         return;
-
+    
     double curr_x, curr_y, curr_theta, next_x, next_y;
     curr_x     = curr_initial_state(0);
     curr_y     = curr_initial_state(1);
     curr_theta = curr_initial_state(2);
-
+    
     excluded_traj_count = 0;
     for (size_t batch = 0; batch < batch_size; ++batch) {
 
@@ -599,9 +615,8 @@ void MPPIORCAController::excludeUnsafeTrajectories() {
         next_y = generated_trajectories[{batch, static_cast<size_t>(1),
                                          static_cast<size_t>(1)}];
 
-        next_x = (next_x - curr_x) / dt;
-        next_y = (next_y - curr_y) / dt;
-
+        next_x    = (next_x - curr_x) / dt;
+        next_y    = (next_y - curr_y) / dt;
         for (size_t line_id = 0; line_id < curr_linear_constraints.shape(0);
              ++line_id) {
 
@@ -618,7 +633,7 @@ void MPPIORCAController::excludeUnsafeTrajectories() {
 
             if ((a * next_x + b * next_y + c) > 1e-3) {
                 excluded_traj_count += 1;
-                excluded_traj[batch] = 1;
+                excluded_traj[batch] = true;
                 break;
             }
         }

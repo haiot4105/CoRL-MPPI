@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstddef>
 #include <iomanip>
+#include <onnxruntime_c_api.h>
 #include <tuple>
 #include <unistd.h>
 #include <vector>
@@ -20,6 +21,24 @@
 #include <xtensor/xvectorize.hpp>
 #include <xtensor/xview.hpp>
 
+namespace {
+
+inline double snapDistributionValue(double value, double k_distribution_quant) {
+    if (std::abs(value) < k_distribution_quant) {
+        return 0.0;
+    }
+    return std::nearbyint(value / k_distribution_quant) * k_distribution_quant;
+}
+
+
+static std::string d2s(double x) {
+    std::ostringstream os;
+    os << std::setprecision(std::numeric_limits<double>::max_digits10) << x;
+    return os.str();
+}
+
+} // namespace
+
 namespace mppirl {
 
 MPPIRLControllerOld::MPPIRLControllerOld(size_t a_id)
@@ -31,12 +50,11 @@ MPPIRLControllerOld::MPPIRLControllerOld(size_t a_id)
       mem_info(Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU)) {
 
     session_options.SetIntraOpNumThreads(1);
+    session_options.SetInterOpNumThreads(1);
     session_options.SetExecutionMode(ORT_SEQUENTIAL);
     session_options.EnableCpuMemArena();
     session_options.SetGraphOptimizationLevel(ORT_ENABLE_ALL);
     session_options.DisableProfiling();
-
-    // xt::random::seed(a_id);
 
     eng                = xt::random::default_engine_type(a_id);
     dyn_model          = std::make_shared<BaseDynamics>();
@@ -56,102 +74,21 @@ auto MPPIRLControllerOld::nextStep(
     const xt::xtensor<double, 1> &neighbors_sizes,
     const xt::xtensor<double, 1> &goal_state) -> xt::xtensor<double, 1> {
 
-    using std::chrono::duration;
-    using std::chrono::duration_cast;
-    using std::chrono::high_resolution_clock;
-    using std::chrono::milliseconds;
-
-    // auto t1 = high_resolution_clock::now();
     resetTrajectories();
-    // auto t2 = high_resolution_clock::now();
-    // duration<double, std::milli> ms_double = t2 - t1;
-    // runtime[0] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     setStates(curr_state, goal_state);
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[1] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     setNeighbors(neighbors_states, neighbors_sizes);
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[2] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     propagateNeighboursTrajectories();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[3] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     computeInitialControlSequence();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[4] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     generateSamples();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[5] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     updateControl();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[6] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     limitControl();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[7] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     updateTrajectory();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[8] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     computeRunningCosts();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[9] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     computeTerminalCosts();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[10] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     controlCost();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[11] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     excludeUnsafeTrajectories();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[12] += ms_double.count();
-
-    // t1 = high_resolution_clock::now();
     updateControlSequence();
-    // t2 = high_resolution_clock::now();
-    // ms_double = t2 - t1;
-    // runtime[13] += ms_double.count();
 
-    // auto sumtime = std::accumulate(runtime.begin(), runtime.end(), 0);
-
-    // for (int i = 0; i < runtime.size(); ++i) {
-    // 	std::cout << i << " " << runtime[i] << " ms, "
-    // 			  << runtime[i] / sumtime * 100 << "% " << std::endl;
-    // }
-    // std::cout << std::endl;
 
     return getCurrentControl();
 }
@@ -299,9 +236,6 @@ void MPPIRLControllerOld::computeInitialControlSequence(
     double linear_std, angular_std;
     bool feasible = false;
 
-    // if (agent_id == 1) std::cout << "AAAAA " << use_rl << " " <<
-    // use_chebyshev_mppi << " " << use_chebyshev_rl << std::endl;
-
     size_t predict_time = use_rl ? time_steps - 1 : constraints_max_time;
     bool use_chebyshev  = use_rl ? use_chebyshev_rl : use_chebyshev_mppi;
 
@@ -325,8 +259,13 @@ void MPPIRLControllerOld::computeInitialControlSequence(
                                  curr_neighbors_sizes, curr_goal_state, max_obs,
                                  window, scale);
 
-            for (size_t i = 0; i < obs.size(); ++i)
+            for (size_t i = 0; i < obs.shape(0); ++i)
                 obs_buf(i) = static_cast<float>(obs(i));
+
+            for (size_t i = 0; i < rnn_out_buf.size(); ++i) {
+                rnn_in_buf[i] = snapDistributionValue(rnn_in_buf[i], 1e-5);
+            }
+
 
             session.Run(run_opts, io);
             linear_speed = means_buf[0];
@@ -341,6 +280,11 @@ void MPPIRLControllerOld::computeInitialControlSequence(
 
             linear_std  = stds_buf[0];
             angular_std = stds_buf[1];
+
+            linear_speed  = snapDistributionValue(linear_speed, 1e-5);
+            angular_speed = snapDistributionValue(angular_speed, 1e-5);
+            linear_std    = snapDistributionValue(linear_std, 1e-5);
+            angular_std   = snapDistributionValue(angular_std, 1e-5);
 
             if (t == 0) {
                 std::copy(rnn_out_buf.begin(), rnn_out_buf.end(),
@@ -367,26 +311,11 @@ void MPPIRLControllerOld::computeInitialControlSequence(
                     curr_neighbors_vel, curr_neighbors_sizes);
             }
 
+
             std::tie(feasible, linear_speed, linear_std) =
                 computeNewDistr(curr_state, {linear_speed, angular_speed},
                                 {linear_std, angular_std}, use_chebyshev);
 
-            // if (agent_id == 3) {
-
-            //     // if (linear_constraints.shape(0) != 0) {
-            //     std::cout << std::fixed << std::setprecision(10);
-            //     std::cout << t << " " << curr_state << " " << linear_speed
-            //               << " " << linear_std << " "
-            //               << neighbors_states_predicted << " "
-            //               << linear_constraints << " " << control_limits << "
-            //               "
-            //               << control_noise_std << " " << noise_in_control <<
-            //               " "
-            //               << k_alpha << " " << k_alpha2 << " " <<
-            //               use_chebyshev
-            //               << " " << std::endl;
-            //     // }
-            // }
         }
 
         curr_control_sequence[{t, static_cast<size_t>(0)}] = linear_speed;
@@ -553,38 +482,6 @@ void MPPIRLControllerOld::commonStateCost(size_t batch, size_t time_step) {
     traj_costs[batch] += dist_to_goal_weight * dist;
 }
 
-// void MPPIRLControllerOld::commonStateCost() {
-
-//     const std::size_t B  = generated_trajectories.shape(0);
-//     const std::size_t T  = generated_trajectories.shape(1);
-//     constexpr double eps = 1e-12;
-
-//     auto goal_p = xt::view(curr_goal_state, xt::range(0, 2));
-//     auto start_bp =
-//         xt::view(generated_trajectories, xt::all(), 0, xt::range(0, 2));
-
-//     auto g_vec_bp = goal_p - start_bp;
-//     auto g_len_b  = xt::sqrt(
-//         xt::sum(xt::square(g_vec_bp), {1},
-//         xt::evaluation_strategy::immediate));
-//     auto far_mask_b    = g_len_b > lookahead_close_to_goal_dist;
-//     auto g_len_safe_b1 = xt::expand_dims(xt::maximum(g_len_b, eps), 1);
-//     auto g_norm_bp     = g_vec_bp / g_len_safe_b1;
-//     auto lookahead_bp  = start_bp + lookahead_distance * g_norm_bp;
-//     auto goal_bp       = xt::broadcast(goal_p, {B, std::size_t(2)});
-
-//     auto target_bp =
-//         xt::where(xt::expand_dims(far_mask_b, 1), lookahead_bp, goal_bp);
-
-//     auto pos_btp =
-//         view(generated_trajectories, xt::all(), xt::all(), xt::range(0, 2));
-//     auto target_b1p = xt::view(target_bp, xt::all(), xt::newaxis(),
-//     xt::all()); auto diff_btp   = target_b1p - pos_btp; auto dists_bt   =
-//     xt::sqrt(xt::sum(xt::square(diff_btp), {2}));
-
-//     traj_costs += dist_to_goal_weight * xt::sum(dists_bt, {1});
-// }
-
 void MPPIRLControllerOld::commonStateCost() {
 
     constexpr double eps = 1e-12;
@@ -661,11 +558,9 @@ void MPPIRLControllerOld::jiggleCost() {
     traj_costs += jiggle_weight * jiggle_cost_b;
 }
 
-void MPPIRLControllerOld::computeTerminalCosts(size_t batch) {
-}
+void MPPIRLControllerOld::computeTerminalCosts(size_t batch) {}
 
 void MPPIRLControllerOld::computeTerminalCosts() { commonTerminalCost(); }
-
 
 void MPPIRLControllerOld::commonTerminalCost() {
 
@@ -694,31 +589,6 @@ void MPPIRLControllerOld::commonTerminalCost() {
     traj_costs += terminal_weight * dists;
 }
 
-// void MPPIRLControllerOld::commonTerminalCost() {
-
-//     const std::size_t B  = generated_trajectories.shape(0);
-//     const std::size_t T  = generated_trajectories.shape(1);
-//     constexpr double eps = 1e-12;
-
-//     auto goal_xy = xt::view(curr_goal_state, xt::range(0, 2));
-//     auto start_xy =
-//         xt::view(generated_trajectories, xt::all(), 0, xt::range(0, 2));
-//     auto last_xy =
-//         xt::view(generated_trajectories, xt::all(), T - 1, xt::range(0, 2));
-//     auto gvec = goal_xy - start_xy;
-//     auto glen = xt::sqrt(
-//         xt::sum(xt::square(gvec), {1}, xt::evaluation_strategy::immediate));
-//     auto far_mask          = glen > lookahead_close_to_goal_dist;
-//     auto gden              = xt::expand_dims(xt::maximum(glen, eps), 1);
-//     auto ghat              = gvec / gden;
-//     auto lookahead_target  = start_xy + lookahead_distance * ghat;
-//     auto goal_xy_broadcast = xt::broadcast(goal_xy, {B, std::size_t(2)});
-//     auto target_xy = xt::where(xt::expand_dims(far_mask, 1),
-//     lookahead_target,
-//                                goal_xy_broadcast);
-//     auto dists     = xt::sqrt(xt::sum(xt::square(last_xy - target_xy), {1}));
-//     traj_costs += terminal_weight * dists;
-// }
 
 void MPPIRLControllerOld::updateControlSequence() {
 
@@ -729,12 +599,12 @@ void MPPIRLControllerOld::updateControlSequence() {
         return;
     }
 
-    traj_costs = xt::where(
-        excluded_traj, std::numeric_limits<double>::max(), traj_costs);
+    traj_costs = xt::where(excluded_traj, std::numeric_limits<double>::max(),
+                           traj_costs);
 
     auto beta = xt::amin(traj_costs, xt::evaluation_strategy::immediate);
-    auto eta = xt::sum(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) +
-                       1e-10);
+    auto eta =
+        xt::sum(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) + 1e-10);
     auto weights =
         xt::eval(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) / eta);
 
@@ -933,98 +803,6 @@ void MPPIRLControllerOld::multiAgentCost(size_t batch, size_t time_step) {
     traj_costs[batch] += ma_dist_weight * (1 / (min_dist));
 }
 
-// void MPPIRLControllerOld::multiAgentCost() {
-
-//     if (neighbors_num == 0)
-//         return;
-
-//     constexpr double eps = 1e-9;
-
-//     auto goal_xy =
-//         xt::view(curr_goal_state, xt::range(0, dyn_model->positionDim()));
-//     auto ego_now =
-//         xt::view(curr_initial_state, xt::range(0, dyn_model->positionDim()));
-
-//     auto goal_vec = ego_now - goal_xy;
-
-//     double goal_dist = xt::sqrt(xt::sum(xt::square(goal_vec)))[0];
-
-//     xt::xtensor<bool, 2> active_bt = xt::ones<bool>({batch_size,
-//     time_steps}); if (goal_dist < ma_close_to_goal_dist) {
-//         auto tmask = xt::arange<std::size_t>(time_steps) <=
-//                      static_cast<std::size_t>(ma_close_to_goal_ts);
-//         active_bt = xt::broadcast(tmask, {batch_size, time_steps});
-//     }
-
-//     auto ego_btp = xt::view(generated_trajectories, xt::all(), xt::all(),
-//                             xt::range(0, dyn_model->positionDim()));
-//     auto nb_ntp  = xt::view(neighbors_traj, xt::range(0, neighbors_num),
-//                             xt::all(), xt::range(0,
-//                             dyn_model->positionDim()));
-//     auto diff_bntp =
-//         xt::view(nb_ntp, xt::newaxis(), xt::all(), xt::all(), xt::all()) -
-//         xt::view(ego_btp, xt::all(), xt::newaxis(), xt::all(), xt::all());
-//     auto dist_bnt = xt::sqrt(xt::sum(xt::square(diff_bntp), {3}));
-//     auto nb_sizes = xt::view(curr_neighbors_sizes, xt::all());
-//     auto thresh_n = nb_sizes + agent_size + 2.0 * rad_eps;
-//     auto collide_bnt =
-//         dist_bnt < xt::view(thresh_n, xt::newaxis(), xt::all(),
-//         xt::newaxis());
-//     auto collided_bt      = xt::sum(collide_bnt, {1}) > 0;
-//     auto collided_b       = xt::sum(collided_bt, {1}) > 0;
-//     auto min_dist_bt      = xt::amin(dist_bnt, {1});
-//     auto min_dist_safe_bt = xt::maximum(min_dist_bt, eps);
-//     auto near_mask_bt     = (min_dist_bt <= ma_dist_threshold);
-
-//     auto valid_mask_bt  = active_bt;
-//     auto sum_dist_bt    = xt::sum(dist_bnt, {1});
-
-//     auto inv_av_dist_bt = neighbors_num / sum_dist_bt;
-
-//     auto invdist_bt       = 1.0 / min_dist_safe_bt;
-//     auto per_step_cost_bt = xt::where(near_mask_bt & valid_mask_bt,
-//                                       ma_dist_weight * invdist_bt, 0.0);
-
-//     auto per_step_cost_bt_2 = xt::where(
-//         near_mask_bt & valid_mask_bt, ma_av_dist_weight * inv_av_dist_bt,
-//         0.0);
-
-//     auto add_cost_b = xt::sum(per_step_cost_bt, {1});
-
-//     auto add_cost_b_2 = xt::sum(per_step_cost_bt_2, {1});
-
-//     auto goal_vec_norm = goal_vec / goal_dist;
-
-//     auto cross_bnt = xt::view(diff_bntp, xt::all(), xt::all(), xt::all(), 0)
-//     *
-//                         xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
-//                                 xt::newaxis(), 1) -
-//                     xt::view(diff_bntp, xt::all(), xt::all(), xt::all(), 1) *
-//                         xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
-//                                 xt::newaxis(), 0);
-
-//     double cross_eps   = 1e-5;
-//     auto side_bnt      = cross_bnt < cross_eps;
-
-//     auto curr_dists_n = xt::view(dist_bnt, 0, xt::all(), 0);
-//     auto curr_dists_bnt = xt::view(curr_dists_n, xt::newaxis(), xt::all(),
-//     xt::newaxis());
-
-//     auto near_mask_bnt = (curr_dists_bnt <= ma_side_dist_threshold);
-
-//     auto side_cost_bnt = xt::where(near_mask_bnt & side_bnt, 1, 0);
-
-//     auto side_cost_bt        = xt::sum(side_cost_bnt, {1});
-//     auto active_side_cost_bt = xt::where(valid_mask_bt, side_cost_bt, 0.0);
-//     xt::xtensor<double, 1> side_cost_b =
-//         ma_side_weight * xt::sum(active_side_cost_bt, {1});
-
-//     traj_costs =
-//         xt::where(collided_b,
-//                   traj_costs + add_cost_b + add_cost_b_2 + side_cost_b +
-//                       ma_collision_value,
-//                   traj_costs + add_cost_b + add_cost_b_2 + side_cost_b);
-// }
 
 void MPPIRLControllerOld::multiAgentCost() {
 
@@ -1244,7 +1022,9 @@ std::tuple<bool, double, double> MPPIRLControllerOld::computeNewDistr(
     using operations_research::MPConstraint;
     using operations_research::MPObjective;
     using operations_research::MPSolver;
+    using operations_research::MPSolverParameters;
     using operations_research::MPVariable;
+
     xt::xtensor<double, 1> coefs;
     xt::xtensor<double, 1> bounds;
     std::tie(coefs, bounds) = translateConstraintsToControlBounds(state);
@@ -1259,6 +1039,23 @@ std::tuple<bool, double, double> MPPIRLControllerOld::computeNewDistr(
         std::cout << "GLOP solver unavailable.";
         exit(-1);
     }
+
+    solver->SetNumThreads(1);
+
+    solver->SetSolverSpecificParametersAsString(R"pb(
+  random_seed: 1
+  use_preprocessing: false
+  use_scaling: true
+  use_dual_simplex: true
+  perturb_costs_in_dual_simplex: false
+  relative_cost_perturbation: 0
+  relative_max_cost_perturbation: 0
+  provide_strong_optimal_guarantee: true
+  primal_feasibility_tolerance: 1e-3
+  dual_feasibility_tolerance: 1e-3
+  solution_feasibility_tolerance: 1e-3
+)pb");
+
     const double infinity = solver->infinity();
     std::vector<MPVariable *> variables;
 
@@ -1360,16 +1157,30 @@ std::tuple<bool, double, double> MPPIRLControllerOld::computeNewDistr(
         objective->SetMinimization();
     }
 
-    const MPSolver::ResultStatus result_status = solver->Solve();
+    MPSolverParameters params;
+    params.SetIntegerParam(MPSolverParameters::PRESOLVE,
+                           MPSolverParameters::PRESOLVE_OFF);
+    params.SetIntegerParam(MPSolverParameters::SCALING,
+                           MPSolverParameters::SCALING_ON);
+    params.SetIntegerParam(MPSolverParameters::LP_ALGORITHM,
+                           MPSolverParameters::DUAL);
+
+    const MPSolver::ResultStatus result_status = solver->Solve(params);
 
     if (result_status != MPSolver::OPTIMAL and
         result_status != MPSolver::FEASIBLE) {
         return {false, 0.0, 0.0};
     }
-    double result_std = variables[1]->solution_value();
-    if (result_std < 0)
-        result_std = 0.0;
-    return {true, variables[0]->solution_value(), result_std};
+    double result_linear_mean = variables[0]->solution_value();
+    double result_linear_std  = variables[1]->solution_value();
+
+    if (result_linear_std < 0)
+        result_linear_std = 0.0;
+
+    result_linear_mean = snapDistributionValue(result_linear_mean, 1e-12);
+    result_linear_std  = snapDistributionValue(result_linear_std, 1e-12);
+
+    return {true, result_linear_mean, result_linear_std};
 }
 
 void MPPIRLControllerOld::excludeUnsafeTrajectories() {
