@@ -103,7 +103,7 @@ def preload_scenarios(
 def suggest_params(trial: optuna.trial.Trial):
 
     params = MPPIORCAParams()
-    params.batch_size = 1000
+    params.batch_size = 1500
     params.time_steps = 30
     params.sample_mean = np.array([0.0, 0.0])
     params.sample_cov = np.array([[0.1, 0.0], [0.0, 0.81]])
