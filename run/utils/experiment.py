@@ -192,7 +192,7 @@ class Experiment:
         idx_part = np.argpartition(dist2, K, axis=1)[:, :K]
         row_inds = np.arange(N)[:, None]
         dsel = dist2[row_inds, idx_part]
-        order_in_k = np.argsort(dsel, axis=1)
+        order_in_k = np.argsort(dsel, axis=1, stable=True)
         neigh_idx = idx_part[row_inds, order_in_k]
         cols = np.array([0, 1, 3, 4], dtype=int)
         neigh_states = states[neigh_idx[:, :K]][:, :, cols]
