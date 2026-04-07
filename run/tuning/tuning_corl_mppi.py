@@ -24,7 +24,7 @@ ma_params.ExperimentParams = UncertaintyExperimentParams
 
 SCENARIOS = {
     "./tasks/corridor-scenario-unc": ([9, 12], 5),
-    "./tasks/circle-scenario-unc": ([15, 45], 5),
+    "./tasks/circle-scenario-unc": ([15, 45, 50], 5),
     "./tasks/mesh-dense-scenario-unc": ([20, 25, 30, 35], 5),
     "./tasks/circle-layered-scenarios-unc": ([2, 3], 5),
 }
@@ -179,7 +179,9 @@ def compute_score(
     results: ExperimentResults,
     sum_dist: float
 ) -> float:
-    if not results.success or results.collisions > 0:
+    if results.collisions > 0:
+        return 10_000_000.0
+    if not results.success:
         return 1_000_000.0
     return float(results.travel_delay / (sum_dist))
 

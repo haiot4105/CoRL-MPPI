@@ -7,7 +7,7 @@ import optuna
 import manavlib.io.xml_io as xml_io
 from manavlib.common import params as ma_params
 from manavlib.common.params import ExperimentParams
-from mppi_rl.params import MPPIORCAParams
+from mppi_rl.params import MPPIORCAParams, MPPIRLOldParams
 
 import pathlib
 import sys
@@ -23,17 +23,20 @@ ma_params.ExperimentParams = UncertaintyExperimentParams
 
 
 SCENARIOS = {
-    "./tasks/circle-scenario-unc": ([5, 20, 45], 5),
-    "./tasks/mesh-scenario-unc/dense": ([0, 1, 2, 3, 20, 21, 22, 23], 5),
-    "./tasks/corridor-scenario-unc": ([4, 9, 14], 5),
-
+    "./tasks/corridor-scenario-unc": ([9, 12], 5),
+    "./tasks/circle-scenario-unc": ([15, 45, 50], 5),
+    "./tasks/mesh-dense-scenario-unc": ([20, 25, 30, 35], 5),
+    "./tasks/circle-layered-scenarios-unc": ([2, 3], 5),
 }
 
 # SCENARIOS = {
 #     "./tasks/circle-scenario-unc": ([5], 2),
-#     "./tasks/mesh-scenario-unc/dense": ([0], 2),
+#     "./tasks/mesh-dense-scenario-unc": ([0], 2),
 #     "./tasks/corridor-scenario-unc": ([4], 2),
 # }
+
+WEIGHTS_PATH = (pathlib.Path(__file__).parent.parent.parent.parent / "src" / "weights").resolve()
+
 # SCENARIOS = {
 #     "./tasks/circle-scenario-unc": ([5, 10], 10),
 #     "./tasks/mesh-scenario-unc/dense": ([0, 1, 2, 3], 10),
@@ -45,10 +48,10 @@ SCENARIOS = {
 # }
 
 
-def compute_max_dist(start_states: npt.NDArray, goal_states: npt.NDArray) -> float:
+def compute_travel_dists(start_states: npt.NDArray, goal_states: npt.NDArray) -> Tuple[float, float]:
     diff = goal_states - start_states
     dists = np.linalg.norm(diff, axis=-1)
-    return np.max(dists)
+    return np.max(dists), np.sum(dists)
 
 
 def preload_scenarios(
@@ -64,6 +67,7 @@ def preload_scenarios(
             List[ma_params.BaseAgentParams],
             List[BaseDyn],
             float,
+            float
         ],
     ],
 ]:
@@ -81,7 +85,7 @@ def preload_scenarios(
                 get_dynamics(agents_params[i])(agents_params[i])
                 for i in range(agents_num)
             ]
-            max_dist = compute_max_dist(start_states, goal_states)
+            max_dist, sum_dist = compute_travel_dists(start_states, goal_states)
             scenario[task_id] = (
                 start_states,
                 goal_states,
@@ -89,6 +93,7 @@ def preload_scenarios(
                 agents_params,
                 agent_models,
                 max_dist,
+                sum_dist
             )
 
         loaded_scenarios[scenario_path] = scenario
@@ -98,7 +103,7 @@ def preload_scenarios(
 def suggest_params(trial: optuna.trial.Trial):
 
     params = MPPIORCAParams()
-    params.batch_size = 1000
+    params.batch_size = 1500
     params.time_steps = 30
     params.sample_mean = np.array([0.0, 0.0])
     params.sample_cov = np.array([[0.1, 0.0], [0.0, 0.81]])
@@ -114,6 +119,7 @@ def suggest_params(trial: optuna.trial.Trial):
 
 
     params.ma_side_weight = 0.0
+    params.ma_side_dist_threshold = 0.0
     params.ma_dist_threshold = 1.0
     params.ma_close_to_goal_dist = 0.5
     params.ma_close_to_goal_ts = 3
@@ -135,29 +141,29 @@ def suggest_params(trial: optuna.trial.Trial):
     params.jiggle_close_to_goal_dist = 1.0
 
     params.ma_dist_weight = trial.suggest_float(
-        "ma_dist_weight", 0.1, 1000.0, log=True
+        "ma_dist_weight", 0.1, 500.0, log=True
     )
 
     params.ma_av_dist_weight = trial.suggest_float(
-        "ma_av_dist_weight", 0.1, 1000.0, log=True
+        "ma_av_dist_weight", 0.1, 500.0, log=True
     )
 
     # params.ma_side_weight = trial.suggest_float(
-    #     "ma_side_weight", 0.1, 1000.0, log=True
+    #     "ma_side_weight", 5.0, 500.0, log=True
     # )
 
     params.ma_collision_value = trial.suggest_float(
-        "ma_collision_value", 100, 1000000, log=True
+        "ma_collision_value", 10.0, 100000, log=True
     )
     params.dist_to_goal_weight = trial.suggest_float(
-        "dist_to_goal_weight", 0.1, 1000.0, log=True
+        "dist_to_goal_weight", 0.1, 500.0, log=True
     )
     params.terminal_weight = trial.suggest_float(
-        "terminal_weight", 0.1, 1000.0, log=True
+        "terminal_weight", 0.1, 500.0, log=True
     )
 
     params.jiggle_weight = trial.suggest_float(
-        "jiggle_weight", 0.1, 1000.0, log=True
+        "jiggle_weight", 0.1, 500.0, log=True
     )
 
     return params
@@ -165,11 +171,13 @@ def suggest_params(trial: optuna.trial.Trial):
 
 def compute_score(
     results: ExperimentResults,
-    max_dist,
+    sum_dist: float
 ) -> float:
-    if not results.success or results.collisions > 0:
+    if results.collisions > 0:
+        return 10_000_000.0
+    if not results.success:
         return 1_000_000.0
-    return float(results.steps / max_dist)
+    return float(results.travel_delay / (sum_dist))
 
 
 def eval_on_scenario(
@@ -181,6 +189,7 @@ def eval_on_scenario(
     alg_params: ma_params.BaseAlgParams,
     exp_params: ExperimentParams,
     max_dist: float,
+    sum_dist: float
 ):
 
     experiment = Experiment(
@@ -196,7 +205,7 @@ def eval_on_scenario(
         True,
     )
     results = experiment.start_threaded()
-    return compute_score(results, max_dist), results
+    return compute_score(results, sum_dist), results
 
 
 def make_objective(
@@ -212,6 +221,7 @@ def make_objective(
                 List[ma_params.BaseAgentParams],
                 List[BaseDyn],
                 float,
+                float,
             ],
         ],
     ],
@@ -223,6 +233,7 @@ def make_objective(
         success_rate = 0.0
         avg_makespan = 0.0
         avg_flowtime = 0.0
+        avg_delay = 0.0
         avg_makespan_dist = 0.0
         avg_collisions = 0.0
         avg_jiggle = 0.0
@@ -237,6 +248,7 @@ def make_objective(
                     agents_params,
                     agent_models,
                     max_dist,
+                    sum_dist
                 ) = loaded_data[scenario_path][task_id]
                 alg_params = suggest_params(trial)
 
@@ -251,21 +263,31 @@ def make_objective(
                         alg_params,
                         exp_params,
                         max_dist,
+                        sum_dist
                     )
                     success_rate += results.success
                     avg_collisions += results.collisions
                     avg_makespan += results.steps
                     avg_flowtime += results.flowtime
+                    avg_delay += results.travel_delay
                     avg_makespan_dist += results.steps / max_dist
                     avg_jiggle += results.jiggle
 
                     count += 1
                     score_full += score
-
+                    
+                    intermediate_score = score_full / count
+                    trial.report(intermediate_score, step=count)
+                    if trial.should_prune():
+                        trial.set_user_attr("pruned_at_step", count)
+                        trial.set_user_attr("pruned_intermediate_score", intermediate_score)
+                        raise optuna.TrialPruned()
+                    
         success_rate /= count
         avg_collisions /= count
         avg_makespan /= count
         avg_flowtime /= count
+        avg_delay /= count
         avg_makespan_dist /= count
         avg_jiggle /= count
 
@@ -273,6 +295,7 @@ def make_objective(
         trial.set_user_attr("avg_collisions", avg_collisions)
         trial.set_user_attr("avg_makespan", avg_makespan)
         trial.set_user_attr("avg_flowtime", avg_flowtime)
+        trial.set_user_attr("avg_delay", avg_delay)
         trial.set_user_attr("avg_makespan_dist", avg_makespan_dist)
         trial.set_user_attr("avg_jiggle", avg_jiggle)
 
@@ -288,7 +311,7 @@ if __name__ == "__main__":
     objective = make_objective(SCENARIOS, loaded_data, exp_params)
 
     sampler = optuna.samplers.TPESampler(
-        seed=10, multivariate=False, n_startup_trials=30
+        seed=10, multivariate=True, n_startup_trials=10, constant_liar=True
     )
 
     today = datetime.datetime.now()
@@ -300,8 +323,8 @@ if __name__ == "__main__":
         sampler=sampler,
         storage=storage_url,
         pruner=optuna.pruners.SuccessiveHalvingPruner(),
-        study_name="orca_mppi_tuning",
+        study_name=f"orca_mppi_tuning_{now_day_time}",
         load_if_exists=True,
     )
-    study.optimize(objective, n_trials=500, n_jobs=2)
+    study.optimize(objective, n_trials=500, n_jobs=3)
     print("Best:", study.best_params, study.best_value)

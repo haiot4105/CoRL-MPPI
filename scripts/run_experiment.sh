@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 algorithm="${1:-mppi_tun}"
-config_subfolder="${2:-30-03-2026}"
+config_subfolder="${2:-2026-04-07}"
 config_dir="../tasks/configs/${config_subfolder}"
 
 # Example:
-# ./run_experiment.sh mppi_rl_old_tun 30-03-2026
-# ./run_experiment.sh mppi_tun 30-03-2026
+# ./run_experiment.sh mppi_rl_old_tun 2026-04-07
+# ./run_experiment.sh mppi_tun 2026-04-07
 
 
 echo Algorithm: $algorithm
