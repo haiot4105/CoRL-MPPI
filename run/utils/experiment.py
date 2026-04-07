@@ -187,13 +187,11 @@ class Experiment:
 
         pos = states[:, 0:2]
         diff = pos[:, None, :] - pos[None, :, :]
-        dist2 = np.einsum("ijk,ijk->ij", diff, diff, optimize=True)
+
+        dist2 = np.round(np.einsum("ijk,ijk->ij", diff, diff, optimize=True), 5)
         np.fill_diagonal(dist2, np.inf)
-        idx_part = np.argpartition(dist2, K, axis=1)[:, :K]
-        row_inds = np.arange(N)[:, None]
-        dsel = dist2[row_inds, idx_part]
-        order_in_k = np.argsort(dsel, axis=1, stable=True)
-        neigh_idx = idx_part[row_inds, order_in_k]
+        order_in_k = np.argsort(dist2, axis=1, stable=True)
+        neigh_idx = order_in_k[:, :K]
         cols = np.array([0, 1, 3, 4], dtype=int)
         neigh_states = states[neigh_idx[:, :K]][:, :, cols]
         neigh_sizes = sizes[neigh_idx[:, :K]]
@@ -330,8 +328,8 @@ class Experiment:
             self.done = bool(np.all(self.agents_done))
 
     def _check_stop(self) -> bool:
-        return self.collisions > 0 or self.done
-        # return self.done
+        # return self.collisions > 0 or self.done
+        return self.done
 
     def _get_result(
         self,
