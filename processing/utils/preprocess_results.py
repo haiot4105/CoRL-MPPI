@@ -2,16 +2,40 @@ import numpy as np
 import pandas as pd
 import os
 import itertools
+import re
+
+
+def _resolve_result_file(scenario, algorithm_name, path):
+    if scenario is None:
+        return os.path.join(path, f"{algorithm_name}_res.txt")
+
+    legacy_file = os.path.join(path, f"{algorithm_name}_result_{scenario.lower()}.txt")
+    if os.path.exists(legacy_file):
+        return legacy_file
+
+    prefix = f"{algorithm_name}_result_{scenario.lower()}_scenario"
+    candidates = []
+    timestamp_pattern = re.compile(r"(\d{2}_\d{2}_\d{4}_\d{2}_\d{2}_\d{2})\.txt$")
+
+    for file_name in os.listdir(path):
+        if not file_name.startswith(prefix) or not file_name.endswith(".txt"):
+            continue
+
+        full_path = os.path.join(path, file_name)
+        match = timestamp_pattern.search(file_name)
+        timestamp = match.group(1) if match else ""
+        candidates.append((timestamp, file_name, full_path))
+
+    if candidates:
+        candidates.sort()
+        return candidates[-1][2]
+
+    return legacy_file
 
 def read_results(scenario, algorithms, path):
     results = []
     for algoritm_name in algorithms:
-        file_name = (
-            f"{algoritm_name}_result_{scenario.lower()}.txt"
-            if scenario is not None
-            else f"{algoritm_name}_res.txt"
-        )
-        res_file = os.path.join(path, file_name)
+        res_file = _resolve_result_file(scenario, algoritm_name, path)
         df = pd.read_csv(res_file, sep=r"\s+")
         results.append(df)
     return results
@@ -60,9 +84,10 @@ def compute_global_metrics(results, legend=None, forbidden_tasks=None, forbidden
             })
             continue
         
-        # Нормализуем success и collisions
+        # Нормализуем success и collisions; столкновение всегда считается неуспехом
         df["success"] = (df["success"] >= 1).astype(int)
         df["collisions"] = (df["collisions"] > 0).astype(int)
+        df.loc[df["collisions"] > 0, "success"] = 0
         
         # Глобальное усреднение: по всем запускам
         success_rate = df["success"].mean() * 100.0
@@ -278,5 +303,3 @@ def compute_av_metrics(
         agents_level.append(adf)
 
     return agents_level, task_level
-
-
