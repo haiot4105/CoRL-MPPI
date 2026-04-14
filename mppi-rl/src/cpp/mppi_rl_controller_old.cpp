@@ -1227,9 +1227,9 @@ std::tuple<bool, double, double> MPPIRLControllerOld::computeNewDistr(
   relative_cost_perturbation: 0
   relative_max_cost_perturbation: 0
   provide_strong_optimal_guarantee: true
-  primal_feasibility_tolerance: 1e-3
-  dual_feasibility_tolerance: 1e-3
-  solution_feasibility_tolerance: 1e-3
+  primal_feasibility_tolerance: 1e-8
+  dual_feasibility_tolerance: 1e-8
+  solution_feasibility_tolerance: 1e-8
 )pb");
 
     const double infinity = solver->infinity();
