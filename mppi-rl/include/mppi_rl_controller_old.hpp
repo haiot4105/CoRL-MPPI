@@ -8,7 +8,12 @@
 
 #include <cstddef>
 #include <onnxruntime_cxx_api.h>
+#include <vector>
 #include <xtensor/xtensor.hpp>
+
+#ifndef MPPI_RL_ENABLE_DEBUG_TRACE
+#define MPPI_RL_ENABLE_DEBUG_TRACE 0
+#endif
 
 namespace mppirl {
 
@@ -33,12 +38,54 @@ class MPPIRLControllerOld : public IController {
     setAlgParams(const std::shared_ptr<BaseAlgParams> &alg_params) override;
 
     void reset() override;
-
     xt::xtensor<double, 2> getMainTrajectory();
     xt::xtensor<double, 3> getRolloutTrajectories();
 
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+    xt::xtensor<double, 2> getLastLinearConstraints();
+    xt::xtensor<double, 1> getLastLPInputMean();
+    xt::xtensor<double, 1> getLastLPInputStd();
+    xt::xtensor<double, 1> getLastLPOutputMean();
+    xt::xtensor<double, 1> getLastLPOutputStd();
+    bool getLastLPFeasible();
+
+    xt::xtensor<double, 2> getLPInputMeansTrace();
+    xt::xtensor<double, 2> getLPInputStdsTrace();
+    xt::xtensor<double, 2> getLPOutputMeansTrace();
+    xt::xtensor<double, 2> getLPOutputStdsTrace();
+    xt::xtensor<bool, 1> getLPFeasibleTrace();
+
+    xt::xtensor<double, 2> getRLMeansTrace();
+    xt::xtensor<double, 2> getRLStdsTrace();
+    xt::xtensor<float, 2> getRLRnnOutputsTrace();
+
+    xt::xtensor<double, 1> getCostsAfterRunning();
+    xt::xtensor<double, 1> getCostsAfterTerminal();
+    xt::xtensor<double, 1> getCostsAfterControl();
+    xt::xtensor<double, 1> getCostsFinal();
+
+    xt::xtensor<double, 2> getResultControlSequence();
+    xt::xtensor<double, 2> getResultControlSequenceStd();
+#endif
+
   private:
     void resetControlSeq();
+
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+    void resetDebugLPTrace();
+
+    void appendDebugLPTrace(const xt::xtensor<double, 1> &input_mean,
+                            const xt::xtensor<double, 1> &input_std,
+                            const xt::xtensor<double, 1> &output_mean,
+                            const xt::xtensor<double, 1> &output_std,
+                            bool feasible);
+
+    void resetDebugRLTrace();
+
+    void appendDebugRLTrace(const xt::xtensor<double, 1> &mean,
+                            const xt::xtensor<double, 1> &std,
+                            const xt::xtensor<float, 1> &rnn_output);
+#endif
 
     void resetTrajectories();
 
@@ -129,7 +176,7 @@ class MPPIRLControllerOld : public IController {
     double r_vis;
 
     xt::xtensor<double, 1> curr_initial_state;
-	xt::xtensor<double, 1> curr_initial_vel;
+    xt::xtensor<double, 1> curr_initial_vel;
     xt::xtensor<double, 1> curr_goal_state;
 
     std::shared_ptr<BaseDynamics> dyn_model;
@@ -147,8 +194,8 @@ class MPPIRLControllerOld : public IController {
     xt::xtensor<double, 3> generated_trajectories;
     xt::xtensor<double, 1> traj_costs;
 
-	xt::xtensor<bool, 1> excluded_traj;
-	size_t excluded_traj_count;
+    xt::xtensor<bool, 1> excluded_traj;
+    size_t excluded_traj_count;
 
     size_t neighbors_num;
     xt::xtensor<double, 3> neighbors_traj;
@@ -227,6 +274,25 @@ class MPPIRLControllerOld : public IController {
     xt::xtensor<double, 2> linear_constraints;
     xt::xtensor<double, 2> others_linear_constraints;
 
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+    xt::xtensor<double, 2> debug_last_linear_constraints;
+    xt::xtensor<double, 1> debug_last_lp_input_mean;
+    xt::xtensor<double, 1> debug_last_lp_input_std;
+    xt::xtensor<double, 1> debug_last_lp_output_mean;
+    xt::xtensor<double, 1> debug_last_lp_output_std;
+    bool debug_last_lp_feasible;
+    std::vector<double> debug_lp_input_means_trace_flat;
+    std::vector<double> debug_lp_input_stds_trace_flat;
+    std::vector<double> debug_lp_output_means_trace_flat;
+    std::vector<double> debug_lp_output_stds_trace_flat;
+    std::vector<unsigned char> debug_lp_feasible_trace;
+
+    xt::xtensor<double, 1> debug_costs_after_running;
+    xt::xtensor<double, 1> debug_costs_after_terminal;
+    xt::xtensor<double, 1> debug_costs_after_control;
+    xt::xtensor<double, 1> debug_costs_final;
+#endif
+
     bool noise_in_control;
     xt::xtensor<double, 1> control_noise_std;
 
@@ -235,8 +301,11 @@ class MPPIRLControllerOld : public IController {
 
     size_t rl_batches;
     size_t mppi_batches;
-
-    std::vector<double> runtime;
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+    std::vector<double> debug_rl_means_trace_flat;
+    std::vector<double> debug_rl_stds_trace_flat;
+    std::vector<float> debug_rl_rnn_outputs_trace_flat;
+#endif
 };
 
 } // namespace mppirl

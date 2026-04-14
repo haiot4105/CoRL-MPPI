@@ -4,31 +4,26 @@
 #include "utils.hpp"
 #include "xtensor/xslice.hpp"
 #include "xtensor/xtensor_forward.hpp"
+#include <algorithm>
 #include <cstddef>
 #include <iomanip>
 #include <ostream>
 #include <tuple>
 
-// #include "xtensor/xbuilder.hpp"
-// #include "xtensor/xslice.hpp"
-
-// #include <chrono>
-// #include <cstddef>
-// #include <tuple>
-// #include <unistd.h>
-// #include <vector>
-
-// #include <ortools/linear_solver/linear_solver.h>
-// #include <xtensor-blas/xlinalg.hpp>
-// #include <xtensor/xarray.hpp>
-// #include <xtensor/xfixed.hpp>
-// #include <xtensor/xio.hpp>
-// #include <xtensor/xmath.hpp>
-// #include <xtensor/xrandom.hpp>
-// #include <xtensor/xvectorize.hpp>
-// #include <xtensor/xview.hpp>
-
 namespace mppirl {
+    #if MPPI_RL_ENABLE_DEBUG_TRACE
+namespace {
+template <class T>
+xt::xtensor<T, 2> flatTraceToTensor2D(const std::vector<T> &flat,
+                                      std::size_t width) {
+    xt::xtensor<T, 2> result = xt::zeros<T>(
+        {flat.empty() ? std::size_t(0) : flat.size() / width, width});
+    std::copy(flat.begin(), flat.end(), result.begin());
+    return result;
+}
+
+} // namespace
+#endif
 
 MPPIRLController::MPPIRLController(size_t a_id)
     : mppirl::MPPIORCAController(a_id),
@@ -39,11 +34,30 @@ MPPIRLController::MPPIRLController(size_t a_id)
       mem_info(Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU)) {
 
     session_options.SetIntraOpNumThreads(1);
+    session_options.SetInterOpNumThreads(1);
     session_options.SetExecutionMode(ORT_SEQUENTIAL);
     session_options.EnableCpuMemArena();
     session_options.SetGraphOptimizationLevel(ORT_ENABLE_ALL);
     session_options.DisableProfiling();
 }
+
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+xt::xtensor<double, 2> MPPIRLController::getRLMeansTrace() {
+    return flatTraceToTensor2D(debug_rl_means_trace_flat,
+                               dyn_model->controlDim());
+}
+
+xt::xtensor<double, 2> MPPIRLController::getRLStdsTrace() {
+    return flatTraceToTensor2D(debug_rl_stds_trace_flat,
+                               dyn_model->controlDim());
+}
+
+xt::xtensor<float, 2> MPPIRLController::getRLRnnOutputsTrace() {
+    const std::size_t width =
+        rnn_states_size > 0 ? static_cast<std::size_t>(rnn_states_size) : 0U;
+    return flatTraceToTensor2D(debug_rl_rnn_outputs_trace_flat, width);
+}
+#endif
 
 void MPPIRLController::setAlgParams(
     const std::shared_ptr<BaseAlgParams> &alg_params) {
@@ -57,12 +71,14 @@ void MPPIRLController::setAlgParams(
 
     weights_path = mppi_rl_params->weights_path;
     max_obs      = mppi_rl_params->max_obs;
+
+    rnn_states_size = 0;
     if (rl_batches > 0) {
         setupModel();
     }
     use_chebyshev_rl     = mppi_rl_params->use_chebyshev_rl;
     constraints_max_time = mppi_rl_params->constraints_max_time;
-    scale                = 0.03 / (agent_size + rad_eps);
+    scale                = 0.03 / (agent_size);
     window               = mppi_rl_params->window * scale;
 
     reset();
@@ -71,8 +87,28 @@ void MPPIRLController::setAlgParams(
 void MPPIRLController::setAgentParams(
     const std::shared_ptr<BaseAgentParams> &ag_params) {
     MPPIORCAController::setAgentParams(ag_params);
-    scale = 0.03 / (agent_size + rad_eps);
+    scale = 0.03 / (agent_size);
 }
+
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+void MPPIRLController::resetDebugRLTrace() {
+    debug_rl_means_trace_flat.clear();
+    debug_rl_stds_trace_flat.clear();
+    debug_rl_rnn_outputs_trace_flat.clear();
+}
+
+void MPPIRLController::appendDebugRLTrace(
+    const xt::xtensor<double, 1> &mean, const xt::xtensor<double, 1> &std,
+    const xt::xtensor<float, 1> &rnn_output) {
+    debug_rl_means_trace_flat.insert(debug_rl_means_trace_flat.end(),
+                                     mean.begin(), mean.end());
+    debug_rl_stds_trace_flat.insert(debug_rl_stds_trace_flat.end(), std.begin(),
+                                    std.end());
+    debug_rl_rnn_outputs_trace_flat.insert(
+        debug_rl_rnn_outputs_trace_flat.end(), rnn_output.begin(),
+        rnn_output.end());
+}
+#endif
 
 void MPPIRLController::resetControlSeq() {
     MPPIORCAController::resetControlSeq();
@@ -88,6 +124,12 @@ void MPPIRLController::resetControlSeq() {
 void MPPIRLController::resetTrajectories() {
 
     MPPIORCAController::resetTrajectories();
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+    resetDebugRLTrace();
+#endif
+
+    control_sequence_rl =
+        xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
     control_sequence_rl_std =
         xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
     control_sequence_rl_std = xt::broadcast(xt::diagonal(sample_std),
@@ -189,37 +231,31 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
 
     xt::xtensor<double, 1> u_curr, std_curr;
 
-    // if (agent_id == 1)
-    //     std::cout << max_obs << " " << state << " " << neighbors_states <<
-    //     std::endl;
-
     auto obs = getObservation(state, neighbors_states, curr_neighbors_sizes,
                               curr_goal_state, max_obs, window, scale);
-
-    // if (agent_id == 1)
-    //     std::cout << obs << std::endl;
-    // if (agent_id == 1)
-    //     std::cout << rnn_in_buf << std::endl;
-
-    // if (agent_id == 1) std::cout << obs << std::endl;
-    // if (agent_id == 1) std::cout <<xt::sum(rnn_in_buf) << std::endl;
 
     for (size_t i = 0; i < obs.size(); ++i)
         obs_buf(i) = static_cast<float>(obs(i));
 
+    for (size_t i = 0; i < rnn_out_buf.size(); ++i) {
+        rnn_in_buf[i] = snapDistributionValue(rnn_in_buf[i], 1e-5);
+    }
+
     session.Run(run_opts, io);
 
-    double linear_speed = means_buf[0];
+    double linear_speed = snapDistributionValue(means_buf[0], 1e-5);
+    linear_speed        = std::clamp(linear_speed, control_limits[{0, 0}],
+                                     control_limits[{0, 1}]);
 
-    linear_speed         = std::clamp(static_cast<double>(means_buf[0]),
-                                      control_limits[{0, 0}], control_limits[{0, 1}]);
-    double angular_speed = 2.0 * means_buf[1];
+    double angular_speed = 2.0 * snapDistributionValue(means_buf[1], 1e-5);
 
-    angular_speed = std::clamp(static_cast<double>(2.0 * means_buf[1]),
-                               control_limits[{1, 0}], control_limits[{1, 1}]);
+    angular_speed = std::clamp(angular_speed, control_limits[{1, 0}],
+                               control_limits[{1, 1}]);
 
     double linear_std  = stds_buf[0];
     double angular_std = stds_buf[1];
+    linear_std         = snapDistributionValue(linear_std, 1e-5);
+    angular_std        = snapDistributionValue(angular_std, 1e-5);
     if (t == 0) {
         std::copy(rnn_out_buf.begin(), rnn_out_buf.end(),
                   rnn_out_buf_prev.begin());
@@ -227,9 +263,11 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
 
     std::copy(rnn_out_buf.begin(), rnn_out_buf.end(), rnn_in_buf.begin());
 
-    // if (agent_id == 1) std::cout << linear_speed << " " << angular_speed << "
-    // " << linear_std << " " << angular_std << std::endl << std::endl;
-
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+    appendDebugRLTrace(xt::xtensor<double, 1>{linear_speed, angular_speed},
+                       xt::xtensor<double, 1>{linear_std, angular_std},
+                       xt::eval(rnn_out_buf));
+#endif
     return {{linear_speed, angular_speed}, {linear_std, angular_std}};
 }
 
@@ -247,9 +285,6 @@ void MPPIRLController::computeInitialControlSequence(
     size_t predict_time = use_rl ? time_steps - 1 : constraints_max_time;
     bool use_chebyshev  = use_rl ? use_chebyshev_rl : use_chebyshev_mppi;
 
-    // if (agent_id == 1) std::cout << "AAAAA " << use_rl << " " <<
-    // use_chebyshev_mppi << " " << use_chebyshev_rl << std::endl;
-
     for (size_t t = 0; t < predict_time; ++t) {
 
         neighbors_states_predicted =
@@ -258,9 +293,6 @@ void MPPIRLController::computeInitialControlSequence(
         if (use_rl) {
             std::tie(u_curr, std_curr) =
                 doRLStep(t, curr_state, neighbors_states_predicted);
-            // if (agent_id == 1)
-            //     std::cout << t << " u_curr: " << u_curr[0]
-            //               << " std_curr: " << std_curr[0] << std::endl;
         } else {
             u_curr   = xt::view(curr_control_sequence, t, xt::all());
             std_curr = xt::view(curr_control_sequence_std, t, xt::all());
@@ -274,23 +306,24 @@ void MPPIRLController::computeInitialControlSequence(
                                curr_neighbors_vel, curr_neighbors_sizes,
                                orca_params);
 
+            auto prev_u   = xt::eval(u_curr);
+            auto prev_std = xt::eval(std_curr);
+
             std::tie(feasible, u_curr, std_curr) = computeNewDistribution(
                 agent_id, curr_state, u_curr, std_curr, linear_constraints,
                 control_limits, control_noise_std, noise_in_control, k_alpha,
                 k_alpha2, use_chebyshev);
-
-            std::cout << std::fixed << std::setprecision(10);
-            if (agent_id == 3) {
-                // if (curr_linear_constraints.shape(0) != 0) {
-                std::cout << t << " " << curr_state << " " << u_curr[0] << " "
-                          << std_curr[0] << " " << neighbors_states_predicted
-                          << " " << linear_constraints << " " << control_limits
-                          << " " << control_noise_std << " " << noise_in_control
-                          << " " << k_alpha << " " << k_alpha2 << " "
-                          << use_chebyshev << " " << std::endl;
-                // }
-            }
+#if MPPI_RL_ENABLE_DEBUG_TRACE
+            debug_last_linear_constraints = linear_constraints;
+            debug_last_lp_input_mean      = prev_u;
+            debug_last_lp_input_std       = prev_std;
+            debug_last_lp_output_mean     = u_curr;
+            debug_last_lp_output_std      = std_curr;
+            debug_last_lp_feasible        = feasible;
+            appendDebugLPTrace(prev_u, prev_std, u_curr, std_curr, feasible);
+#endif
         }
+
         xt::view(curr_control_sequence, t, xt::all())     = u_curr;
         xt::view(curr_control_sequence_std, t, xt::all()) = std_curr;
 

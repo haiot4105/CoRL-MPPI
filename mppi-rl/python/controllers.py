@@ -28,6 +28,11 @@ class BaseController:
     def __init__(self, a_id: int):
         self.a_id = a_id
 
+    def _call_cpp_or_default(self, method_name: str, default_factory):
+        if hasattr(self, "cpp_controller") and hasattr(self.cpp_controller, method_name):
+            return getattr(self.cpp_controller, method_name)()
+        return default_factory()
+
     def set_agent_params(self, agent_params: BaseAgentParams):
         raise NotImplementedError
 
@@ -157,6 +162,126 @@ class MPPIRLControllerOld(BaseController):
     
     def get_rollout_trajectories(self):
         return self.cpp_controller.get_rollout_trajectories()
+
+    def get_last_linear_constraints(self):
+        return self._call_cpp_or_default(
+            "get_last_linear_constraints",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_last_lp_input_mean(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_input_mean",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_input_std(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_input_std",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_output_mean(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_output_mean",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_output_std(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_output_std",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_feasible(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_feasible",
+            lambda: np.bool_(False),
+        )
+
+    def get_lp_input_means_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_input_means_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_input_stds_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_input_stds_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_output_means_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_output_means_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_output_stds_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_output_stds_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_feasible_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_feasible_trace",
+            lambda: np.zeros((0,), dtype=np.bool_),
+        )
+
+    def get_rl_means_trace(self):
+        return self._call_cpp_or_default(
+            "get_rl_means_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_rl_stds_trace(self):
+        return self._call_cpp_or_default(
+            "get_rl_stds_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_rl_rnn_outputs_trace(self):
+        return self._call_cpp_or_default(
+            "get_rl_rnn_outputs_trace",
+            lambda: np.zeros((0, 0), dtype=np.float32),
+        )
+
+    def get_costs_after_running(self):
+        return self._call_cpp_or_default(
+            "get_costs_after_running",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_costs_after_terminal(self):
+        return self._call_cpp_or_default(
+            "get_costs_after_terminal",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_costs_after_control(self):
+        return self._call_cpp_or_default(
+            "get_costs_after_control",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_costs_final(self):
+        return self._call_cpp_or_default(
+            "get_costs_final",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_result_control_sequence(self):
+        return self._call_cpp_or_default(
+            "get_result_control_sequence",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_result_control_sequence_std(self):
+        return self._call_cpp_or_default(
+            "get_result_control_sequence_std",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
     
     
 class MPPIORCAController(BaseController):
@@ -190,11 +315,110 @@ class MPPIORCAController(BaseController):
     
     def get_rollout_trajectories(self):
         return self.cpp_controller.get_rollout_trajectories()
-    
-    
-    
-    
-    
+
+    def get_last_linear_constraints(self):
+        return self._call_cpp_or_default(
+            "get_last_linear_constraints",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_last_lp_input_mean(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_input_mean",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_input_std(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_input_std",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_output_mean(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_output_mean",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_output_std(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_output_std",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_last_lp_feasible(self):
+        return self._call_cpp_or_default(
+            "get_last_lp_feasible",
+            lambda: np.bool_(False),
+        )
+
+    def get_lp_input_means_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_input_means_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_input_stds_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_input_stds_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_output_means_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_output_means_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_output_stds_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_output_stds_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_lp_feasible_trace(self):
+        return self._call_cpp_or_default(
+            "get_lp_feasible_trace",
+            lambda: np.zeros((0,), dtype=np.bool_),
+        )
+
+    def get_costs_after_running(self):
+        return self._call_cpp_or_default(
+            "get_costs_after_running",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_costs_after_terminal(self):
+        return self._call_cpp_or_default(
+            "get_costs_after_terminal",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_costs_after_control(self):
+        return self._call_cpp_or_default(
+            "get_costs_after_control",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_costs_final(self):
+        return self._call_cpp_or_default(
+            "get_costs_final",
+            lambda: np.zeros((0,), dtype=np.float64),
+        )
+
+    def get_result_control_sequence(self):
+        return self._call_cpp_or_default(
+            "get_result_control_sequence",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_result_control_sequence_std(self):
+        return self._call_cpp_or_default(
+            "get_result_control_sequence_std",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+
 class MPPIRLController(MPPIORCAController):
 
     def __init__(self, a_id: int):
@@ -225,11 +449,26 @@ class MPPIRLController(MPPIORCAController):
         return self.cpp_controller.get_main_trajectory()
     
     def get_rollout_trajectories(self):
-        return self.cpp_controller.get_rollout_trajectories()  
-    
-    
-    
-    
+        return self.cpp_controller.get_rollout_trajectories()
+
+    def get_rl_means_trace(self):
+        return self._call_cpp_or_default(
+            "get_rl_means_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_rl_stds_trace(self):
+        return self._call_cpp_or_default(
+            "get_rl_stds_trace",
+            lambda: np.zeros((0, 0), dtype=np.float64),
+        )
+
+    def get_rl_rnn_outputs_trace(self):
+        return self._call_cpp_or_default(
+            "get_rl_rnn_outputs_trace",
+            lambda: np.zeros((0, 0), dtype=np.float32),
+        )
+
     
     
     

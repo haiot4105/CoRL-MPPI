@@ -91,6 +91,12 @@ target_link_libraries(_mppi_rl PRIVATE mppi_rl_controller_library ortools::ortoo
 target_compile_options(_mppi_rl PRIVATE -O2 -fno-fast-math -ffp-contract=off -fexcess-precision=standard)
 
 
+target_compile_definitions(_mppi_rl PRIVATE MPPI_RL_ENABLE_DEBUG_TRACE=1)
+target_compile_definitions(mppi_rl_controller_library PRIVATE MPPI_RL_ENABLE_DEBUG_TRACE=1)
+
+
+
+
 
 
 # target_compile_definitions(mppi_rl_controller_library PRIVATE XTENSOR_USE_XSIMD XTENSOR_ENABLE_SIMD)
