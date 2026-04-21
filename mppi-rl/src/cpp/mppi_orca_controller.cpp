@@ -31,28 +31,6 @@
 
 namespace mppirl {
 
-    #if MPPI_RL_ENABLE_DEBUG_TRACE
-namespace {
-template <class T>
-xt::xtensor<T, 2> flatTraceToTensor2D(const std::vector<T> &flat,
-                                      std::size_t width) {
-    xt::xtensor<T, 2> result = xt::zeros<T>(
-        {flat.empty() ? std::size_t(0) : flat.size() / width, width});
-    std::copy(flat.begin(), flat.end(), result.begin());
-    return result;
-}
-
-xt::xtensor<bool, 1>
-boolTraceToTensor1D(const std::vector<unsigned char> &flat) {
-    xt::xtensor<bool, 1> result = xt::zeros<bool>({flat.size()});
-    for (std::size_t i = 0; i < flat.size(); ++i) {
-        result(i) = (flat[i] != 0U);
-    }
-    return result;
-}
-
-} // namespace
-#endif
 MPPIORCAController::MPPIORCAController(size_t a_id)
     : mppirl::IController(a_id) {
 
@@ -64,10 +42,6 @@ MPPIORCAController::MPPIORCAController(size_t a_id)
     batch_size         = 1;
     time_steps         = 1;
     max_neighbors_num  = 1;
-
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    debug_last_lp_feasible = false;
-#endif
 }
 
 auto MPPIORCAController::nextStep(
@@ -86,23 +60,10 @@ auto MPPIORCAController::nextStep(
     limitControl();
     updateTrajectory();
     computeRunningCosts();
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    debug_costs_after_running = traj_costs;
-#endif
     computeTerminalCosts();
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    debug_costs_after_terminal = traj_costs;
-#endif
     controlCost();
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    debug_costs_after_control = traj_costs;
-#endif
     excludeUnsafeTrajectories();
     updateControlSequence();
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    debug_costs_final = traj_costs;
-#endif
-
     auto result = getCurrentControl();
     shiftControlSequence();
     return result;
@@ -126,118 +87,11 @@ xt::xtensor<double, 3> MPPIORCAController::getRolloutTrajectories() {
     // return neighbors_traj;
 }
 
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-xt::xtensor<double, 2> MPPIORCAController::getLastLinearConstraints() {
-    return debug_last_linear_constraints;
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getLastLPInputMean() {
-    return debug_last_lp_input_mean;
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getLastLPInputStd() {
-    return debug_last_lp_input_std;
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getLastLPOutputMean() {
-    return debug_last_lp_output_mean;
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getLastLPOutputStd() {
-    return debug_last_lp_output_std;
-}
-
-bool MPPIORCAController::getLastLPFeasible() { return debug_last_lp_feasible; }
-
-xt::xtensor<double, 2> MPPIORCAController::getLPInputMeansTrace() {
-    return flatTraceToTensor2D(debug_lp_input_means_trace_flat,
-                               dyn_model->controlDim());
-}
-
-xt::xtensor<double, 2> MPPIORCAController::getLPInputStdsTrace() {
-    return flatTraceToTensor2D(debug_lp_input_stds_trace_flat,
-                               dyn_model->controlDim());
-}
-
-xt::xtensor<double, 2> MPPIORCAController::getLPOutputMeansTrace() {
-    return flatTraceToTensor2D(debug_lp_output_means_trace_flat,
-                               dyn_model->controlDim());
-}
-
-xt::xtensor<double, 2> MPPIORCAController::getLPOutputStdsTrace() {
-    return flatTraceToTensor2D(debug_lp_output_stds_trace_flat,
-                               dyn_model->controlDim());
-}
-
-xt::xtensor<bool, 1> MPPIORCAController::getLPFeasibleTrace() {
-    return boolTraceToTensor1D(debug_lp_feasible_trace);
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getCostsAfterRunning() {
-    return debug_costs_after_running;
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getCostsAfterTerminal() {
-    return debug_costs_after_terminal;
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getCostsAfterControl() {
-    return debug_costs_after_control;
-}
-
-xt::xtensor<double, 1> MPPIORCAController::getCostsFinal() {
-    return debug_costs_final;
-}
-
-xt::xtensor<double, 2> MPPIORCAController::getResultControlSequence() {
-    return control_sequence;
-}
-
-xt::xtensor<double, 2> MPPIORCAController::getResultControlSequenceStd() {
-    return control_sequence_std;
-}
-
-void MPPIORCAController::resetDebugLPTrace() {
-    debug_lp_input_means_trace_flat.clear();
-    debug_lp_input_stds_trace_flat.clear();
-    debug_lp_output_means_trace_flat.clear();
-    debug_lp_output_stds_trace_flat.clear();
-    debug_lp_feasible_trace.clear();
-}
-
-void MPPIORCAController::appendDebugLPTrace(
-    const xt::xtensor<double, 1> &input_mean,
-    const xt::xtensor<double, 1> &input_std,
-    const xt::xtensor<double, 1> &output_mean,
-    const xt::xtensor<double, 1> &output_std, bool feasible) {
-
-    debug_lp_input_means_trace_flat.insert(
-        debug_lp_input_means_trace_flat.end(), input_mean.begin(),
-        input_mean.end());
-    debug_lp_input_stds_trace_flat.insert(debug_lp_input_stds_trace_flat.end(),
-                                          input_std.begin(), input_std.end());
-    debug_lp_output_means_trace_flat.insert(
-        debug_lp_output_means_trace_flat.end(), output_mean.begin(),
-        output_mean.end());
-    debug_lp_output_stds_trace_flat.insert(
-        debug_lp_output_stds_trace_flat.end(), output_std.begin(),
-        output_std.end());
-    debug_lp_feasible_trace.push_back(feasible ? 1U : 0U);
-}
-#endif
-
 void MPPIORCAController::resetTrajectories() {
     generated_trajectories =
         xt::zeros<double>({batch_size, time_steps, dyn_model->stateDim()});
     traj_costs = xt::zeros<double>({batch_size});
 
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    debug_costs_after_running  = xt::zeros<double>({batch_size});
-    debug_costs_after_terminal = xt::zeros<double>({batch_size});
-    debug_costs_after_control  = xt::zeros<double>({batch_size});
-    debug_costs_final          = xt::zeros<double>({batch_size});
-    resetDebugLPTrace();
-#endif
     excluded_traj       = xt::zeros<bool>({batch_size});
     excluded_traj_count = 0;
 
@@ -262,16 +116,6 @@ void MPPIORCAController::updateSamplingParameters() {
         agent_id, curr_initial_state, prev_mean, prev_std,
         curr_linear_constraints, control_limits, control_noise_std,
         noise_in_control, k_alpha, k_alpha2, use_chebyshev_mppi);
-
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    debug_last_linear_constraints = curr_linear_constraints;
-    debug_last_lp_input_mean      = prev_mean;
-    debug_last_lp_input_std       = prev_std;
-    debug_last_lp_output_mean     = new_mean;
-    debug_last_lp_output_std      = new_std;
-    debug_last_lp_feasible        = feasible;
-    appendDebugLPTrace(prev_mean, prev_std, new_mean, new_std, feasible);
-#endif
 
     xt::view(control_sequence, 0, xt::all())     = new_mean;
     xt::view(control_sequence_std, 0, xt::all()) = new_std;

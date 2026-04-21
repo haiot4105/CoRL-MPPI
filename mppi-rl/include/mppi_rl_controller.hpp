@@ -27,24 +27,10 @@ class MPPIRLController : public MPPIORCAController {
     void
     setAlgParams(const std::shared_ptr<BaseAlgParams> &alg_params) override;
 
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    xt::xtensor<double, 2> getRLMeansTrace();
-    xt::xtensor<double, 2> getRLStdsTrace();
-    xt::xtensor<float, 2> getRLRnnOutputsTrace();
-#endif
-
     // void reset() override;
 
   protected:
     void resetControlSeq() override;
-
-
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    void resetDebugRLTrace();
-    void appendDebugRLTrace(const xt::xtensor<double, 1> &mean,
-                            const xt::xtensor<double, 1> &std,
-                            const xt::xtensor<float, 1> &rnn_output);
-#endif
 
     void resetTrajectories() override;
 
@@ -103,12 +89,6 @@ class MPPIRLController : public MPPIORCAController {
     size_t mppi_batches;
 
     bool use_chebyshev_rl;
-
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    std::vector<double> debug_rl_means_trace_flat;
-    std::vector<double> debug_rl_stds_trace_flat;
-    std::vector<float> debug_rl_rnn_outputs_trace_flat;
-#endif
 };
 
 } // namespace mppirl

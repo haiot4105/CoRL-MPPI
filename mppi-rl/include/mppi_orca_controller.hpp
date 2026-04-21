@@ -10,9 +10,6 @@
 #include <vector>
 #include <xtensor/xtensor.hpp>
 
-#ifndef MPPI_RL_ENABLE_DEBUG_TRACE
-#define MPPI_RL_ENABLE_DEBUG_TRACE 0
-#endif
 
 namespace mppirl {
 
@@ -40,29 +37,6 @@ class MPPIORCAController : public IController {
 
     xt::xtensor<double, 2> getMainTrajectory();
     xt::xtensor<double, 3> getRolloutTrajectories();
-
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    xt::xtensor<double, 2> getLastLinearConstraints();
-    xt::xtensor<double, 1> getLastLPInputMean();
-    xt::xtensor<double, 1> getLastLPInputStd();
-    xt::xtensor<double, 1> getLastLPOutputMean();
-    xt::xtensor<double, 1> getLastLPOutputStd();
-    bool getLastLPFeasible();
-
-    xt::xtensor<double, 2> getLPInputMeansTrace();
-    xt::xtensor<double, 2> getLPInputStdsTrace();
-    xt::xtensor<double, 2> getLPOutputMeansTrace();
-    xt::xtensor<double, 2> getLPOutputStdsTrace();
-    xt::xtensor<bool, 1> getLPFeasibleTrace();
-
-    xt::xtensor<double, 1> getCostsAfterRunning();
-    xt::xtensor<double, 1> getCostsAfterTerminal();
-    xt::xtensor<double, 1> getCostsAfterControl();
-    xt::xtensor<double, 1> getCostsFinal();
-
-    xt::xtensor<double, 2> getResultControlSequence();
-    xt::xtensor<double, 2> getResultControlSequenceStd();
-#endif
 
   protected:
     virtual void resetControlSeq();
@@ -114,16 +88,6 @@ class MPPIORCAController : public IController {
     virtual void computeMainTrajectory();
 
     virtual void excludeUnsafeTrajectories();
-
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    void resetDebugLPTrace();
-    void appendDebugLPTrace(const xt::xtensor<double, 1> &input_mean,
-                            const xt::xtensor<double, 1> &input_std,
-                            const xt::xtensor<double, 1> &output_mean,
-                            const xt::xtensor<double, 1> &output_std,
-                            bool feasible);
-
-#endif
 
     xt::random::default_engine_type eng;
 
@@ -193,25 +157,6 @@ class MPPIORCAController : public IController {
     size_t constraints_max_time;
 
     xt::xtensor<double, 2> curr_linear_constraints;
-
-#if MPPI_RL_ENABLE_DEBUG_TRACE
-    xt::xtensor<double, 2> debug_last_linear_constraints;
-    xt::xtensor<double, 1> debug_last_lp_input_mean;
-    xt::xtensor<double, 1> debug_last_lp_input_std;
-    xt::xtensor<double, 1> debug_last_lp_output_mean;
-    xt::xtensor<double, 1> debug_last_lp_output_std;
-    bool debug_last_lp_feasible;
-    std::vector<double> debug_lp_input_means_trace_flat;
-    std::vector<double> debug_lp_input_stds_trace_flat;
-    std::vector<double> debug_lp_output_means_trace_flat;
-    std::vector<double> debug_lp_output_stds_trace_flat;
-    std::vector<unsigned char> debug_lp_feasible_trace;
-
-    xt::xtensor<double, 1> debug_costs_after_running;
-    xt::xtensor<double, 1> debug_costs_after_terminal;
-    xt::xtensor<double, 1> debug_costs_after_control;
-    xt::xtensor<double, 1> debug_costs_final;
-#endif
 
     bool noise_in_control;
     xt::xtensor<double, 1> control_noise_std;
