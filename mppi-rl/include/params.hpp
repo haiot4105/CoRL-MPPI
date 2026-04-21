@@ -22,6 +22,18 @@ struct DiffDriveAgentParams : public BaseAgentParams {
     double w_min = -2.0;
 };
 
+
+struct CarLikeAgentParams : public BaseAgentParams {
+    virtual std::string modelName() const override { return "car_like"; }
+    double v_max = 1.0;
+    double v_min = -1.0;
+    double phi_max = 0.785;
+    double phi_min = -0.785;
+    double wheel_base = 0.28;
+    double width = 0.24;
+    double length = 0.42;
+};
+
 struct BaseAlgParams {
     virtual std::string algName() const { return "base"; }
 };

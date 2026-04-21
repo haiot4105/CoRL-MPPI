@@ -43,9 +43,9 @@ class BaseDynamics {
 
 class DiffDrive : public BaseDynamics {
   public:
-    virtual size_t stateDim() const { return 3; }
-    virtual size_t controlDim() const { return 2; }
-    virtual size_t positionDim() const { return 2; }
+    virtual size_t stateDim() const override { return 3; }
+    virtual size_t controlDim() const override { return 2; }
+    virtual size_t positionDim() const override { return 2; }
 
 
     DiffDrive(const std::shared_ptr<BaseAgentParams> &params);
@@ -56,15 +56,44 @@ class DiffDrive : public BaseDynamics {
                  double dt) -> xt::xtensor<double, 1> override;
 
     auto shift_batch(const xt::xtensor<double, 2> &states, double dt)
-        -> xt::xtensor<double, 2>;
+        -> xt::xtensor<double, 2> override;
 
     auto dynamic_batch(const xt::xtensor<double, 2> &states, const xt::xtensor<double, 2> &controls,
-                         double dt) -> xt::xtensor<double, 2>;
+                         double dt) -> xt::xtensor<double, 2> override;
 
     double v_min;
     double v_max;
     double w_min;
     double w_max;
+};
+
+class CarLike : public BaseDynamics {
+
+  public:
+    virtual size_t stateDim() const override { return 3; }
+    virtual size_t controlDim() const override { return 2; }
+    virtual size_t positionDim() const override { return 2; }
+
+
+    CarLike(const std::shared_ptr<BaseAgentParams> &params);
+
+    auto shift(const xt::xtensor<double, 1> &state, double dt) -> xt::xtensor<double, 1> override;
+
+    auto dynamic(const xt::xtensor<double, 1> &state, const xt::xtensor<double, 1> &control,
+                 double dt) -> xt::xtensor<double, 1> override;
+
+    auto shift_batch(const xt::xtensor<double, 2> &states, double dt) 
+        -> xt::xtensor<double, 2> override;
+
+    auto dynamic_batch(const xt::xtensor<double, 2> &states, const xt::xtensor<double, 2> &controls,
+                         double dt) -> xt::xtensor<double, 2> override;
+
+    double v_min;
+    double v_max;
+    double phi_min;
+    double phi_max;
+    double wheel_base;
+
 };
 
 

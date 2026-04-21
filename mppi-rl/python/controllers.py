@@ -51,10 +51,13 @@ class SynchronizationController(BaseController):
         self.agent_params: DiffDriveAgentParams = DiffDriveAgentParams()
         self.t = 0
 
-    def set_agent_params(self, agent_params: DiffDriveAgentParams):
+    def set_agent_params(self, agent_params):
+        assert isinstance(agent_params, DiffDriveAgentParams)
         self.agent_params = agent_params
 
-    def set_alg_params(self, alg_params: SynchronizationParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, SynchronizationParams)
+
         pass
 
     def next_step(
@@ -85,7 +88,8 @@ class ConstController(BaseController):
     def set_agent_params(self, agent_params: BaseAgentParams):
         pass
 
-    def set_alg_params(self, alg_params: ConstParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, ConstParams)
         self.control = alg_params.control
 
     def next_step(
@@ -109,7 +113,8 @@ class RLController(BaseController):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: RLParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, RLParams)
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -136,7 +141,8 @@ class MPPIRLControllerOld(BaseController):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: MPPIRLOldParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, MPPIRLOldParams)
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -169,7 +175,8 @@ class MPPIORCAController(BaseController):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: MPPIORCAParams):
+    def set_alg_params(self, alg_params: BaseAlgParams):
+        assert isinstance(alg_params, MPPIORCAParams)
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -205,7 +212,8 @@ class MPPIRLController(MPPIORCAController):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: MPPIRLParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, MPPIRLParams)
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -258,7 +266,8 @@ class RLControllerPython(BaseController):
         self.scale = 0.03 / (self.size + self.rad_eps)
 
 
-    def set_alg_params(self, alg_params: RLParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, RLParams)
         cwd = os.getcwd()
         self.session = ort.InferenceSession(
             alg_params.weights_path, providers=["CPUExecutionProvider"]
