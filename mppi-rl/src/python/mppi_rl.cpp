@@ -57,80 +57,6 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def_readwrite("weights_path", &mppirl::RLParams::weights_path)
         .def_readwrite("max_obs", &mppirl::RLParams::max_obs);
 
-    py::class_<mppirl::MPPIRLOldParams, mppirl::BaseAlgParams,
-               std::shared_ptr<mppirl::MPPIRLOldParams>>(m, "_MPPIRLOldParams")
-        .def(py::init<>())
-        .def_readwrite("batch_size", &mppirl::MPPIRLOldParams::batch_size)
-        .def_readwrite("time_steps", &mppirl::MPPIRLOldParams::time_steps)
-        .def_readwrite("sample_mean", &mppirl::MPPIRLOldParams::sample_mean)
-        .def_readwrite("sample_cov", &mppirl::MPPIRLOldParams::sample_cov)
-        .def_readwrite("control_limits",
-                       &mppirl::MPPIRLOldParams::control_limits)
-        .def_readwrite("initial_values",
-                       &mppirl::MPPIRLOldParams::initial_values)
-        .def_readwrite("dt", &mppirl::MPPIRLOldParams::dt)
-        .def_readwrite("mppi_lambda", &mppirl::MPPIRLOldParams::mppi_lambda)
-        .def_readwrite("mppi_gamma", &mppirl::MPPIRLOldParams::mppi_gamma)
-        .def_readwrite("control_noise_std",
-                       &mppirl::MPPIRLOldParams::control_noise_std)
-        .def_readwrite("rad_eps", &mppirl::MPPIRLOldParams::rad_eps)
-        .def_readwrite("use_ma_cost", &mppirl::MPPIRLOldParams::use_ma_cost)
-        .def_readwrite("ma_av_dist_weight",
-                       &mppirl::MPPIRLOldParams::ma_av_dist_weight)
-        .def_readwrite("ma_dist_weight",
-                       &mppirl::MPPIRLOldParams::ma_dist_weight)
-        .def_readwrite("ma_side_weight",
-                       &mppirl::MPPIRLOldParams::ma_side_weight)
-        .def_readwrite("ma_collision_value",
-                       &mppirl::MPPIRLOldParams::ma_collision_value)
-        .def_readwrite("ma_dist_threshold",
-                       &mppirl::MPPIRLOldParams::ma_dist_threshold)
-        .def_readwrite("ma_side_dist_threshold",
-                       &mppirl::MPPIRLOldParams::ma_side_dist_threshold)
-        .def_readwrite("ma_close_to_goal_dist",
-                       &mppirl::MPPIRLOldParams::ma_close_to_goal_dist)
-        .def_readwrite("ma_close_to_goal_ts",
-                       &mppirl::MPPIRLOldParams::ma_close_to_goal_ts)
-        .def_readwrite("max_neighbors_num",
-                       &mppirl::MPPIRLOldParams::max_neighbors_num)
-        .def_readwrite("dist_to_goal_weight",
-                       &mppirl::MPPIRLOldParams::dist_to_goal_weight)
-        .def_readwrite("terminal_weight",
-                       &mppirl::MPPIRLOldParams::terminal_weight)
-        .def_readwrite("lookahead_distance",
-                       &mppirl::MPPIRLOldParams::lookahead_distance)
-        .def_readwrite("rl_percent", &mppirl::MPPIRLOldParams::rl_percent)
-        .def_readwrite("weights_path", &mppirl::MPPIRLOldParams::weights_path)
-        .def_readwrite("max_obs", &mppirl::MPPIRLOldParams::max_obs)
-        .def_readwrite("window", &mppirl::MPPIRLOldParams::window)
-        .def_readwrite("use_chebyshev_mppi",
-                       &mppirl::MPPIRLOldParams::use_chebyshev_mppi)
-        .def_readwrite("use_chebyshev_rl",
-                       &mppirl::MPPIRLOldParams::use_chebyshev_rl)
-        .def_readwrite("exclude_trajectories",
-                       &mppirl::MPPIRLOldParams::exclude_trajectories)
-        .def_readwrite("orca_time_boundary",
-                       &mppirl::MPPIRLOldParams::orca_time_boundary)
-        .def_readwrite("orca_responsibility_factor",
-                       &mppirl::MPPIRLOldParams::orca_responsibility_factor)
-        .def_readwrite("orca_opt_zero_vel",
-                       &mppirl::MPPIRLOldParams::orca_opt_zero_vel)
-        .def_readwrite("orca_ignore_radius",
-                       &mppirl::MPPIRLOldParams::orca_ignore_radius)
-        .def_readwrite("k_alpha", &mppirl::MPPIRLOldParams::k_alpha)
-        .def_readwrite("k_alpha2", &mppirl::MPPIRLOldParams::k_alpha2)
-        .def_readwrite("constraints_max_time",
-                       &mppirl::MPPIRLOldParams::constraints_max_time)
-        .def_readwrite("noise_in_control",
-                       &mppirl::MPPIRLOldParams::noise_in_control)
-        .def_readwrite("jiggle_weight", &mppirl::MPPIRLOldParams::jiggle_weight)
-        .def_readwrite("jiggle_close_to_goal_dist",
-                       &mppirl::MPPIRLOldParams::jiggle_close_to_goal_dist)
-        .def_readwrite("jiggle_cost_max_time",
-                       &mppirl::MPPIRLOldParams::jiggle_cost_max_time)
-        .def_readwrite("lookahead_close_to_goal_dist",
-                       &mppirl::MPPIRLOldParams::lookahead_close_to_goal_dist);
-
     py::class_<mppirl::MPPIORCAParams, mppirl::BaseAlgParams,
                std::shared_ptr<mppirl::MPPIORCAParams>>(m, "_MPPIORCAParams")
         .def(py::init<>())
@@ -223,20 +149,6 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def("set_agent_params", &mppirl::RLController::setAgentParams)
         .def("set_alg_params", &mppirl::RLController::setAlgParams)
         .def("reset", &mppirl::RLController::reset);
-
-    py::class_<mppirl::MPPIRLControllerOld, mppirl::IController,
-               std::shared_ptr<mppirl::MPPIRLControllerOld>>(
-        m, "_MPPIRLControllerOld")
-        .def(py::init<size_t>(), py::arg("agent_id"))
-        .def("next_step", &mppirl::MPPIRLControllerOld::nextStep,
-             py::call_guard<py::gil_scoped_release>())
-        .def("set_agent_params", &mppirl::MPPIRLControllerOld::setAgentParams)
-        .def("set_alg_params", &mppirl::MPPIRLControllerOld::setAlgParams)
-        .def("reset", &mppirl::MPPIRLControllerOld::reset)
-        .def("get_main_trajectory",
-             &mppirl::MPPIRLControllerOld::getMainTrajectory)
-        .def("get_rollout_trajectories",
-             &mppirl::MPPIRLControllerOld::getRolloutTrajectories);
 
     py::class_<mppirl::MPPIORCAController, mppirl::IController,
                std::shared_ptr<mppirl::MPPIORCAController>>(

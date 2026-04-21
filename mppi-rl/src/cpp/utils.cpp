@@ -165,3 +165,10 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
 
 	return final_obs;
 }
+
+
+std::string mppirl::d2s(double x) {
+    std::ostringstream os;
+    os << std::setprecision(std::numeric_limits<double>::max_digits10) << x;
+    return os.str();
+}

@@ -46,7 +46,6 @@ add_library(mppi_rl_controller_library
         src/cpp/rl_controller.cpp
         src/cpp/mppi_orca_controller.cpp
         src/cpp/mppi_rl_controller.cpp
-        src/cpp/mppi_rl_controller_old.cpp
         src/cpp/utils.cpp
         src/cpp/orca_lines.cpp
 

@@ -17,7 +17,6 @@ from ._mppi_rl import (
     _BaseAlgParams,
     _RLParams,
     _IController,
-    _MPPIRLControllerOld,
     _MPPIORCAController,
     _MPPIRLController,
     _RLController,
@@ -129,42 +128,8 @@ class RLController(BaseController):
         return self.cpp_controller.next_step(
             curr_state, neighbours_states, neighbours_sizes, goal_state
         )
-    
 
-class MPPIRLControllerOld(BaseController):
 
-    def __init__(self, a_id: int):
-        super().__init__(a_id)
-        self.cpp_controller = _MPPIRLControllerOld(a_id)
-
-    def set_agent_params(self, agent_params: BaseAgentParams):
-        agent_params_cpp = convert_params_python_cpp(agent_params)
-        self.cpp_controller.set_agent_params(agent_params_cpp)
-
-    def set_alg_params(self, alg_params):
-        assert isinstance(alg_params, MPPIRLOldParams)
-        alg_params_cpp = convert_params_python_cpp(alg_params)
-        self.cpp_controller.set_alg_params(alg_params_cpp)
-
-    def next_step(
-        self,
-        curr_state: npt.NDArray,
-        neighbours_states: npt.NDArray,
-        neighbours_sizes: npt.NDArray,
-        goal_state: npt.NDArray,
-    ) -> npt.NDArray:
-
-        return self.cpp_controller.next_step(
-            curr_state, neighbours_states, neighbours_sizes, goal_state
-        )
-    
-    def get_main_trajectory(self):
-        return self.cpp_controller.get_main_trajectory()
-    
-    def get_rollout_trajectories(self):
-        return self.cpp_controller.get_rollout_trajectories()
-    
-    
 class MPPIORCAController(BaseController):
 
     def __init__(self, a_id: int):
@@ -191,17 +156,14 @@ class MPPIORCAController(BaseController):
         return self.cpp_controller.next_step(
             curr_state, neighbours_states, neighbours_sizes, goal_state
         )
-    
+
     def get_main_trajectory(self):
         return self.cpp_controller.get_main_trajectory()
-    
+
     def get_rollout_trajectories(self):
         return self.cpp_controller.get_rollout_trajectories()
-    
-    
-    
-    
-    
+
+
 class MPPIRLController(MPPIORCAController):
 
     def __init__(self, a_id: int):
@@ -228,23 +190,12 @@ class MPPIRLController(MPPIORCAController):
         return self.cpp_controller.next_step(
             curr_state, neighbours_states, neighbours_sizes, goal_state
         )
-    
+
     def get_main_trajectory(self):
         return self.cpp_controller.get_main_trajectory()
-    
+
     def get_rollout_trajectories(self):
-        return self.cpp_controller.get_rollout_trajectories()  
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+        return self.cpp_controller.get_rollout_trajectories()
 
 
 class RLControllerPython(BaseController):
@@ -258,7 +209,6 @@ class RLControllerPython(BaseController):
         self.size = 0.0
         self.rad_eps = 0.0
         self.r_vis = 0.0
-
 
     def set_agent_params(self, agent_params: BaseAgentParams):
         self.size = agent_params.size
@@ -287,15 +237,15 @@ class RLControllerPython(BaseController):
         goal_state: npt.NDArray,
     ) -> npt.NDArray:
 
-        obs = self._get_obs(
-            curr_state, neighbours_states, neighbours_sizes, goal_state
-        )
+        obs = self._get_obs(curr_state, neighbours_states, neighbours_sizes, goal_state)
 
         assert obs.shape == (1, self.max_obs * 2 + 2)
         obs = obs.astype(np.float32)
         ort_input = {
             "obs": obs[0, :].reshape(1, 2 + 2 * self.max_obs).astype(np.float32),
-            "rnn_states": self.rnn_states.reshape(1, self.rnn_states_size).astype(np.float32)
+            "rnn_states": self.rnn_states.reshape(1, self.rnn_states_size).astype(
+                np.float32
+            ),
         }
 
         output = self.session.run(None, ort_input)
@@ -340,22 +290,24 @@ class RLControllerPython(BaseController):
         nearest_angles = nearest_angles - agent_angle
 
         nearest_angles = np.remainder(nearest_angles + np.pi, 2 * np.pi) - np.pi
-        
-        cond = (nearest_dists < self.window) & (np.abs(nearest_dists - self.window) > 1e-10)
-        nearest_angles = np.where(cond , nearest_angles / np.pi, 1.0).reshape(self.max_obs, 1)
-        nearest_dists = np.where(cond, nearest_dists / self.window, 1.0).reshape(self.max_obs, 1)
-        
-        obs = np.concatenate((nearest_dists, nearest_angles), axis=-1).reshape(
-            -1
+
+        cond = (nearest_dists < self.window) & (
+            np.abs(nearest_dists - self.window) > 1e-10
         )
+        nearest_angles = np.where(cond, nearest_angles / np.pi, 1.0).reshape(
+            self.max_obs, 1
+        )
+        nearest_dists = np.where(cond, nearest_dists / self.window, 1.0).reshape(
+            self.max_obs, 1
+        )
+
+        obs = np.concatenate((nearest_dists, nearest_angles), axis=-1).reshape(-1)
         ego_goal = goal_pos - agent_pos[0]
         goal_dist = np.linalg.norm(ego_goal)
         goal_dist_norm = np.where(
             goal_dist < self.window, goal_dist / self.window, 1.0
         ).reshape(1)
         angle2goal = np.arctan2(ego_goal[1], ego_goal[0]).reshape(1)
-        angle2goal = (
-            np.remainder(angle2goal - agent_angle + np.pi, 2 * np.pi) - np.pi
-        )
+        angle2goal = np.remainder(angle2goal - agent_angle + np.pi, 2 * np.pi) - np.pi
         obs = np.concatenate((goal_dist_norm, angle2goal / np.pi, obs), axis=0)
         return obs.reshape(1, -1)
