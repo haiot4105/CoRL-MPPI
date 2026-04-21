@@ -7,7 +7,7 @@ import optuna
 import manavlib.io.xml_io as xml_io
 from manavlib.common import params as ma_params
 from manavlib.common.params import ExperimentParams
-from mppi_rl.params import MPPIORCAParams, MPPIRLOldParams
+from mppi_rl.params import MPPIORCAParams, MPPIRLParams
 
 import pathlib
 import sys
