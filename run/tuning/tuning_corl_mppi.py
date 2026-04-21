@@ -7,7 +7,7 @@ import optuna
 import manavlib.io.xml_io as xml_io
 from manavlib.common import params as ma_params
 from manavlib.common.params import ExperimentParams
-from mppi_rl.params import MPPIORCAParams, MPPIRLOldParams
+from mppi_rl.params import MPPIORCAParams, MPPIRLParams
 
 import pathlib
 import sys
@@ -102,7 +102,7 @@ def preload_scenarios(
 
 def suggest_params(trial: optuna.trial.Trial):
 
-    params = MPPIRLOldParams()
+    params = MPPIRLParams()
     params.batch_size = 1500
     params.time_steps = 30
     params.sample_mean = np.array([0.0, 0.0])

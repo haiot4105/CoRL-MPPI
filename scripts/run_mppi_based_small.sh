@@ -7,7 +7,7 @@ if [ "$#" -gt 0 ]; then
   algorithms=("$@")
 else
   algorithms=(
-    "mppi_rl_old_small_tun"
+    "mppi_rl_small_tun"
     "mppi_small_tun"
   )
 fi
@@ -15,7 +15,7 @@ fi
 config_dir="../tasks/configs/${config_subfolder}"
 
 # Example:
-# ./run_mppi_based_small.sh 2026-04-07 mppi_rl_old_small_tun mppi_small_tun
+# ./run_mppi_based_small.sh 2026-04-07 mppi_rl_small_tun mppi_small_tun
 
 tasks=(
   "../tasks/circle-scenario-unc 5 5 50 10"
