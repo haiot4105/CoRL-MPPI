@@ -31,6 +31,19 @@ getObservation(const xt::xtensor<double, 1> &curr_state,
 			   const xt::xtensor<double, 1> &neighbors_sizes,
 			   const xt::xtensor<double, 1> &goal_state, const int &max_obs,
 			   const double &window, const double &scale);
+
+
+inline double snapDistributionValue(double value, double k_distribution_quant) {
+    if (std::abs(value) < k_distribution_quant) {
+        return 0.0;
+    }
+    return std::nearbyint(value / k_distribution_quant) * k_distribution_quant;
+}
+
+
+
+std::string d2s(double x);
+
 } // namespace mppirl
 
 #endif // MPPI_RL_CPP_UTILS_HPP

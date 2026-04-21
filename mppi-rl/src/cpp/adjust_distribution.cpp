@@ -1,5 +1,6 @@
 #include "adjust_distribution.hpp"
 #include "orca_lines.hpp"
+#include "utils.hpp"
 
 #include <xtensor/xio.hpp>
 
@@ -7,16 +8,6 @@
 
 #include <ortools/linear_solver/linear_solver.h>
 
-namespace {
-constexpr double k_distribution_quant = 1e-12;
-
-inline double snapDistributionValue(double value) {
-    if (std::abs(value) < k_distribution_quant) {
-        return 0.0;
-    }
-    return std::nearbyint(value / k_distribution_quant) * k_distribution_quant;
-}
-} // namespace
 
 xt::xtensor<double, 2> mppirl::computeLinearConstraintsForState(
     const xt::xtensor<double, 1> &state, const xt::xtensor<double, 1> &vel,
@@ -125,9 +116,9 @@ mppirl::computeNewDistribution(int agent_id,
   relative_cost_perturbation: 0
   relative_max_cost_perturbation: 0
   provide_strong_optimal_guarantee: true
-  primal_feasibility_tolerance: 1e-3
-  dual_feasibility_tolerance: 1e-3
-  solution_feasibility_tolerance: 1e-3
+  primal_feasibility_tolerance: 1e-8
+  dual_feasibility_tolerance: 1e-8
+  solution_feasibility_tolerance: 1e-8
 )pb");
     const double infinity = solver->infinity();
     std::vector<MPVariable *> variables;
@@ -244,15 +235,15 @@ mppirl::computeNewDistribution(int agent_id,
 
     if (result_status != MPSolver::OPTIMAL and
         result_status != MPSolver::FEASIBLE) {
-        return {false, {0.0, 0.0}, {0.0, 0.0}};
+        return {false, {0.0, mean[1]}, {0.0, std[1]}};
     }
     double result_linear_mean = variables[0]->solution_value();
     double result_linear_std  = variables[1]->solution_value();
     if (result_linear_std < 0)
         result_linear_std = 0.0;
 
-    result_linear_mean = snapDistributionValue(result_linear_mean);
-    result_linear_std  = snapDistributionValue(result_linear_std);
+    result_linear_mean = snapDistributionValue(result_linear_mean, 1e-12);
+    result_linear_std  = snapDistributionValue(result_linear_std, 1e-12);
 
     return {true, {result_linear_mean, mean[1]}, {result_linear_std, std[1]}};
 }

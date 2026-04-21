@@ -19,6 +19,7 @@
 #include <unistd.h>
 #include <vector>
 
+#include <algorithm>
 #include <xtensor-blas/xlinalg.hpp>
 #include <xtensor/xarray.hpp>
 #include <xtensor/xfixed.hpp>
@@ -29,12 +30,6 @@
 #include <xtensor/xview.hpp>
 
 namespace mppirl {
-
-static std::string d2s(double x) {
-    std::ostringstream os;
-    os << std::setprecision(std::numeric_limits<double>::max_digits10) << x;
-    return os.str();
-}
 
 MPPIORCAController::MPPIORCAController(size_t a_id)
     : mppirl::IController(a_id) {
@@ -100,8 +95,6 @@ void MPPIORCAController::resetTrajectories() {
     excluded_traj       = xt::zeros<bool>({batch_size});
     excluded_traj_count = 0;
 
-    // included_traj.reserve(batch_size);
-
     control_sequence_std =
         xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
     control_sequence_std =
@@ -114,14 +107,15 @@ void MPPIORCAController::updateSamplingParameters() {
         curr_initial_state, curr_initial_vel, curr_neighbors_states,
         curr_neighbors_vel, curr_neighbors_sizes, orca_params);
 
-
     bool feasible = false;
     xt::xtensor<double, 1> new_mean, new_std;
+    auto prev_mean = xt::eval(xt::view(control_sequence, 0, xt::all()));
+    auto prev_std  = xt::eval(xt::view(control_sequence_std, 0, xt::all()));
+
     std::tie(feasible, new_mean, new_std) = computeNewDistribution(
-        agent_id, curr_initial_state, xt::view(control_sequence, 0, xt::all()),
-        xt::view(control_sequence_std, 0, xt::all()), curr_linear_constraints,
-        control_limits, control_noise_std, noise_in_control, k_alpha, k_alpha2,
-        use_chebyshev_mppi);
+        agent_id, curr_initial_state, prev_mean, prev_std,
+        curr_linear_constraints, control_limits, control_noise_std,
+        noise_in_control, k_alpha, k_alpha2, use_chebyshev_mppi);
 
     xt::view(control_sequence, 0, xt::all())     = new_mean;
     xt::view(control_sequence_std, 0, xt::all()) = new_std;
@@ -345,8 +339,8 @@ void MPPIORCAController::updateControlSequence() {
     // auto traj_costs_excl = xt::view(traj_costs, xt::keep(included_traj));
 
     auto beta = xt::amin(traj_costs, xt::evaluation_strategy::immediate);
-    auto eta = xt::sum(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) +
-                       1e-10);
+    auto eta =
+        xt::sum(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) + 1e-10);
     auto weights =
         xt::eval(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) / eta);
 
@@ -601,12 +595,12 @@ void MPPIORCAController::computeMainTrajectory() {
 void MPPIORCAController::excludeUnsafeTrajectories() {
     if (not exclude_trajectories)
         return;
-    
+
     double curr_x, curr_y, curr_theta, next_x, next_y;
     curr_x     = curr_initial_state(0);
     curr_y     = curr_initial_state(1);
     curr_theta = curr_initial_state(2);
-    
+
     excluded_traj_count = 0;
     for (size_t batch = 0; batch < batch_size; ++batch) {
 
@@ -615,8 +609,8 @@ void MPPIORCAController::excludeUnsafeTrajectories() {
         next_y = generated_trajectories[{batch, static_cast<size_t>(1),
                                          static_cast<size_t>(1)}];
 
-        next_x    = (next_x - curr_x) / dt;
-        next_y    = (next_y - curr_y) / dt;
+        next_x = (next_x - curr_x) / dt;
+        next_y = (next_y - curr_y) / dt;
         for (size_t line_id = 0; line_id < curr_linear_constraints.shape(0);
              ++line_id) {
 
