@@ -265,6 +265,7 @@ def render_animation(
     padding_units=1.0,
     intermediate_frames: int = 0,
 ):
+    orig_trajectories = trajectories.copy()
     trajectories = np.asarray(trajectories, dtype=np.float64)
     trajectories, source_frame_idx = _interpolate_trajectories(
         trajectories,
@@ -338,12 +339,14 @@ def render_animation(
     for t in range(T):
         d = deepcopy(static_d)
         source_t = int(source_frame_idx[t])
-
+        
         for i in range(N):
             color = colors[i]
-            cx, cy = trajectories[t, i, 0:2]
-            th = float(trajectories[t, i, 2]) if D > 2 else 0.0
+            cxcy = trajectories[t, i, 0:2]
+            source_dxdy =  orig_trajectories[source_t, i, 0:2] - cxcy
 
+            cx, cy = cxcy
+            th = float(trajectories[t, i, 2]) if D > 2 else 0.0
             if isinstance(agents_params[i], (CarLikeAgentParams, UncertaintyCarLikeAgentParams)):
                 d.append(
                     _create_car_patch(
@@ -377,27 +380,27 @@ def render_animation(
                     continue
                 traj_bundle = mppi_trajs[source_t, i]
                 for k in range(1, traj_bundle.shape[0], traj_batch_skip):
-                    traj_xy = traj_bundle[k][::traj_dt_skip, :2].copy()
+                    traj_xy = traj_bundle[k][::traj_dt_skip, :2].copy() - source_dxdy
                     traj_xy[:, 1] = height_units - traj_xy[:, 1]
                     line = draw.Lines(
                         *list(traj_xy.flatten()),
                         close=False,
                         fill="none",
                         stroke=OUTLINE_COLORS[i % len(OUTLINE_COLORS)],
-                        stroke_width=0.02,
+                        stroke_width=0.045,
                         stroke_linejoin="round",
                         opacity=0.8,
                     )
                     d.append(line)
 
-                traj_xy = traj_bundle[0][::traj_dt_skip, :2].copy()
+                traj_xy = traj_bundle[0][::traj_dt_skip, :2].copy() - source_dxdy
                 traj_xy[:, 1] = height_units - traj_xy[:, 1]
                 line = draw.Lines(
                     *list(traj_xy.flatten()),
                     close=False,
                     fill="none",
                     stroke="#ff0000",
-                    stroke_width=0.025,
+                    stroke_width=0.05,
                     stroke_linejoin="round",
                     opacity=0.8,
                 )

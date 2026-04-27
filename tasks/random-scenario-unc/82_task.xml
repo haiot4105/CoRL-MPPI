@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <root>
-	<default_agent model_type="unc_diff_drive" size="0.3" r_vis="30.0" v_max="1.0" v_min="-1.0" w_max="2.0" w_min="-2.0" control_noise_std="[0.1, 0.2]"/>
+	<default_agent model_type="unc_diff_drive" size="0.3" r_vis="15.0" v_max="1.0" v_min="-1.0" w_max="2.0" w_min="-2.0" control_noise_std="[0.1, 0.2]"/>
 	<agents number="50">
 		<agent id="0" s.x="7.5" s.y="36.5" s.th="2.713010380048974" g.x="7.5" g.y="23.5" g.th="2.245662019162846"/>
 		<agent id="1" s.x="6.5" s.y="5.5" s.th="5.184578082020283" g.x="10.5" g.y="5.5" g.th="5.283491313322517"/>

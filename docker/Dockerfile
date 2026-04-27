@@ -29,6 +29,7 @@ RUN apt-get update && \
     clang \
     clangd \
     iputils-ping \
+    libgl1 \
     libopenblas-dev && \
     rm -rf /var/lib/apt/lists/*
 
@@ -59,6 +60,7 @@ RUN pip3 install \
     seaborn \
     tqdm \
     yaml-1.3 \
+    pyyaml \
     pynput \
     vidgear \
     opencv-python \

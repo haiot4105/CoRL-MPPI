@@ -6,6 +6,7 @@ __pycache__
 .pytest_cache
 test/img/
 tasks/configs/old
+run/tuning/old
 results/current/**/*.txt
 *.db
 *.db-journal

@@ -65,8 +65,8 @@ class Experiment:
         self.agents_sizes = np.array(
             [self.agents_params[a_id].size for a_id in range(self.agents_num)]
         )
-        self.agents_r_vis = np.array(
-            [self.agents_params[a_id].r_vis for a_id in range(self.agents_num)]
+        self.agents_r_vis_sq = np.array(
+            [self.agents_params[a_id].r_vis ** 2 for a_id in range(self.agents_num)]
         )
 
         if self.use_seed:
@@ -125,50 +125,6 @@ class Experiment:
         diff[diff < 0.0] = 0
         self.jiggle += np.sum(diff)
 
-    def _get_neighbors(self, a_id):
-        # TODO: Implement using C++ and kd-tree.
-        neighbors_ids = set(range(self.agents_num))
-        neighbors_ids.remove(a_id)
-        return list(neighbors_ids)
-
-    def _compute_obs(self, a_id):
-        self.curr_state = self.agents_states[a_id, 0:5]
-        self.goal_state = self.goal_states[a_id, 0:3]
-
-        neighbours_id = self._get_neighbors(a_id)
-        neighbours_states = self.agents_states[neighbours_id]
-        self.neighbours_states = neighbours_states[
-            :, np.array([True, True, False, True, True])
-        ]
-
-        self.neighbours_sizes = self.agents_sizes[neighbours_id]
-
-        self.curr_state[0:3] = self.rng.normal(
-            self.curr_state[0:3], self.exp_params.noise_in_pos_std
-        )
-        self.curr_state[3:5] = self.rng.normal(
-            self.curr_state[3:5], self.exp_params.noise_in_vel_std
-        )
-        self.goal_state = self.rng.normal(
-            self.goal_state, self.exp_params.noise_in_goal_std
-        )
-
-        for n_id in range(len(self.neighbours_states)):
-            self.neighbours_states[n_id, 0:2] = self.rng.normal(
-                self.neighbours_states[n_id, 0:2],
-                self.exp_params.noise_in_neigh_pos_std,
-            )
-            self.neighbours_states[n_id, 2:4] = self.rng.normal(
-                self.neighbours_states[n_id, 2:4],
-                self.exp_params.noise_in_neigh_vel_std,
-            )
-
-        distances = np.linalg.norm(
-            self.agents_states[a_id, 0:2] - self.neighbours_states[:, 0:2], axis=1
-        )
-
-        dist_inds = distances.argsort().astype(np.int32)
-        self.neighbours_states = self.neighbours_states[dist_inds]
 
     def _compute_obs_batch(self):
         N = self.agents_num
@@ -190,7 +146,13 @@ class Experiment:
 
         dist2 = np.round(np.einsum("ijk,ijk->ij", diff, diff, optimize=True), 5)
         np.fill_diagonal(dist2, np.inf)
-        order_in_k = np.argsort(dist2, axis=1, stable=True)
+
+
+        visible_mask = dist2 <= self.agents_r_vis_sq[:, None]
+        visible_counts = np.sum(visible_mask, axis=1, dtype=np.int32)
+
+        dist2_masked = np.where(visible_mask, dist2, np.inf)
+        order_in_k = np.argsort(dist2_masked, axis=1, stable=True)
         neigh_idx = order_in_k[:, :K]
         cols = np.array([0, 1, 3, 4], dtype=int)
         neigh_states = states[neigh_idx[:, :K]][:, :, cols]
@@ -205,11 +167,24 @@ class Experiment:
         self.goal_batch = goal
         self.neigh_batch = neigh_states
         self.neigh_sizes_batch = neigh_sizes
+        self.visible_counts_batch = visible_counts
 
     def _as_input(self, x, dtype=np.float64):
         return np.ascontiguousarray(x, dtype=dtype)
 
-    def _compute_one(self, i, controller, curr_i, neigh_i, nsizes_i, goal_i, want_logs):
+    def _compute_one(
+        self,
+        i,
+        controller,
+        curr_i,
+        neigh_i,
+        nsizes_i,
+        visible_count_i,
+        goal_i,
+        want_logs,
+    ):
+        neigh_i = neigh_i[:visible_count_i]
+        nsizes_i = nsizes_i[:visible_count_i]
         u = controller.next_step(curr_i, neigh_i, nsizes_i, goal_i)
         return i, u
 
@@ -225,14 +200,12 @@ class Experiment:
                     self.curr_batch,
                     self.neigh_batch,
                     self.neigh_sizes_batch,
+                    self.visible_counts_batch,
                     self.goal_batch,
                     [want_logs] * self.agents_num,
                 )
             )
         for i, u in results:
-            # if i == 2:
-            #     print(self.agents_states[0])
-            #     print(i, u)
             self.new_controls[i] = u
             if self.save_logs and self.save_traj_lines:
                 main_traj = copy.deepcopy(
@@ -241,32 +214,11 @@ class Experiment:
                 rollouts = copy.deepcopy(
                     self.controllers[i].get_rollout_trajectories()[::30, ::3, 0:2]
                 )
-                
-                # rollouts = copy.deepcopy(
-                #     self.controllers[i].get_rollout_trajectories()[::1, ::3, 0:2]
-                # )
-                
+                                
                 main_traj_expanded = np.expand_dims(main_traj, axis=0)
                 self.step_traj.append(
                     np.concatenate([main_traj_expanded, rollouts], axis=0)
                 )
-
-    def _compute_action(self, a_id):
-
-        self.new_controls[a_id] = self.controllers[a_id].next_step(
-            self.curr_state,
-            self.neighbours_states,
-            self.neighbours_sizes,
-            self.goal_state,
-        )
-
-        if self.save_logs and self.save_traj_lines:
-            main_traj = self.controllers[a_id].get_main_trajectory()
-            rollouts = self.controllers[a_id].get_rollout_trajectories()
-            main_traj_expanded = np.expand_dims(main_traj, axis=0)
-            self.step_traj.append(
-                np.concatenate([main_traj_expanded, rollouts], axis=0)
-            )
 
     def _apply_controls(self):
         self.prev_agents_states = self.agents_states.copy()
@@ -328,8 +280,8 @@ class Experiment:
             self.done = bool(np.all(self.agents_done))
 
     def _check_stop(self) -> bool:
-        # return self.collisions > 0 or self.done
-        return self.done
+        return self.collisions > 0 or self.done
+        # return self.done
 
     def _get_result(
         self,
@@ -357,22 +309,6 @@ class Experiment:
             log_mppi_traj=self.log_traj
         )
         return results
-
-    def start(
-        self,
-    ) -> ExperimentResults:
-        self._initialize()
-        self._initialize_logs()
-
-        for iter in range(self.max_sim_steps):
-            for a_id in range(self.agents_num):
-                self._compute_obs(a_id)
-                self._compute_action(a_id)
-            self._apply_controls()
-            self._update_logs()
-            if self._check_stop():
-                break
-        return self._get_result()
 
     def start_threaded(
         self,

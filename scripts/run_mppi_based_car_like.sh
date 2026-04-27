@@ -15,10 +15,10 @@ fi
 config_dir="../tasks/configs/${config_subfolder}"
 
 # Example:
-# ./run_mppi_based_small.sh 2026-04-07 mppi_rl_small_tun mppi_small_tun
+# ./run_mppi_based_car_like.sh car-like mppi_rl mppi
 
 tasks=(
-  # "../tasks/circle-car-like-scenario-unc 10 10 50 10"
+  "../tasks/car-like/circle-car-like-scenario-unc 10 10 50 10"
 )
 
 echo "Config dir: $config_dir"
