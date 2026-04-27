@@ -50,10 +50,13 @@ class SynchronizationController(BaseController):
         self.agent_params: DiffDriveAgentParams = DiffDriveAgentParams()
         self.t = 0
 
-    def set_agent_params(self, agent_params: DiffDriveAgentParams):
+    def set_agent_params(self, agent_params):
+        assert isinstance(agent_params, DiffDriveAgentParams)
         self.agent_params = agent_params
 
-    def set_alg_params(self, alg_params: SynchronizationParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, SynchronizationParams)
+
         pass
 
     def next_step(
@@ -84,7 +87,8 @@ class ConstController(BaseController):
     def set_agent_params(self, agent_params: BaseAgentParams):
         pass
 
-    def set_alg_params(self, alg_params: ConstParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, ConstParams)
         self.control = alg_params.control
 
     def next_step(
@@ -108,7 +112,8 @@ class RLController(BaseController):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: RLParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, RLParams)
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -135,7 +140,8 @@ class MPPIORCAController(BaseController):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: MPPIORCAParams):
+    def set_alg_params(self, alg_params: BaseAlgParams):
+        assert isinstance(alg_params, MPPIORCAParams)
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -168,7 +174,8 @@ class MPPIRLController(MPPIORCAController):
         agent_params_cpp = convert_params_python_cpp(agent_params)
         self.cpp_controller.set_agent_params(agent_params_cpp)
 
-    def set_alg_params(self, alg_params: MPPIRLParams):
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, MPPIRLParams)
         alg_params_cpp = convert_params_python_cpp(alg_params)
         self.cpp_controller.set_alg_params(alg_params_cpp)
 
@@ -206,9 +213,23 @@ class RLControllerPython(BaseController):
     def set_agent_params(self, agent_params: BaseAgentParams):
         self.size = agent_params.size
         self.r_vis = agent_params.r_vis
-        self.scale = 0.03 / (self.size + self.rad_eps)
+        self.scale = 0.03 / (self.size)
+        self.control_limits = np.zeros((2, 2))
+        if (isinstance(agent_params, DiffDriveAgentParams) or isinstance(agent_params, CarLikeAgentParams)):
+            self.control_limits[0, 0] = agent_params.v_min
+            self.control_limits[0, 1] = agent_params.v_max
 
-    def set_alg_params(self, alg_params: RLParams):
+        if isinstance(agent_params, DiffDriveAgentParams):
+            self.control_limits[1, 0] = agent_params.w_min
+            self.control_limits[1, 1] = agent_params.w_max
+        elif isinstance(agent_params, CarLikeAgentParams):
+            self.control_limits[1, 0] = agent_params.phi_min
+            self.control_limits[1, 1] = agent_params.phi_max
+
+
+
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, RLParamsPython)
         cwd = os.getcwd()
         self.session = ort.InferenceSession(
             alg_params.weights_path, providers=["CPUExecutionProvider"]
@@ -217,7 +238,7 @@ class RLControllerPython(BaseController):
         self.rnn_states_size = self.session.get_inputs()[1].shape[1]
         self.rnn_states = np.zeros((1, self.rnn_states_size), dtype=np.float32)
         self.rad_eps = alg_params.rad_eps
-        self.scale = 0.03 / (self.size + self.rad_eps)
+        self.scale = 0.03 / (self.size)
         self.window = alg_params.window * self.scale
 
     def next_step(
@@ -243,8 +264,16 @@ class RLControllerPython(BaseController):
 
         output_means, output_stddevs, output_rnn_state = output
         action = output_means[0].reshape(-1)
-        linear_speed = np.clip(action[0], a_min=-1, a_max=1)
-        angular_speed = np.clip(2.0 * action[1], a_min=-2.0, a_max=2.0)
+
+        linear_speed = action[0]
+        linear_speed = ((linear_speed + 1) * (self.control_limits[0, 1] - self.control_limits[0, 0]) / 2) + self.control_limits[0, 0]
+
+
+        angular_speed = action[1]
+        angular_speed = ((angular_speed + 1) * (self.control_limits[1, 1] - self.control_limits[1, 0]) / 2) + self.control_limits[1, 0]
+
+        linear_speed = np.clip(linear_speed, a_min=self.control_limits[0, 0], a_max=self.control_limits[0, 1])
+        angular_speed = np.clip(angular_speed, a_min=self.control_limits[1, 0], a_max=self.control_limits[1, 1])
 
         self.rnn_states = output_rnn_state
         return np.array([linear_speed, angular_speed], dtype=np.float64)

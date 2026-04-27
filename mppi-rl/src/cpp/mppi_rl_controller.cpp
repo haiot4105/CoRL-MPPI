@@ -189,10 +189,15 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
     session.Run(run_opts, io);
 
     double linear_speed = snapDistributionValue(means_buf[0], 1e-5);
+    
+    linear_speed = ((linear_speed + 1) * (control_limits[{0, 1}] - control_limits[{0, 0}]) / 2) + control_limits[{0, 0}];
+
     linear_speed        = std::clamp(linear_speed, control_limits[{0, 0}],
                                      control_limits[{0, 1}]);
 
-    double angular_speed = 2.0 * snapDistributionValue(means_buf[1], 1e-5);
+    double angular_speed = snapDistributionValue(means_buf[1], 1e-5);
+
+    angular_speed = ((angular_speed + 1) * (control_limits[{1, 1}] - control_limits[{1, 0}]) / 2) + control_limits[{1, 0}];
 
     angular_speed = std::clamp(angular_speed, control_limits[{1, 0}],
                                control_limits[{1, 1}]);

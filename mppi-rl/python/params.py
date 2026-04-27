@@ -14,6 +14,7 @@ from ._mppi_rl import (
     _RLParams,
     _MPPIORCAParams,
     _MPPIRLParams,
+    _CarLikeAgentParams
 )
 
 
@@ -22,6 +23,8 @@ def _python_cpp_types(obj_type):
         BaseAgentParams: _BaseAgentParams,
         DiffDriveAgentParams: _DiffDriveAgentParams,
         UncertaintyDiffDriveAgentParams: _DiffDriveAgentParams,
+        CarLikeAgentParams: _CarLikeAgentParams,
+        UncertaintyCarLikeAgentParams: _CarLikeAgentParams,
         BaseAlgParams: _BaseAlgParams,
         RLParams: _RLParams,
         MPPIORCAParams: _MPPIORCAParams,
@@ -43,6 +46,28 @@ def convert_params_python_cpp(params):
 
 class UncertaintyDiffDriveAgentParams(DiffDriveAgentParams):
     model_name = "unc_diff_drive"
+
+    def __init__(self):
+        super().__init__()
+        self.control_noise_std = np.zeros(0, np.float64)
+
+
+class CarLikeAgentParams(BaseAgentParams):
+    model_name = "car_like"
+
+    def __init__(self):
+        super().__init__()
+        self.v_max: float = 0.0
+        self.v_min: float = 0.0
+        self.phi_max: float = 0.0
+        self.phi_min: float = 0.0
+        self.wheel_base: float = 0.0
+        self.width: float = 0.0
+        self.length: float = 0.0
+
+
+class UncertaintyCarLikeAgentParams(CarLikeAgentParams):
+    model_name = "unc_car_like"
 
     def __init__(self):
         super().__init__()
@@ -134,4 +159,3 @@ class MPPIRLParams(MPPIORCAParams):
         self.constraints_max_time: int = 0
         self.window: float = 0.0
         self.use_chebyshev_rl: bool = False
-        

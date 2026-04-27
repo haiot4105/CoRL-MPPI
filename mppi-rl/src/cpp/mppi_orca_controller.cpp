@@ -268,9 +268,9 @@ void MPPIORCAController::jiggleCost() {
         xt::view(curr_initial_vel, xt::all());
 
     xt::view(vel_btp, xt::all(), xt::range(1, time_steps), xt::all()) =
-        xt::view(pos_xy_btp, xt::all(), xt::range(1, time_steps), xt::all()) -
+        (xt::view(pos_xy_btp, xt::all(), xt::range(1, time_steps), xt::all()) -
         xt::view(pos_xy_btp, xt::all(), xt::range(0, time_steps - 1),
-                 xt::all()) /
+                 xt::all())) /
             dt;
 
     size_t steps_into_account = jiggle_cost_max_time + 1;

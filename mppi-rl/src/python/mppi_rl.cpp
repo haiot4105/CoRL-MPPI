@@ -32,6 +32,18 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def_readwrite("w_max", &mppirl::DiffDriveAgentParams::w_max)
         .def_readwrite("w_min", &mppirl::DiffDriveAgentParams::w_min);
 
+    py::class_<mppirl::CarLikeAgentParams, mppirl::BaseAgentParams,
+               std::shared_ptr<mppirl::CarLikeAgentParams>>(
+        m, "_CarLikeAgentParams")
+        .def(py::init<>())
+        .def_readwrite("v_max", &mppirl::CarLikeAgentParams::v_max)
+        .def_readwrite("v_min", &mppirl::CarLikeAgentParams::v_min)
+        .def_readwrite("phi_max", &mppirl::CarLikeAgentParams::phi_max)
+        .def_readwrite("phi_min", &mppirl::CarLikeAgentParams::phi_min)
+        .def_readwrite("wheel_base", &mppirl::CarLikeAgentParams::wheel_base)
+        .def_readwrite("width", &mppirl::CarLikeAgentParams::width)
+        .def_readwrite("length", &mppirl::CarLikeAgentParams::length);
+
     py::class_<mppirl::BaseAlgParams, std::shared_ptr<mppirl::BaseAlgParams>>(
         m, "_BaseAlgParams")
         .def(py::init<>());
