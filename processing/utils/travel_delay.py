@@ -1,6 +1,7 @@
 import numpy as np
 import manavlib.io.xml_io as xml_io
 from manavlib.common.params import BaseAgentParams, DiffDriveAgentParams
+from mppi_rl.params import CarLikeAgentParams, UncertaintyCarLikeAgentParams
 import os
 
 class UncertaintyDiffDriveAgentParams(DiffDriveAgentParams):
@@ -11,26 +12,6 @@ class UncertaintyDiffDriveAgentParams(DiffDriveAgentParams):
         self.control_noise_std = np.zeros(0, np.float64)
 
 def total_travel_steps(starts, goals, speed, dt):
-    """
-    Считает суммарное число дискретных шагов движения по прямой
-    от начальных позиций к целевым с постоянной скоростью.
-
-    Parameters
-    ----------
-    starts : array-like, shape (N, D)
-        Начальные позиции.
-    goals : array-like, shape (N, D)
-        Целевые позиции.
-    speed : float
-        Скорость движения.
-    dt : float
-        Длительность одного дискретного шага.
-
-    Returns
-    -------
-    int
-        Суммарное число шагов для всех пар.
-    """
     starts = np.asarray(starts, dtype=float)
     goals = np.asarray(goals, dtype=float)
 
@@ -56,23 +37,7 @@ def add_travel_delay_column(path, df, speed, dt,
                               task_id_col="task_id",
                               flowtime_col="flowtime",
                               new_col="travel_delay"):
-    """
-    Добавляет в DataFrame столбец с суммой задержек достижения целей:
-        delay = flowtime - ideal_flowtime
 
-    Параметры
-    ---------
-    df : pd.DataFrame
-        DataFrame со столбцами number, flowtime, task_id
-    read_task : callable
-        Функция read_task(task_id) -> (starts, goals)
-    speed : float
-        Скорость агента
-    dt : float
-        Дискретный шаг времени
-    number_col, task_id_col, flowtime_col, new_col : str
-        Имена соответствующих столбцов
-    """
     df = df.copy()
 
     # Кэшируем задачи, чтобы не читать один и тот же task_id много раз

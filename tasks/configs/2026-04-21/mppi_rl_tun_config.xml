@@ -56,6 +56,6 @@
 		<max_obs>5</max_obs>
 		<weights_path>mlspace_social_v5_latest.onnx</weights_path>
 		<constraints_max_time>3</constraints_max_time>
-		<window>10.0</window>
+		<window>15.0</window>
 	</algorithm>
 </root>

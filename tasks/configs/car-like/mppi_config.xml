@@ -18,7 +18,7 @@
 		<time_steps>30</time_steps>
 		<sample_mean>[0.0, 0.0]</sample_mean>
 		<sample_cov>[[0.1, 0.0], [0.0, 0.1]]</sample_cov>
-		<control_limits>[[-1.0, 1.0], [-0.785, 0.785]]</control_limits>
+		<control_limits>[[-0.05, 0.5], [-0.5, 0.5]]</control_limits>
 		<initial_values>[0.0, 0.0]</initial_values>
 		<dt>0.1</dt>
 		<mppi_lambda>1.25</mppi_lambda>
@@ -30,7 +30,7 @@
 		<ma_av_dist_weight>0.2706667766728605</ma_av_dist_weight>
 		<ma_side_weight>0.0</ma_side_weight>
 		<ma_collision_value>186.12654794145453</ma_collision_value>
-		<ma_side_dist_threshold>0.0</ma_side_dist_threshold>
+		<ma_side_dist_threshold>3.0</ma_side_dist_threshold>
 		<ma_dist_threshold>1.0</ma_dist_threshold>
 		<ma_close_to_goal_dist>0.5</ma_close_to_goal_dist>
 		<ma_close_to_goal_ts>3</ma_close_to_goal_ts>
@@ -49,7 +49,7 @@
 		<noise_in_control>true</noise_in_control>
 		<jiggle_close_to_goal_dist>1.0</jiggle_close_to_goal_dist>
 		<jiggle_cost_max_time>0</jiggle_cost_max_time>
-		<jiggle_weight>0.21507339059392994</jiggle_weight>
+		<jiggle_weight>0.0</jiggle_weight>
 		<lookahead_close_to_goal_dist>0.3</lookahead_close_to_goal_dist>
 	</algorithm>
 </root>
