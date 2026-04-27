@@ -4,7 +4,6 @@
 #include "../../include/icontroller.hpp"
 #include "../../include/mppi_orca_controller.hpp"
 #include "../../include/mppi_rl_controller.hpp"
-#include "../../include/mppi_rl_controller_old.hpp"
 
 #include "../../include/params.hpp"
 #include "../../include/rl_controller.hpp"
