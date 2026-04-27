@@ -66,6 +66,7 @@ RUN pip3 install \
     jinja2 \
     filterpy \
     drawsvg \
+    cairosvg \
     jupyter \
     onnxruntime \
     optuna \
