@@ -4,7 +4,7 @@ study:
   name_prefix: car_like_corl_mppi_tuning
   storage: sqlite:///../mppi_optuna.db
   direction: minimize
-  n_trials: 500
+  n_trials: 1000
   n_jobs: 3
   load_if_exists: true
   sampler:
