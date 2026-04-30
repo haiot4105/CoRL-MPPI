@@ -7,6 +7,7 @@ from mppi_rl.params import CarLikeAgentParams, UncertaintyCarLikeAgentParams
 from typing import List
 import cv2
 import cairosvg
+import imageio.v2 as imageio
 
 
 OUTLINE_COLORS = [
@@ -87,7 +88,6 @@ def _create_star(
         stroke_width=stroke_width,
         opacity=1.0,
     )
-
 
 
 def _create_car_patch(
@@ -313,7 +313,9 @@ def render_animation(
     )
 
     static_d.append(
-        draw.Rectangle(min_xy[0], height_units - max_xy[1], width_units, height_units, fill="white")
+        draw.Rectangle(
+            min_xy[0], height_units - max_xy[1], width_units, height_units, fill="white"
+        )
     )
 
     for i in range(N):
@@ -339,15 +341,17 @@ def render_animation(
     for t in range(T):
         d = deepcopy(static_d)
         source_t = int(source_frame_idx[t])
-        
+
         for i in range(N):
             color = colors[i]
             cxcy = trajectories[t, i, 0:2]
-            source_dxdy =  orig_trajectories[source_t, i, 0:2] - cxcy
+            source_dxdy = orig_trajectories[source_t, i, 0:2] - cxcy
 
             cx, cy = cxcy
             th = float(trajectories[t, i, 2]) if D > 2 else 0.0
-            if isinstance(agents_params[i], (CarLikeAgentParams, UncertaintyCarLikeAgentParams)):
+            if isinstance(
+                agents_params[i], (CarLikeAgentParams, UncertaintyCarLikeAgentParams)
+            ):
                 d.append(
                     _create_car_patch(
                         cx=float(cx),
@@ -414,28 +418,51 @@ def render_animation(
     return frames
 
 
-
 def _drawing_to_cv2_frame(drawing, bgr=True):
-    svg_bytes = drawing.as_svg().encode('utf-8')
+    svg_bytes = drawing.as_svg().encode("utf-8")
     png_bytes = cairosvg.svg2png(bytestring=svg_bytes)
     buf = np.frombuffer(png_bytes, dtype=np.uint8)
     frame = cv2.imdecode(buf, cv2.IMREAD_UNCHANGED)
     if frame is None:
-        raise ValueError('Failed to decode rasterized SVG')
+        raise ValueError("Failed to decode rasterized SVG")
     if bgr and frame.ndim == 3 and frame.shape[2] == 4:
         frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
 
     return frame
 
 
+def remove_alpha(frame, bg_color=(255, 255, 255)):
+    """
+    frame: OpenCV frame, BGR or BGRA
+    bg_color: BGR background color
+    """
+    if frame.shape[-1] == 3:
+        return frame
+    if frame.shape[-1] != 4:
+        raise ValueError(f"Unexpected frame shape: {frame.shape}")
+    bgr = frame[:, :, :3].astype(np.float32)
+    alpha = frame[:, :, 3:4].astype(np.float32) / 255.0
+    bg = np.full_like(bgr, bg_color, dtype=np.float32)
+    out = bgr * alpha + bg * (1.0 - alpha)
+    return out.astype(np.uint8)
+
+
 def save_animation(frames, output_path, dt) -> None:
-    animation = cv2.Animation()
-    frames_cv = []
+    # animation = cv2.Animation()
+    frames_rgb = []
     for i in range(len(frames)):
         frame_cv = _drawing_to_cv2_frame(frames[i])
-        frames_cv.append(frame_cv.copy())
-    animation.frames = frames_cv
-    animation.durations = [int(dt * 1000)] * len(frames)
-    ok = cv2.imwriteanimation(output_path, animation)
-    if not ok:
-        raise RuntimeError(f"Failed to save animation to {output_path}")
+        # frame_cv = remove_alpha(frame_cv, bg_color=(255, 255, 255))
+        frame_rgb = cv2.cvtColor(frame_cv, cv2.COLOR_BGR2RGB)
+        frames_rgb.append(frame_rgb.copy())
+    # animation.frames = frames_cv
+    # animation.durations = [int(dt * 1000)] * len(frames)
+    # ok = cv2.imwriteanimation(output_path, animation)
+    # if not ok:
+    #     raise RuntimeError(f"Failed to save animation to {output_path}")
+    # TODO: USE imageio, update docker and etc. Compare speed with opencv on webp and apng
+    imageio.mimsave(
+        output_path,
+        frames_rgb,
+        duration=int(dt * 1000),
+    )
