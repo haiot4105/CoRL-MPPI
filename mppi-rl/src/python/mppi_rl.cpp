@@ -53,8 +53,7 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def(py::init<>())
         .def_readwrite("rad_eps", &mppirl::RLParams::rad_eps)
         .def_readwrite("window", &mppirl::RLParams::window)
-        .def_readwrite("weights_path", &mppirl::RLParams::weights_path)
-        .def_readwrite("max_obs", &mppirl::RLParams::max_obs);
+        .def_readwrite("weights_path", &mppirl::RLParams::weights_path);
 
     py::class_<mppirl::MPPIORCAParams, mppirl::BaseAlgParams,
                std::shared_ptr<mppirl::MPPIORCAParams>>(m, "_MPPIORCAParams")
@@ -128,7 +127,6 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def_readwrite("rl_percent", &mppirl::MPPIRLParams::rl_percent)
         .def_readwrite("weights_path", &mppirl::MPPIRLParams::weights_path)
         .def_readwrite("window", &mppirl::MPPIRLParams::window)
-        .def_readwrite("max_obs", &mppirl::MPPIRLParams::max_obs)
         .def_readwrite("constraints_max_time",
                        &mppirl::MPPIRLParams::constraints_max_time)
         .def_readwrite("use_chebyshev_rl",
@@ -179,4 +177,6 @@ PYBIND11_MODULE(_mppi_rl, m) {
 
     m.def("get_observation", &mppirl::getObservation,
           "Coverts controller input to RL observation");
+    m.def("get_observation_enc", &mppirl::getObservationEnc,
+          "Converts controller input to encoder RL observation");
 }

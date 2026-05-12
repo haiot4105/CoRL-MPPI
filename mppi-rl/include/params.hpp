@@ -43,7 +43,6 @@ struct RLParams : public BaseAlgParams {
 
     double rad_eps;
     std::string weights_path;
-    int32_t max_obs;
     double window;
 };
 
@@ -94,7 +93,6 @@ struct MPPIRLParams : public MPPIORCAParams {
     double rl_percent;
     std::string weights_path;
     double window;
-    int32_t max_obs;
     int32_t constraints_max_time;
     bool use_chebyshev_rl;
 };

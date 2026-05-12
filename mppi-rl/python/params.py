@@ -91,7 +91,6 @@ class RLParams(BaseAlgParams):
     def __init__(self):
         self.rad_eps: float = 0.0
         self.weights_path: str = ""
-        self.max_obs: int = 0
         self.window: float = 0.0
 
 
@@ -101,7 +100,6 @@ class RLParamsPython(BaseAlgParams):
     def __init__(self):
         self.rad_eps: float = 0.0
         self.weights_path: str = ""
-        self.max_obs: int = 0
         self.window: float = 0.0
 
 
@@ -155,7 +153,6 @@ class MPPIRLParams(MPPIORCAParams):
         super().__init__()
         self.rl_percent: float = 0.0
         self.weights_path: str = ""
-        self.max_obs: int = 0
         self.constraints_max_time: int = 0
         self.window: float = 0.0
         self.use_chebyshev_rl: bool = False

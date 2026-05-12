@@ -65,13 +65,21 @@ class MPPIRLController : public MPPIORCAController {
     std::vector<std::vector<int64_t>> input_shapes;
     std::vector<std::vector<int64_t>> output_shapes;
     int32_t rnn_states_size;
+    bool use_encoder_inputs;
+
     Ort::Value obs_tensor;
+    Ort::Value ego_tensor;
+    Ort::Value neighbors_tensor;
+    Ort::Value neighbor_mask_tensor;
     Ort::Value rnn_in_tensor;
     Ort::Value means_tensor;
     Ort::Value stds_tensor;
     Ort::Value rnn_out_tensor;
 
     xt::xtensor<float, 1> obs_buf;
+    xt::xtensor<float, 1> ego_buf;
+    xt::xtensor<float, 2> neighbors_buf;
+    xt::xtensor<float, 1> neighbor_mask_buf;
     xt::xtensor<float, 1> rnn_in_buf;
     xt::xtensor<float, 1> means_buf;
     xt::xtensor<float, 1> stds_buf;
@@ -80,10 +88,10 @@ class MPPIRLController : public MPPIORCAController {
 
     double window;
     double scale;
+    int32_t model_max_obs;
 
     size_t constraints_max_time;
     std::string weights_path;
-    int32_t max_obs;
 
     size_t rl_batches;
     size_t mppi_batches;

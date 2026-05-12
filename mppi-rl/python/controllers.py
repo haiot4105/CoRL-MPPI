@@ -202,13 +202,14 @@ class RLControllerPython(BaseController):
 
     def __init__(self, a_id: int):
         self.a_id = a_id
-        self.max_obs = None
-        self.scale = None
-        self.session = None
-        self.window = None
+        self.max_obs = 0
+        self.scale = 0.0
+        self.session: ort.InferenceSession | None = None
+        self.window = 0.0
         self.size = 0.0
         self.rad_eps = 0.0
         self.r_vis = 0.0
+        self.use_enc = False
 
     def set_agent_params(self, agent_params: BaseAgentParams):
         self.size = agent_params.size
@@ -231,15 +232,30 @@ class RLControllerPython(BaseController):
     def set_alg_params(self, alg_params):
         assert isinstance(alg_params, RLParamsPython)
         cwd = os.getcwd()
-        self.session = ort.InferenceSession(
-            alg_params.weights_path, providers=["CPUExecutionProvider"]
-        )
-        self.max_obs = alg_params.max_obs
-        self.rnn_states_size = self.session.get_inputs()[1].shape[1]
-        self.rnn_states = np.zeros((1, self.rnn_states_size), dtype=np.float32)
+        self.weights_path = alg_params.weights_path
+        self._setup_model()
+
+        # self.rnn_states_size = self.session.get_inputs()[1].shape[1]
+
         self.rad_eps = alg_params.rad_eps
         self.scale = 0.03 / (self.size)
         self.window = alg_params.window * self.scale
+
+    def _setup_model(self):
+        self.session = ort.InferenceSession(
+            self.weights_path, providers=["CPUExecutionProvider"]
+        )
+        for i, inp in enumerate(self.session.get_inputs()):
+            if inp.name == "rnn_states":
+                self.rnn_states_size = inp.shape[1]
+                self.rnn_states = np.zeros((1, self.rnn_states_size), dtype=np.float32)
+            elif inp.name == "obs":
+                self.use_enc = False
+                self.max_obs = int((inp.shape[1] - 2) // 2)
+            elif inp.name == "neighbors":
+                self.use_enc = True
+                self.max_obs = int(inp.shape[1])
+
 
     def next_step(
         self,
@@ -249,21 +265,28 @@ class RLControllerPython(BaseController):
         goal_state: npt.NDArray,
     ) -> npt.NDArray:
 
-        obs = self._get_obs(curr_state, neighbours_states, neighbours_sizes, goal_state)
+        ort_input = None
+        if self.use_enc:
+            ort_input = self._get_obs_enc(curr_state, neighbours_states, neighbours_sizes, goal_state)
+            ort_input["rnn_states"] = self.rnn_states.reshape(1, self.rnn_states_size).astype(np.float32) #type: ignore
+        else:
+            obs = self._get_obs(curr_state, neighbours_states, neighbours_sizes, goal_state)
+            assert obs.shape == (1, self.max_obs * 2 + 2)
+            obs = obs.astype(np.float32)
+            ort_input = {
+                "obs": obs[0, :].reshape(1, 2 + 2 * self.max_obs).astype(np.float32),
+                "rnn_states": self.rnn_states.reshape(1, self.rnn_states_size).astype( #type: ignore
+                    np.float32
+                ),
+            }
 
-        assert obs.shape == (1, self.max_obs * 2 + 2)
-        obs = obs.astype(np.float32)
-        ort_input = {
-            "obs": obs[0, :].reshape(1, 2 + 2 * self.max_obs).astype(np.float32),
-            "rnn_states": self.rnn_states.reshape(1, self.rnn_states_size).astype(
-                np.float32
-            ),
-        }
+
+        assert self.session is not None
 
         output = self.session.run(None, ort_input)
 
         output_means, output_stddevs, output_rnn_state = output
-        action = output_means[0].reshape(-1)
+        action = output_means[0].reshape(-1) #type: ignore
 
         linear_speed = action[0]
         linear_speed = ((linear_speed + 1) * (self.control_limits[0, 1] - self.control_limits[0, 0]) / 2) + self.control_limits[0, 0]
@@ -301,7 +324,7 @@ class RLControllerPython(BaseController):
 
         nearest_ids = np.argsort(dists, kind="stable")[1 : self.max_obs + 1]
         nearest_dists = dists[nearest_ids]
-
+        
         nearest_ego_agent_pos = ego_agent_pos[nearest_ids]
 
         nearest_angles = np.arctan2(
@@ -331,3 +354,64 @@ class RLControllerPython(BaseController):
         angle2goal = np.remainder(angle2goal - agent_angle + np.pi, 2 * np.pi) - np.pi
         obs = np.concatenate((goal_dist_norm, angle2goal / np.pi, obs), axis=0)
         return obs.reshape(1, -1)
+
+
+
+
+
+
+    def _get_obs_enc(
+            self,
+            curr_state: npt.NDArray,
+            neighbours_states: npt.NDArray,
+            neighbours_sizes: npt.NDArray,
+            goal_state: npt.NDArray,
+        ):
+            agent_pos = (
+                np.concatenate((curr_state[None, 0:2], neighbours_states[:, 0:2]))
+                * self.scale
+            )
+
+            agent_angle = (curr_state[2] + np.pi) % (2 * np.pi) - np.pi
+            goal_pos = goal_state[0:2] * self.scale
+            ego_agent_pos = agent_pos[:, :] - agent_pos[0, :]
+            dists = np.round(np.linalg.norm(ego_agent_pos, axis=1), 10)
+
+            num_agents = agent_pos.shape[0]
+            pad_agents = max(0, self.max_obs + 1 - num_agents)
+
+            if pad_agents > 0:
+                far_dists = np.full((pad_agents), self.window * 10.0, dtype=dists.dtype)
+                dists = np.concatenate((dists, far_dists), axis=0)
+
+                zeros_pos = np.zeros((pad_agents, 2), dtype=ego_agent_pos.dtype)
+                ego_agent_pos = np.concatenate((ego_agent_pos, zeros_pos), axis=0)
+
+            nearest_ids = np.argsort(dists, kind="stable")[1: self.max_obs + 1]
+            nearest_dists = dists[nearest_ids]
+            nearest_ego_agent_pos = ego_agent_pos[nearest_ids]
+
+            nearest_angles = np.arctan2(
+            nearest_ego_agent_pos[:, 1], nearest_ego_agent_pos[:, 0]
+            )
+            nearest_angles = nearest_angles - agent_angle
+
+            nearest_angles = np.remainder(nearest_angles + np.pi, 2 * np.pi) - np.pi
+            cond = (nearest_dists < self.window) & (
+                np.abs(nearest_dists - self.window) > 1e-10
+            )
+            nearest_angles = np.where(cond, nearest_angles / np.pi, 1.0).reshape(self.max_obs, 1)
+            nearest_dists = np.where(cond, nearest_dists / self.window, 1.0).reshape(self.max_obs, 1)
+                        
+            neighbors = np.concatenate((nearest_dists, nearest_angles), axis=-1).reshape(1, self.max_obs, 2)
+            neighbor_mask = (neighbors[:, :, 0] < 1.0)
+            ego_goal = goal_pos - agent_pos[0]
+            goal_dist = np.linalg.norm(ego_goal)
+            goal_dist_norm = np.where(
+                goal_dist < self.window, goal_dist / self.window, 1.0
+            ).reshape(1)
+            angle2goal = np.arctan2(ego_goal[1], ego_goal[0]).reshape(1)
+            angle2goal = np.remainder(angle2goal - agent_angle + np.pi, 2 * np.pi) - np.pi
+            ego = np.array([goal_dist_norm, angle2goal / np.pi]).reshape(1, 2)
+
+            return {"ego": ego.astype(np.float32), "neighbors": neighbors.astype(np.float32), "neighbor_mask": neighbor_mask.astype(np.float32)}
