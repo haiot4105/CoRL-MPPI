@@ -3,7 +3,7 @@
 	<experiment>
 		<timestep>0.1</timestep>
 		<xy_goal_tolerance>0.3</xy_goal_tolerance>
-		<max_steps>500</max_steps>
+		<max_steps>1000</max_steps>
 		<seed>0</seed>
 		<noise_in_pos_std>[0.0, 0.0, 0.0]</noise_in_pos_std>
 		<noise_in_vel_std>[0.0, 0.0]</noise_in_vel_std>
@@ -53,7 +53,6 @@
 		<jiggle_weight>222.79594955382916</jiggle_weight>
 		<use_chebyshev_rl>false</use_chebyshev_rl>
 		<rl_percent>0.5</rl_percent>
-		<max_obs>5</max_obs>
 		<weights_path>mlspace_social_v8_car_latest.onnx</weights_path>
 		<constraints_max_time>3</constraints_max_time>
 		<window>15.0</window>

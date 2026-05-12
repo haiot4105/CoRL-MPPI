@@ -15,7 +15,8 @@
 	</experiment>
 	<algorithm name="rl_python">
 		<rad_eps>0.0</rad_eps>
-		<max_obs>2</max_obs>
-		<weights_path>../src/weights/policy1.onnx</weights_path>
+		<weights_path>gat_mlp_6_o10_latest.onnx</weights_path>
+		<!-- <weights_path>mlspace_social_v5_latest.onnx</weights_path> -->
+		<window>5.0</window>
 	</algorithm>
 </root>

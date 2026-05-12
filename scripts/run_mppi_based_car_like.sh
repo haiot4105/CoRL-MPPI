@@ -19,7 +19,7 @@ config_dir="../tasks/configs/${config_subfolder}"
 
 tasks=(
   "../tasks/car-like/circle-car-like-scenario-unc 5 5 50 10"
-   "../tasks/car-like/circle-layered-car-like-scenarios-unc 0 1 11 10"
+   "../tasks/car-like/circle-layered-car-like-scenario-unc 0 1 11 10"
    "../tasks/car-like/corridor-car-like-scenario-unc 1 2 19 10"
 )
 

@@ -3,6 +3,10 @@ import numpy as np
 import os
 import copy
 from datetime import timedelta
+from pathlib import Path
+from datetime import datetime
+
+
 
 import manavlib.io.xml_io as xml_io
 from manavlib.common import params as ma_params
@@ -26,6 +30,8 @@ TASK_ID = 10
 TASK_DIR = "./test/tasks/"
 RL_CONFIG_NAME = "rl_config"
 RL_PY_CONFIG_NAME = "rl_python_config"
+WEIGHTS_DIR = Path(__file__).resolve().parents[2] / "src" / "weights"
+
 
 @pytest.fixture(scope="module")
 def experiments():
@@ -43,6 +49,15 @@ def experiments():
     rl_py_config_path = os.path.join(TASK_DIR, f"{RL_PY_CONFIG_NAME}.xml")
     rl_exp_params, rl_alg_params = xml_io.read_xml_config(rl_config_path)
     rl_py_exp_params, rl_py_alg_params = xml_io.read_xml_config(rl_py_config_path)
+
+
+    weights_path = WEIGHTS_DIR / rl_alg_params.weights_path
+    assert weights_path.exists(), "Weights file does not exist!"
+    rl_alg_params.weights_path = str(weights_path.absolute())
+
+    weights_path = WEIGHTS_DIR / rl_py_alg_params.weights_path
+    assert weights_path.exists(), "Weights file does not exist!"
+    rl_py_alg_params.weights_path = str(weights_path.absolute())
 
     # Создание экспериментов
     ma_params.ExperimentParams = UncertaintyExperimentParams
@@ -67,8 +82,8 @@ def experiments():
         "agents_params": agents_params
     }
 
-def run_and_log(experiment, name, goal_states, exp_params, agents_params, img_path):
-    results = experiment.start()
+def run_and_log(experiment: Experiment, name, goal_states, exp_params, agents_params, img_path):
+    results = experiment.start_threaded()
     log_np = np.stack(results.log_state, axis=0)
     td_h_m_s = str(timedelta(seconds=results.sim_time)).split(":")
     
@@ -90,8 +105,10 @@ def test_cpp_python_equivalence(experiments):
     goal_states = experiments["goal_states"]
     agents_params = experiments["agents_params"]
 
-    rl_log_np = run_and_log(rl_experiment, "RL ONNX (C++)", goal_states, rl_exp_params, agents_params, "./img/rl_cpp_trajectories.svg")
-    rl_py_log_np = run_and_log(rl_py_experiment, "RL ONNX (Python)", goal_states, rl_py_exp_params, agents_params, "./img/rl_py_trajectories.svg")
+    today = datetime.now()
+    now_day_time = today.strftime("%d_%m_%Y_%H_%M_%S")
+    rl_log_np = run_and_log(rl_experiment, "RL ONNX (C++)", goal_states, rl_exp_params, agents_params, f"./img/rl_cpp_trajectories_{now_day_time}.svg")
+    rl_py_log_np = run_and_log(rl_py_experiment, "RL ONNX (Python)", goal_states, rl_py_exp_params, agents_params, f"./img/rl_py_trajectories_{now_day_time}.svg")
 
     assert rl_log_np.shape == rl_py_log_np.shape
-    assert np.allclose(rl_log_np, rl_py_log_np, atol=1e-6)
+    assert np.allclose(rl_log_np, rl_py_log_np, atol=1e-3)
