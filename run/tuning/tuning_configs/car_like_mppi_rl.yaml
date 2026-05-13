@@ -17,13 +17,13 @@ study:
     type: successive_halving
 
 scenarios:
-  - path: ../../../tasks/car-like/corridor-car-like-scenario-unc
+  - path: ../../../tasks/car-like/corridor-diag-car-like-scenario-unc
     tasks: [9, 12]
     retry: 5
   - path: ../../../tasks/car-like/circle-car-like-scenario-unc
     tasks: [15, 45, 50]
     retry: 5
-  - path: ../../../tasks/car-like/circle-layered-car-like-scenarios-unc
+  - path: ../../../tasks/car-like/circle-layered-car-like-scenario-unc
     tasks: [2, 3]
     retry: 5
 

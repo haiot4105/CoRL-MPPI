@@ -26,8 +26,8 @@
 		<control_noise_std>[0.32, 0.9]</control_noise_std>
 		<rad_eps>0.01</rad_eps>
 		<use_ma_cost>true</use_ma_cost>
-		<ma_dist_weight>380.3946478173803</ma_dist_weight>
 		<ma_av_dist_weight>190.03421043688388</ma_av_dist_weight>
+		<ma_dist_weight>380.3946478173803</ma_dist_weight>
 		<ma_side_weight>92.43633691341527</ma_side_weight>
 		<ma_collision_value>40007.50936790954</ma_collision_value>
 		<ma_dist_threshold>1.0</ma_dist_threshold>

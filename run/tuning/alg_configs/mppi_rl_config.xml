@@ -52,9 +52,9 @@
 		<jiggle_cost_max_time>0</jiggle_cost_max_time>
 		<jiggle_weight>423.46890456478457</jiggle_weight>
 		<use_chebyshev_rl>false</use_chebyshev_rl>
-		<rl_percent>0.7</rl_percent>
-		<weights_path>gat_mlp_6_o5_latest.onnx</weights_path>
+		<rl_percent>0.5</rl_percent>
+		<weights_path>mlspace_social_v6_latest.onnx</weights_path>
 		<constraints_max_time>3</constraints_max_time>
-		<window>5.0</window>
+		<window>15.0</window>
 	</algorithm>
 </root>

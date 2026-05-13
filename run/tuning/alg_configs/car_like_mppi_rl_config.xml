@@ -53,7 +53,6 @@
 		<jiggle_weight>423.46890456478457</jiggle_weight>
 		<use_chebyshev_rl>false</use_chebyshev_rl>
 		<rl_percent>0.5</rl_percent>
-		<max_obs>5</max_obs>
 		<weights_path>mlspace_social_v8_car_latest.onnx</weights_path>
 		<constraints_max_time>3</constraints_max_time>
 		<window>15.0</window>
