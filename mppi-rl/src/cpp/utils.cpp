@@ -96,7 +96,7 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
                        const int &max_obs, const double &window,
                        const double &scale) {
 
-    auto agents_num = neighbors_states.shape(0);
+    int agents_num = neighbors_states.shape(0);
     xt::xtensor<double, 1> agent_pos =
         xt::view(curr_state, xt::range(0, 2)) * scale;
     xt::xtensor<double, 1> goal_pos =
@@ -108,6 +108,16 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
     xt::xtensor<double, 1> dists =
         xt::round(xt::norm_l2(ego_agent_pos, {1}) * 1e10) * 1e-10;
 
+    int pad_agents = std::max(0, max_obs - agents_num);
+    if (pad_agents > 0) {
+            xt::xtensor<double, 1> far_dists =
+                xt::ones<double>({pad_agents}) * window * 10.0;
+            dists = xt::concatenate(xt::xtuple(dists, far_dists), 0);
+            auto zeros_pos =
+                xt::zeros<double>({pad_agents, 2});
+            ego_agent_pos =
+                xt::concatenate(xt::xtuple(ego_agent_pos, zeros_pos), 0);
+    }
     double agent_angle = curr_state[2];
     auto sorted_ids    = stable_argsort(dists);
 
