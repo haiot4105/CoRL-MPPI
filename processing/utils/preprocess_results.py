@@ -42,22 +42,6 @@ def read_results(scenario, algorithms, path):
 
 
 def compute_global_metrics(results, legend=None, forbidden_tasks=None, forbidden_agents=None):
-    """
-    Вычисляет глобальные метрики успешности и столкновений по всем запускам.
-    
-    Возвращает DataFrame с одной строкой на алгоритм:
-      - success_rate: средний процент успешных запусков (среди всех запусков)
-      - collision_rate: средний процент запусков со столкновениями (среди всех запусков)
-    
-    Parameters:
-      results: list[pd.DataFrame] - результаты каждого алгоритма
-      legend: list - названия алгоритмов (по умолчанию - индексы)
-      forbidden_tasks: list - задания для исключения
-      forbidden_agents: list - номера агентов для исключения
-    
-    Returns:
-      pd.DataFrame - таблица с метриками по алгоритмам
-    """
     if legend is None:
         legend = list(range(len(results)))
     
@@ -66,7 +50,6 @@ def compute_global_metrics(results, legend=None, forbidden_tasks=None, forbidden
     for algo_name, df_orig in zip(legend, results):
         df = df_orig.copy()
         
-        # Применяем фильтры
         mask = pd.Series(True, index=df.index)
         if forbidden_tasks is not None:
             mask &= ~df["task_id"].isin(forbidden_tasks)
@@ -84,12 +67,10 @@ def compute_global_metrics(results, legend=None, forbidden_tasks=None, forbidden
             })
             continue
         
-        # Нормализуем success и collisions; столкновение всегда считается неуспехом
         df["success"] = (df["success"] >= 1).astype(int)
         df["collisions"] = (df["collisions"] > 0).astype(int)
         df.loc[df["collisions"] > 0, "success"] = 0
-        
-        # Глобальное усреднение: по всем запускам
+    
         success_rate = df["success"].mean() * 100.0
         collision_rate = df["collisions"].mean() * 100.0
         runs_total = len(df)
@@ -104,6 +85,150 @@ def compute_global_metrics(results, legend=None, forbidden_tasks=None, forbidden
     result_df = pd.DataFrame(global_metrics)
     result_df = result_df.set_index("algorithm")
     
+    return result_df
+
+
+
+def compute_global_av_metrics(
+    results,
+    forbidden_tasks=None,
+    forbidden_agents=None,
+    quality_metrics=("makespan", "flowtime"),
+    min_success_runs_per_task=1,
+    min_tasks_pct=0.0,
+    legend=None,
+):
+
+    if legend is None:
+        legend = list(range(len(results)))
+
+    filtered_results = []
+    filtered_pairs = []
+    for df_orig in results:
+        df = df_orig.copy()
+
+        mask = pd.Series(True, index=df.index)
+        if forbidden_tasks is not None:
+            mask &= ~df["task_id"].isin(forbidden_tasks)
+        if forbidden_agents is not None:
+            mask &= ~df["number"].isin(forbidden_agents)
+
+        df = df.loc[mask].copy()
+        filtered_results.append(df)
+        filtered_pairs.append(df[["number", "task_id"]].drop_duplicates())
+
+    if len(filtered_pairs) == 0:
+        return pd.DataFrame(index=pd.Index(legend, name="algorithm")), []
+
+    all_tasks_df = pd.concat(filtered_pairs, ignore_index=True).drop_duplicates()
+    all_tasks = set(map(tuple, all_tasks_df[["number", "task_id"]].to_numpy()))
+    tasks_total = len(all_tasks)
+
+    task_level = []
+    processed_results = []
+    solved_tasks_by_algo = []
+
+    for df in filtered_results:
+        df = df.copy()
+
+        df["collisions"] = (df["collisions"] > 0).astype(int)
+        df.loc[df["collisions"] > 0, "success"] = 0
+        df["success"] = (df["success"] >= 1).astype(int)
+
+        for m in quality_metrics:
+            if m in df.columns:
+                df.loc[df["success"] == 0, m] = pd.NA
+
+        processed_results.append(df)
+
+        g = df.groupby(["number", "task_id"], sort=True)
+        tdf = pd.DataFrame(index=g.size().index)
+        tdf["repeat_total"] = g.size()
+        tdf["success_runs"] = g["success"].sum()
+        tdf["success_rate"] = g["success"].mean() * 100.0
+
+        tdf["collision_runs"] = g["collisions"].sum()
+        tdf["collision_rate"] = g["collisions"].mean() * 100.0
+
+        for m in quality_metrics:
+            if m in df.columns:
+                tdf[m] = g[m].mean()
+                tdf[f"{m}_std"] = g[m].std()
+
+        solved_mask = tdf["success_runs"] >= min_success_runs_per_task
+        tdf["is_solved_N"] = solved_mask.astype(int)
+
+        if len(tdf) > 0:
+            solved_df = tdf.loc[solved_mask].reset_index()[["number", "task_id"]]
+            solved_tasks = set(map(tuple, solved_df[["number", "task_id"]].to_numpy()))
+        else:
+            solved_tasks = set()
+
+        solved_tasks_by_algo.append(solved_tasks)
+        task_level.append(tdf)
+
+    coverage_pct = []
+    eligible_algos = []
+    for i, solved_tasks in enumerate(solved_tasks_by_algo):
+        pct = (len(solved_tasks) / tasks_total * 100.0) if tasks_total > 0 else 0.0
+        coverage_pct.append(pct)
+        if pct >= float(min_tasks_pct):
+            eligible_algos.append(i)
+
+    if len(eligible_algos) == 0:
+        common_tasks = set()
+    else:
+        common_tasks = None
+        for i in eligible_algos:
+            solved_i = solved_tasks_by_algo[i]
+            common_tasks = solved_i if common_tasks is None else (common_tasks & solved_i)
+        common_tasks = common_tasks if common_tasks is not None else set()
+
+    common_cnt = len(common_tasks)
+    rows = []
+
+    for i, algo_name in enumerate(legend):
+        eligible = i in eligible_algos
+        base = {
+            "algorithm": algo_name,
+            "tasks_total": tasks_total,
+            "tasks_solved_pct_of_all": coverage_pct[i] if i < len(coverage_pct) else 0.0,
+            "tasks_common_used": common_cnt,
+        }
+
+        if (not eligible) or common_cnt == 0:
+            out = {**base}
+            out["success"] = None
+            out["collision_rate"] = None
+            for m in quality_metrics:
+                out[m] = None
+                out[f"{m}_std"] = None
+            rows.append(out)
+            continue
+
+        common_index = pd.MultiIndex.from_tuples(
+            sorted(common_tasks), names=["number", "task_id"]
+        )
+        sub = task_level[i].reindex(common_index)
+
+        out = {**base}
+        orig_df = processed_results[i]
+        task_index = pd.MultiIndex.from_frame(orig_df[["number", "task_id"]])
+        mask = task_index.isin(common_index)
+
+        out["success"] = orig_df.loc[mask, "success"].mean() * 100.0
+        out["collision_rate"] = orig_df.loc[mask, "collisions"].mean() * 100.0
+
+        mask &= (orig_df["success"] >= 1).to_numpy()
+        for m in quality_metrics:
+            if m in sub.columns:
+                values = orig_df.loc[mask, m].dropna()
+                out[m] = values.mean()
+                out[f"{m}_std"] = values.std() if len(values) > 0 else np.nan
+
+        rows.append(out)
+
+    result_df = pd.DataFrame(rows).set_index("algorithm")
     return result_df
 
 
@@ -303,3 +428,9 @@ def compute_av_metrics(
         agents_level.append(adf)
 
     return agents_level, task_level
+
+
+
+
+
+

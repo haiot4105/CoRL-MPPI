@@ -15,7 +15,7 @@ fi
 config_dir="../tasks/configs/${config_subfolder}"
 
 # Example:
-# ./run_mppi_based_car_like.sh 2026-05-18 car-like mppi_rl mppi
+# ./run_mppi_based_car_like.sh 2026-05-18 mppi_rl mppi
 
 tasks=(
   "../tasks/car-like/circle-car-like-scenario-unc 5 5 50 10"

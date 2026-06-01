@@ -4,6 +4,7 @@ from matplotlib.ticker import ScalarFormatter
 from matplotlib.transforms import Affine2D
 import matplotlib.colors as mcolors
 import matplotlib.patheffects as pe
+import matplotlib.ticker as ticker
 import os
 
 plt.rc("text", usetex=True)
@@ -26,6 +27,7 @@ def plot_av_metric_per_agents(
     units,
     colors,
     markers,
+    line_styles,
     leg_pos="upper right",
     show_metric_title = True,
     show_title = True,
@@ -54,13 +56,24 @@ def plot_av_metric_per_agents(
         p1 = ax.plot(
             x_steps,
             new_df[metric],
-            lw=10,
-            linestyle="-",
+            lw=5,
+            linestyle=line_styles[alg],
+            color=colors[alg],
+            transform=trans1,
+            # marker=markers[alg],
+            markersize=0,
+            path_effects=[ pe.Stroke(linewidth=7, foreground="black"), pe.Normal()],
+        )
+        p1 = ax.plot(
+            x_steps,
+            new_df[metric],
+            lw=0,
+            linestyle="",
             color=colors[alg],
             transform=trans1,
             marker=markers[alg],
-            markersize=18,
-            path_effects=[pe.Stroke(linewidth=5, foreground="black"), pe.Normal()],
+            markersize=15,
+            path_effects=[ pe.Stroke(linewidth=3, foreground="black"), pe.Normal()],
         )
 
         if show_std:
@@ -105,7 +118,23 @@ def plot_av_metric_per_agents(
         )
     
     ax.xaxis.set_ticks(x_steps)
+
+    formatter = ticker.ScalarFormatter(useMathText=True) # Enables LaTeX-style 10^n
+    formatter.set_scientific(True)
+    # formatter.set_powerlimits((-2, 2)) # Use sci notation for values outside [0.01, 100]
+
+    ax.yaxis.set_major_formatter(formatter)
+
+    # plt.ticklabel_format(axis='y', style='sci', scilimits=(0,0))
+
+
     # ax.set_xlim((agents_from - 1, agents_to + 1))
     ax.grid(True)
     ax.tick_params(axis='both', which='major', labelsize=44)
     ax.tick_params(axis='both', which='minor', labelsize=44)
+    ax.tick_params(axis='y', pad=15)
+    ax.yaxis.get_offset_text().set_fontsize(44)
+
+    print(ax.yaxis.get_offset_text())
+    # ax.tick_params(axis='y', which='minor', style='sci')
+
