@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import itertools
 import re
-
+import scipy.stats as st
 
 def _resolve_result_file(scenario, algorithm_name, path):
     if scenario is None:
@@ -97,6 +97,7 @@ def compute_global_av_metrics(
     min_success_runs_per_task=1,
     min_tasks_pct=0.0,
     legend=None,
+    baseline_algorithm=None,
 ):
 
     if legend is None:
@@ -229,6 +230,28 @@ def compute_global_av_metrics(
         rows.append(out)
 
     result_df = pd.DataFrame(rows).set_index("algorithm")
+
+    if baseline_algorithm is not None:
+        if baseline_algorithm in result_df.index:
+            baseline_name = baseline_algorithm
+        elif isinstance(baseline_algorithm, int) and 0 <= baseline_algorithm < len(legend):
+            baseline_name = legend[baseline_algorithm]
+        else:
+            raise ValueError(
+                f"baseline_algorithm={baseline_algorithm!r} is not found in legend"
+            )
+
+        for m in quality_metrics:
+            if m not in result_df.columns:
+                continue
+
+            baseline_value = result_df.loc[baseline_name, m]
+            if pd.isna(baseline_value) or baseline_value == 0:
+                result_df[f"{m}_ratio"] = np.nan
+            else:
+                result_df[f"{m}_ratio"] = result_df[m] / baseline_value
+                result_df.loc[baseline_name, f"{m}_ratio"] = 1.0
+
     return result_df
 
 
@@ -242,6 +265,7 @@ def compute_av_metrics(
     min_success_runs_per_task=1,
     min_tasks_pct=0.0,
     legend=None,
+    baseline_algorithm=None
 ):
     """
     Returns:
@@ -371,6 +395,7 @@ def compute_av_metrics(
 
     # --------- Build agents-level summaries per algorithm (equal weight per task over common_tasks) ---------
     agents_level = []
+
     for i, tdf in enumerate(task_level):
         rows = []
 
@@ -420,12 +445,28 @@ def compute_av_metrics(
                     values = orig_df.loc[mask, m].dropna()
                     out[m] = values.mean()
                     out[f"{m}_std"] = values.std() if len(values) > 0 else np.nan
+                    lower, upper = st.t.interval(confidence=0.95, df=len(values)-1, loc=values.mean(), scale=values.sem()) if len(values) > 0 else np.nan
+                    out[f"{m}_ci95"] = upper - values.mean()
+
+
+              
+
 
             rows.append((number, out))
 
         adf = pd.DataFrame([r[1] for r in rows], index=[r[0] for r in rows])
         adf.index.name = "number"
         agents_level.append(adf)
+
+
+    if baseline_algorithm is not None:
+        baseline_i = legend.index(baseline_algorithm)
+        baseline_df = agents_level[baseline_i]
+        for i in range(len(agents_level)):
+            curr_df = agents_level[i]
+            for m in quality_metrics:
+                baseline_values = baseline_df[m]
+                curr_df[f"{m}_ratio"] = curr_df[m] / baseline_values
 
     return agents_level, task_level
 
