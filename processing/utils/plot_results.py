@@ -8,7 +8,6 @@ import matplotlib.patheffects as pe
 import matplotlib.ticker as ticker
 import os
 
-plt.rc("text", usetex=True)
 plt.rc("font", family="serif")
 
 
@@ -36,8 +35,12 @@ def plot_av_metric_per_agents(
     show_y_label = True,
     show_std=False
 ):
-    
-    title = rf"\textbf{{{metric_disp_name} (\texttt{{{scenario}}})}}" if show_metric_title else rf"\textbf{{\texttt{{{scenario}}}}}"
+
+    title = (
+        f"{metric_disp_name} ({scenario})"
+        if show_metric_title
+        else scenario
+    )
 
 
     if show_title:
@@ -45,7 +48,9 @@ def plot_av_metric_per_agents(
             title,
             fontsize=48,
             fontweight="bold",
-            pad=10,
+            fontfamily="JetBrains Mono",
+            color="#000000",
+            pad=20,
         )
     real_legend = []
     x_steps = []
@@ -59,15 +64,14 @@ def plot_av_metric_per_agents(
         p1 = ax.plot(
             x_steps,
             new_df[metric],
-            lw=5,
+            lw=4,
             linestyle=line_styles[alg],
             color=colors[alg],
             transform=trans1,
             # marker=markers[alg],
             markersize=0,
-            path_effects=[ pe.Stroke(linewidth=7, foreground="black"), pe.Normal()],
-            zorder=9
-
+            path_effects=[ pe.Stroke(linewidth=5, foreground="black"), pe.Normal()],
+            zorder=9,
         )
         p1 = ax.plot(
             x_steps,
@@ -79,7 +83,7 @@ def plot_av_metric_per_agents(
             marker=markers[alg],
             markersize=13,
             path_effects=[ pe.Stroke(linewidth=3, foreground="black"), pe.Normal()],
-            zorder=10
+            zorder=10,
         )
 
         if show_std:
@@ -104,7 +108,7 @@ def plot_av_metric_per_agents(
                 x_steps,
                 new_df[metric] - new_df[f"{metric}_ci95"],
                 new_df[metric] + new_df[f"{metric}_ci95"],
-                alpha=0.3,
+                alpha=0.4,
                 color=colors[alg],
                 transform=trans1,
             )
@@ -116,16 +120,28 @@ def plot_av_metric_per_agents(
         plots_leg.append(p1[0])
 
     if show_y_label:
-        ax.set_ylabel(f"{metric_disp_name}, {units}", fontsize=44, labelpad=20)
-    ax.set_xlabel("Number of agents", fontsize=44)
+        ax.set_ylabel(
+            f"{metric_disp_name}, {units}",
+            fontsize=44,
+            labelpad=20,
+            fontfamily="JetBrains Mono",
+            fontweight="normal",
+        )
+    ax.set_xlabel(
+        "Number of agents",
+        fontsize=44,
+        labelpad=20,
+        fontfamily="JetBrains Mono",
+        fontweight="normal",
+    )
     # ax.legend(plots_leg, makespan_legend, fontsize=24, bbox_to_anchor=(1.04, 1.0))
     if show_legend:
         ax.legend(
             plots_leg, real_legend, fontsize=34, framealpha=0.95, loc=leg_pos, ncol=1
         )
-    
+
     ax.xaxis.set_ticks(x_steps)
-    ax.ticklabel_format(axis='y', style='sci', scilimits=(0, 0))
+    # ax.ticklabel_format(axis='y', style='sci', scilimits=(0, 0))
     # ax.yaxis.set_major_formatter(FormatStrFormatter('%.5f'))
 
     # ax.set_xlim((agents_from - 1, agents_to + 1))
