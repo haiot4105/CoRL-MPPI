@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-config_subfolder="${1:-2026-05-15}"
+config_subfolder="${1:-final}"
 shift $(( $# > 0 ? 1 : 0 ))
 
 if [ "$#" -gt 0 ]; then
@@ -15,13 +15,12 @@ fi
 config_dir="../tasks/configs/${config_subfolder}"
 
 # Example:
-# ./run_mppi_based_small.sh 2026-05-15 mppi_rl_small mppi_small
+# ./run_mppi_based_small.sh final mppi_rl_small mppi_small
 
 tasks=(
   "../tasks/circle-scenario-unc 5 5 50 10"
   "../tasks/circle-layered-scenario-unc 0 1 11 10"
   "../tasks/corridor-diag-scenario-unc 1 2 19 10"
-  "../tasks/random-scenario-unc 0 5 49 10 --agents_from 10 --agents_step 10 --agents_to 50"
 )
 
 echo "Config dir: $config_dir"

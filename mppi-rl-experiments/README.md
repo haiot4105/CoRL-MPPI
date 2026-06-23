@@ -1,137 +1,88 @@
-# Reinforcement Learning Guided Model Predictive Path Integral for Multi-Agent Collision Avoidance
+# CoRL-MPPI: Enhancing MPPI With Learnable Behaviours For Efficient And Provably-Safe Multi-Robot Collision Avoidance - Experiments
 
-## Description
+This directory contains the experiment suite for evaluating collision-avoidance controllers on multi-agent navigation tasks. It is intended to be used together with the source package in `../mppi-rl-src/mppi-rl`.
 
-> TODO
-
-## Table of Content
-
-> TODO
+The experiments include predefined XML task sets, algorithm configurations, batch scripts, result files, plotting utilities, and notebooks for single-run visualization.
 
 ## Project Structure
 
-> TODO
-
-    .
-    ├── docker
-    │   └── Dockerfile
-    ├── generate
-    │   ├── generate_circle_scenarios.py
-    │   ├── generate_mesh_scenarios.py
-    │   ├── generate_random_empty_scenarios.py
-    │   └── generate_random_empty_scenarios_heter.py
-    ├── img
-    ├── processing
-    │   └── plot.ipynb
-    ├── results
-    ├── run
-    │   ├── tuning
-    │   │   ├── __init__.py
-    │   │   ├── mppi_optuna.db
-    │   │   ├── tuning.py
-    │   │   └── tuning_lambda.py
-    │   ├── utils
-    │   │   ├── __init__.py
-    │   │   ├── dyn_models.py
-    │   │   ├── exp_results.py
-    │   │   ├── experiment.py
-    │   │   ├── get_controller.py
-    │   │   ├── integrate.py
-    │   │   ├── unc_exp_params.py
-    │   │   └── visualize.py
-    │   ├── __init__.py
-    │   ├── multiple_run.py
-    │   └── single_run.ipynb
-    ├── scripts
-    │   ├── run_mppi.sh
-    │   ├── run_mppi_debug.sh
-    │   ├── run_mppi_rl.sh
-    │   └── run_mppi_rl_debug.sh
-    ├── tasks
-    │   ├── circle-scenario
-    │   ├── circle-scenario-unc
-    │   ├── configs
-    │   ├── mesh-scenario
-    │   │   ├── dense
-    │   │   ├── middle
-    │   │   ├── sparse
-    │   │   └── super-dense
-    │   ├── mesh-scenario-unc
-    │   │   ├── dense
-    │   │   ├── middle
-    │   │   ├── sparse
-    │   │   └── super-dense
-    │   ├── random-scenario
-    │   └── random-scenario-unc
-    ├── test
-    │   ├── __init__.py
-    │   ├── img
-    │   ├── tasks
-    │   ├── examine_integrators.ipynb
-    │   └── test_rl_eq.py   
-    ├── visualization
-    │   └──distribution_vis.ipynb
-    ├── docker-compose.yaml
-    └── README.md
-
-## Requirements and Installation
-
-### Install in Docker (Recommended)
-
-Experiments are intended to be executed inside a Docker container. The project includes a multi-stage `Dockerfile` and a `docker-compose.yml` with three services:
-
-* `base` — Ubuntu image, system dependencies, Python packages
-* `mppi-rl-build` — additionally builds and installs OR-Tools, ONNX Runtime, MPPI implementations
-* `mppi-rl-dev` — development container with source code and experiment folders mounted as volumes
-
-#### Prerequisites
-
-* Docker + Docker compose
-
-
-#### Required repository layout
-
-The Docker setup expects the CoRL-MPPI source code to be placed in a sibling directory next to the current folder:
-
-    <parent>/
-    ├── mppi-rl-experiments/        # current branch (contains docker/, run/, tasks/, scripts/, docker-compose.yml, ...)
-    └── mppi-rl-src/                # code from the `develop/src` branch
-                
-
-To get the required repository layout, choose (or create) a parent directory where both folders will live, then clone the repositories as siblings:
-
-1. Create a parent folder and enter it:
-
-```bash
-mkdir -p mppi-rl-workspace
-cd mppi-rl-workspace
+```text
+mppi-rl-experiments/
+├── docker/
+│   └── Dockerfile
+├── docker-compose.yaml
+├── generate/
+│   ├── generate_*_scenarios.py
+│   └── generated-tasks/
+├── img/
+├── processing/
+│   ├── plot.ipynb
+│   └── utils/
+├── results/
+│   └── final/
+├── run/
+│   ├── multiple_run.py
+│   ├── single_run.ipynb
+│   ├── tuning/
+│   └── utils/
+├── scripts/
+│   ├── run_experiment.sh
+│   ├── run_mppi_based_car_like.sh
+│   └── run_mppi_based_small.sh
+├── tasks/
+│   ├── configs/
+│   ├── car-like/
+│   └── *-scenario-unc/
+├── test/
+└── visualization/
 ```
 
-2. Сlone the same repo twice into sibling directories
+Important folders:
+
+* `tasks/` stores XML scenarios and XML algorithm configurations.
+* `run/` contains simulation entry points and shared experiment utilities.
+* `scripts/` contains reproducibility scripts.
+* `results/final/` stores the experiments result files.
+* `processing/` contains utilities and Jupyter notebook for aggregating and plotting results.
+
+## Installation in Docker
+
+Docker is the recommended way to reproduce the experiments because the image builds the C++/Python source package and its native dependencies.
+
+### Prerequisites
+
+* Docker
+* Docker Compose
+* Git submodules initialized from the repository root:
 
 ```bash
-git clone https://github.com/haiot4105/MPPI-RL-Collision-Avoidance mppi-rl-experiments
-git clone https://github.com/haiot4105/MPPI-RL-Collision-Avoidance mppi-rl-src
-```
-
-3. Сheckout the required branch with the code
-
-```bash
-cd mppi-rl-src
-git checkout develop/src
 git submodule update --init --recursive
 ```
 
-4. Сheckout the required branch with the experiments
+### Repository Layout
+
+The Docker setup expects the merged repository layout:
+
+```text
+<repo-root>/
+├── .gitmodules
+├── mppi-rl-src/
+│   └── mppi-rl/
+└── mppi-rl-experiments/
+    ├── docker-compose.yaml
+    ├── docker/
+    ├── run/
+    ├── scripts/
+    └── tasks/
+```
+
+Run Docker commands from `mppi-rl-experiments/`:
 
 ```bash
 cd mppi-rl-experiments
-git checkout develop/experiments
 ```
 
-#### Build image and run container
-
-Setup `.env` file to use volume binding with correct permissions
+Create `.env` so bind-mounted files are owned by the current host user:
 
 ```bash
 touch .env
@@ -140,8 +91,7 @@ echo USER_UID=$(id -u) >> .env
 echo USER_GID=$(id -g) >> .env
 ```
 
-
-Build the dev image:
+Build the development image:
 
 ```bash
 docker compose build mppi-rl-dev
@@ -159,102 +109,163 @@ Enter the container:
 docker compose exec mppi-rl-dev zsh
 ```
 
-Inside the container, your working directory is:
+Inside the container, the project is mounted at:
 
 ```bash
 /home/${USERNAME}/mppi-rl-project
+├── src
+└── experiments
 ```
 
-Your experiments are mounted under:
+Use the experiment commands below from:
 
 ```bash
-/home/${USERNAME}/mppi-rl-project/experiments
+cd /home/${USERNAME}/mppi-rl-project/experiments
 ```
 
-### Install without Docker
+## Tasks
 
-> TODO
+Task files are XML files named `<id>_task.xml`. Main task groups to reproduce paper:
 
-## Launching Experiments
+| Task directory | Model | Number of tasks |
+| :--- | :---: | :---: |
+| `tasks/circle-scenario-unc` | differential-drive | 49 |
+| `tasks/circle-layered-scenario-unc` | differential-drive | 12 |
+| `tasks/corridor-diag-scenario-unc` | differential-drive | 20 |
+| `tasks/car-like/circle-car-like-scenario-unc` | car-like | 49 |
+| `tasks/car-like/circle-layered-car-like-scenario-unc` | car-like | 12 |
+| `tasks/car-like/corridor-diag-car-like-scenario-unc` | car-like | 20 |
 
-### Input
+Additional task groups :
 
-> TODO
+| Task directory | Model | Number of tasks |
+| :--- | :---: | :---: |
+| `tasks/circle-const-scenario-unc` | differential-drive | 91 |
+| `tasks/corridor-scenario-unc` | differential-drive | 20 |
+| `tasks/corridor-diag-layered-scenario-unc` | differential-drive | 8 |
+| `tasks/mesh-dense-scenario-unc` | differential-drive | 40 |
+| `tasks/random-scenario-unc` | differential-drive | 100 |
+| `tasks/car-like/circle-const-car-like-scenario-unc` | car-like | 91 |
+| `tasks/car-like/corridor-car-like-scenario-unc` | car-like | 20 |
+| `tasks/car-like/corridor-diag-layered-car-like-scenario-unc` | car-like | 8 |
+| `tasks/car-like/mesh-dense-car-like-scenario-unc` | car-like | 40 |
+| `tasks/car-like/random-car-like-scenario-unc` | car-like | 100 |
 
-#### Agents Configuarations
+## Supported Algorithms and Configurations
 
-> TODO
+Algorithm configuration files are XML files named `<algorithm>_config.xml`. Configurations are stored under `tasks/configs/final/`. The main configurations are:
 
-### Available Tasks
+* `mppi_rl` – CoRL-MPPI algorithm
+* `mppi_rl_small` – Low sampling version of CoRL-MPPI algorithm
+* `mppi` – MPPI-ORCA algorithm
+* `mppi_small` – Low sampling version of MPPI-ORCA algorithm
+* `rl` - Standalone CoRL Policy
+* `car_like_mppi_rl` – CoRL-MPPI algorithm for car-like kinematics
+* `car_like_mppi` – MPPI-ORCA algorithm for car-like kinematics
 
-> TODO
+## Running Experiments
 
-### Supported Algorithms
+### Single Run
 
-This project currently supports the following collision avoidance algorithms:
+Use `run/single_run.ipynb` for interactive debugging, visualization, and inspection of an individual task.
 
-> TODO
+### Batch Runner
 
-The implementations of these algorithms are located in the `main` branch of this repository. Example configuration files for each algorithm can be found in the `tasks/config` folder.
-
-#### Evaluate Own Collision Avoidance Algorithm
-
-> TODO
-
-### Launch
-
-To conduct numerical experiments, use the provided Jupyter Notebook or Python script located in the `run/` subfolder:
-
-1. `run/utils/` – Python scripts that implement experiment execution and simulation
-
-2. `run/single_run.ipynb` – Jupyter Notebook to run a single experiment and obtain a vizaulisation.
-
-3. `run/multiple_run.py` – Python script to perform an evaluation over a set of tasks. For detailed information about the available options and parameters, run:
+Use `run/multiple_run.py` to evaluate one algorithm over a range of XML tasks: 
 
 ```bash
-python3 run/multiple_run.py -h
+python3 run/multiple_run.py \
+  tasks/circle-scenario-unc \
+  tasks/configs/final \
+  results/ \
+  5 5 50 10 \
+  --alg mppi
 ```
 
-In short, the `multiple_run.py` script:
+Arguments:
 
-* runs tasks stored in a single directory (passed as an argument);
-* expects task files to follow the naming pattern: `*id*_task.xml`;
-* runs the algorithm specified via `--alg`;
-* loads the algorithm configuration from afile `*alg*_config.xml` inside directory provided as an argument;
-* writes results to the output directory provided as an argument;
-* allows selecting a subset of tasks via: start task id, end task id, and step;
-* supports multiple repetitions per task.
+```text
+indir         directory with <id>_task.xml files
+configdir     directory with <algorithm>_config.xml files
+resultsdir    output directory
+tasks_from    first task id
+tasks_step    task id step
+tasks_to      last task id
+repeat_times  repetitions per selected task
+--alg         algorithm/config prefix (e.g. `--alg mppi_rl`)
+```
 
-**Example:**
+For scenario families where the number of agents is varied, pass:
 
 ```bash
-python3 run/multiple_run.py tasks/circle-scenario-unc tasks/configs results/current 10 10 50 5 --alg mppi
+python3 run/multiple_run.py \
+  tasks/random-scenario-unc \
+  tasks/configs/final \
+  results/current \
+  0 5 49 10 \
+  --agents_from 10 \
+  --agents_step 10 \
+  --agents_to 50 \
+  --alg mppi_rl
 ```
 
-You can also run the same tasks with different agent counts using `--agents_from`, `--agents_step`, and `--agents_to`.
+Results are written as whitespace-separated text tables with columns:
 
-**Example:**
-
-```bash
-python3 run/multiple_run.py tasks/random-scenario-unc tasks/configs results/current 0 10 49 3 --agents_from 10 --agents_step 15 --agents_to 50 --alg mppi
+```text
+number success collisions makespan flowtime delay time task_id seed
 ```
 
-### Reproducing experiments on predefined scenarios
+### Reproducing Predefined Runs
 
-To reproduce the main benchmark runs with `MPPI-ORCA` and `CoRL-MPPI` on the `Mesh (dense)`, `Circle`, and `Random` scenario families, use the provided bash script(s) from the `scripts/` directory. These scripts run the same scenario sets as in our paper and launch `run/multiple_run.py` with the corresponding parameters.
-
-**Example:**
+Run scripts from the `scripts/` directory:
 
 ```bash
 cd scripts
-bash run_mppi.sh
-bash run_mppi_rl.sh
+```
+
+Main experiments with MPPI-ORCA and CoRL-MPPI with differential-drive kinematics:
+
+```bash
+bash run_experiment.sh mppi final
+bash run_experiment.sh mppi_rl final
+```
+
+Low sampling experiments with differential-drive kinematics:
+
+```bash
+bash run_mppi_based_small.sh final mppi_rl_small mppi_small
+```
+
+Car-like experiments:
+
+```bash
+bash run_mppi_based_car_like.sh final car_like_mppi_rl car_like_mppi
+```
+
+By default, the scripts write new files to `results/current/`. Create this directory before running the scripts if it does not exist:
+
+```bash
+mkdir -p ../results/current
 ```
 
 ## Results Processing
 
-> TODO
+Final experiment results are stored in `results/final/`. The main analysis notebook is:
 
-## References
+```text
+processing/plot.ipynb
+```
 
-> TODO
+Reusable processing helpers are in `processing/utils/`:
+
+* `preprocess_results.py` reads result tables and computes success, collision, makespan, flowtime, and travel-delay summaries.
+* `plot_results.py` contains plotting utilities for metric-vs-agent-count figures.
+* `travel_delay.py` contains delay helper computations.
+
+The result reader resolves timestamped files such as:
+
+```text
+mppi_rl_result_circle_scenario_unc_17_05_2026_09_23_29.txt
+```
+
+and selects the latest matching file for a given algorithm and scenario when multiple timestamped files are present.
