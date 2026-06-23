@@ -1,0 +1,21 @@
+[submodule "mppi-rl-src/mppi-rl/libs/rvo2"]
+	path = mppi-rl-src/mppi-rl/libs/rvo2
+	url = git@github.com:snape/RVO2.git
+[submodule "mppi-rl-src/mppi-rl/libs/pybind11"]
+	path = mppi-rl-src/mppi-rl/libs/pybind11
+	url = git@github.com:pybind/pybind11.git
+[submodule "mppi-rl-src/mppi-rl/libs/libs/xtensor-blas"]
+	path = mppi-rl-src/mppi-rl/libs/xtensor-blas
+	url = git@github.com:xtensor-stack/xtensor-blas.git
+[submodule "mppi-rl-src/mppi-rl/libs/xtensor"]
+	path = mppi-rl-src/mppi-rl/libs/xtensor
+	url = git@github.com:xtensor-stack/xtensor.git
+[submodule "mppi-rl-src/mppi-rl/libs/xtensor-python"]
+	path = mppi-rl-src/mppi-rl/libs/xtensor-python
+	url = git@github.com:xtensor-stack/xtensor-python.git
+[submodule "mppi-rl-src/mppi-rl/libs/xsimd"]
+	path = mppi-rl-src/mppi-rl/libs/xsimd
+	url = git@github.com:xtensor-stack/xsimd.git
+[submodule "mppi-rl-src/mppi-rl/libs/xtl"]
+	path = mppi-rl-src/mppi-rl/libs/xtl
+	url = git@github.com:xtensor-stack/xtl.git

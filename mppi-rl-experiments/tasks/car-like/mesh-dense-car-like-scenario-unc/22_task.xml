@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<root>
+	<default_agent model_type="unc_car_like" size="0.37" r_vis="15.0" v_max="1.0" v_min="-1.0" phi_max="0.785" phi_min="-0.785" wheel_base="0.28" width="0.24" length="0.42" control_noise_std="[0.1, 0.05]"/>
+	<agents number="16">
+		<agent id="0" s.x="0.6" s.y="5.1" s.th="0.0" g.x="2.1" g.y="3.6" g.th="0.0"/>
+		<agent id="1" s.x="2.1" s.y="5.1" s.th="0.0" g.x="5.1" g.y="0.6" g.th="0.0"/>
+		<agent id="2" s.x="3.6" s.y="5.1" s.th="0.0" g.x="3.6" g.y="2.1" g.th="0.0"/>
+		<agent id="3" s.x="5.1" s.y="5.1" s.th="0.0" g.x="0.6" g.y="2.1" g.th="0.0"/>
+		<agent id="4" s.x="0.6" s.y="3.6" s.th="0.0" g.x="0.6" g.y="5.1" g.th="0.0"/>
+		<agent id="5" s.x="2.1" s.y="3.6" s.th="0.0" g.x="3.6" g.y="0.6" g.th="0.0"/>
+		<agent id="6" s.x="3.6" s.y="3.6" s.th="0.0" g.x="0.6" g.y="0.6" g.th="0.0"/>
+		<agent id="7" s.x="5.1" s.y="3.6" s.th="0.0" g.x="5.1" g.y="2.1" g.th="0.0"/>
+		<agent id="8" s.x="0.6" s.y="2.1" s.th="0.0" g.x="2.1" g.y="2.1" g.th="0.0"/>
+		<agent id="9" s.x="2.1" s.y="2.1" s.th="0.0" g.x="5.1" g.y="3.6" g.th="0.0"/>
+		<agent id="10" s.x="3.6" s.y="2.1" s.th="0.0" g.x="2.1" g.y="0.6" g.th="0.0"/>
+		<agent id="11" s.x="5.1" s.y="2.1" s.th="0.0" g.x="5.1" g.y="5.1" g.th="0.0"/>
+		<agent id="12" s.x="0.6" s.y="0.6" s.th="0.0" g.x="2.1" g.y="5.1" g.th="0.0"/>
+		<agent id="13" s.x="2.1" s.y="0.6" s.th="0.0" g.x="3.6" g.y="3.6" g.th="0.0"/>
+		<agent id="14" s.x="3.6" s.y="0.6" s.th="0.0" g.x="0.6" g.y="3.6" g.th="0.0"/>
+		<agent id="15" s.x="5.1" s.y="0.6" s.th="0.0" g.x="3.6" g.y="5.1" g.th="0.0"/>
+	</agents>
+</root>
