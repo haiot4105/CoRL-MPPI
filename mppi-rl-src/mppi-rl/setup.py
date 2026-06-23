@@ -140,8 +140,8 @@ class CMakeBuild(build_ext):
 kwargs = dict(
     name='mppi_rl',
     version='0.1.0',
-    author='Stepan Dergachev',
-    author_email='sadergachev@hse.ru',
+    author='author',
+    author_email='mail@mail.org',
     description='TODO',
     long_description='TODO',
     ext_modules=[CMakeExtension('mppi_rl._mppi_rl')],
