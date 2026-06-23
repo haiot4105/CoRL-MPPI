@@ -716,10 +716,13 @@ class SFCamarEnv(gymnasium.Env):
             self._per_env_flat_sizes,
         ):
             actions_flat_i = actions[flat_offset:flat_offset + flat_size]
-            actions_2d_i = actions_flat_i.reshape(ne_i * na_i, self._action_size).contiguous()
-            # Import as 2D to avoid JAX DLPack singleton-layout ambiguity for 3D tensors,
-            # then reshape in JAX.
-            actions_jax_i = jax.dlpack.from_dlpack(torch.utils.dlpack.to_dlpack(actions_2d_i))
+            actions_2d_i = actions_flat_i.reshape(ne_i * na_i, self._action_size)
+            if isinstance(actions_2d_i, torch.Tensor):
+                # Import as 2D to avoid JAX DLPack singleton-layout ambiguity for 3D tensors,
+                # then reshape in JAX.
+                actions_jax_i = jax.dlpack.from_dlpack(torch.utils.dlpack.to_dlpack(actions_2d_i.contiguous()))
+            else:
+                actions_jax_i = jnp.asarray(np.ascontiguousarray(actions_2d_i))
             actions_jax_i = actions_jax_i.reshape((ne_i, na_i, self._action_size))
             actions_list.append(actions_jax_i)
             flat_offset += flat_size

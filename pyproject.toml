@@ -11,16 +11,14 @@ authors = [
 dependencies = [
   "flax>=0.10.6",
   "jax[cuda12]==0.5.3",
-  "matplotlib>=3.10.0",
-  "numpy>=1.26",
-  "onnx>=1.19.0",
-  "onnxruntime>=1.23.0",
-  "onnxscript>=0.5.0",
-  "pyyaml>=6.0",
-  "sample-factory @ git+https://github.com/alex-petrenko/sample-factory.git",
-  "tensorboardX>=2.6",
+  "matplotlib>=3.10.7",
+  "onnx>=1.19.1",
+  "onnxruntime>=1.23.2",
+  "onnxscript>=0.5.4",
+  "pyyaml>=6.0.2",
+  "sample-factory",
   "torch==2.6.0",
-  "wandb>=0.22.0",
+  "wandb>=0.22.2",
 ]
 
 [build-system]
@@ -29,6 +27,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/camar"]
+
+[tool.uv.sources]
+sample-factory = { git = "https://github.com/alex-petrenko/sample-factory.git", rev = "1355efa37c1f7051e0df09eb41829577372b66b8" }
 
 [tool.ruff]
 line-length = 110
