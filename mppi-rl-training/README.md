@@ -65,7 +65,3 @@ uv run sf_export.py \
 For the car-like policy, use `--experiment=corl_mppi_car_like_rl --config_folder_path=configs/car_like`.
 
 The exporter writes `<train_dir>/<experiment>_<checkpoint_kind>.onnx`.
-
-## Notes
-
-This branch intentionally contains only the minimal RL training and export code for the paper setup. It excludes experiment-management YAMLs, private infrastructure settings, sweep definitions, unused graph-attention experiments, checkpoints, logs, and local training outputs.
