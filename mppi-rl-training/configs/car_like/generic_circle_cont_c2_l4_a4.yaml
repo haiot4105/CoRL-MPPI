@@ -1,0 +1,31 @@
+map_generator: "generic_circle_cont"
+dynamic: "SimpleCarDynamic"
+lifelong: False
+window: 15.0
+max_steps: 1500
+frameskip: 19
+max_obs: 5
+pos_shaping_factor: 0.5
+contact_force: 20000
+contact_margin: 0.001
+
+map_kwargs:
+  num_corridors: 2
+  num_lines: 4
+  num_agents_per_line: 4
+  first_line_start_range: [3.0, 4.0]
+  line_spacing_range: [1.5, 2.5]
+  agent_spacing_range: [1.5, 2.5]
+  mirror_target: True
+  agent_rad: 0.37
+  goal_rad: null
+
+dynamic_kwargs:
+  linear_speed_max: 1.0
+  linear_speed_min: -1.0
+  wheel_angle_max: 0.785
+  wheel_angle_min: -0.785
+  mass: 1.0
+  dt: 0.005
+  wheel_length: 0.28
+  use_collisions: True
