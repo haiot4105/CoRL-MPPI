@@ -1,7 +1,7 @@
 # CoRL-MPPI: Enhancing MPPI With Learnable Behaviours for Efficient and Provably Safe Multi-Robot Collision Avoidance
 
 <p align="center">
-  <img src="animations/mppi_rl3.svg" width="500"/>
+  <img src="animations/animation_diffdrive_circle_layered.gif" />
 </p>
 
 This repository contains the source code, reinforcement-learning training code, and experiment suite for evaluating CoRL-MPPI, an MPPI-based multi-robot collision avoidance method guided by a learned behavior policy.
