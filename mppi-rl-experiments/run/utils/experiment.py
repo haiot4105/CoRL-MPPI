@@ -94,6 +94,11 @@ class Experiment:
         self.agent_done_steps = np.zeros(self.agents_num, dtype=np.int32)
         self.flowtime = 0
 
+        self.disable_noise_in_control_near_goal = self.exp_params.disable_noise_in_control_near_goal
+        self.disable_noise_speed_threshold = self.exp_params.disable_noise_speed_threshold
+        self.disable_noise = np.zeros(self.agents_num, dtype=np.bool)
+
+
     def _initialize_logs(self):
         self.collisions = 0
         self.steps = 0
@@ -190,21 +195,19 @@ class Experiment:
 
     def _compute_actions_threaded(self):
         want_logs = bool(self.save_logs and self.save_traj_lines)
-        max_workers = min(self.agents_num, os.cpu_count() or 1)
-        with ThreadPoolExecutor(max_workers=max_workers) as ex:
-            results = list(
-                ex.map(
-                    self._compute_one,
-                    range(self.agents_num),
-                    self.controllers,
-                    self.curr_batch,
-                    self.neigh_batch,
-                    self.neigh_sizes_batch,
-                    self.visible_counts_batch,
-                    self.goal_batch,
-                    [want_logs] * self.agents_num,
-                )
+        results = list(
+            self._executor.map(
+                self._compute_one,
+                range(self.agents_num),
+                self.controllers,
+                self.curr_batch,
+                self.neigh_batch,
+                self.neigh_sizes_batch,
+                self.visible_counts_batch,
+                self.goal_batch,
+                [want_logs] * self.agents_num,
             )
+        )
         for i, u in results:
             self.new_controls[i] = u
             if self.save_logs and self.save_traj_lines:
@@ -222,18 +225,38 @@ class Experiment:
 
     def _apply_controls(self):
         self.prev_agents_states = self.agents_states.copy()
+        
         for a_id in range(self.agents_num):
-            new_state = self._integrate(
+            new_state = np.zeros_like(self.agents_states[a_id])
+            new_state[0:3] = self._integrate(
                 self.dyn_models[a_id],
                 self.agents_states[a_id, 0:3],
                 self.new_controls[a_id],
                 self.dt,
                 self.rng,
+                not self.disable_noise[a_id]
             )
-            self.agents_states[a_id, 3:5] = (
+            new_state[3:5] = (
                 new_state[0:2] - self.agents_states[a_id, 0:2]
             ) / self.dt
-            self.agents_states[a_id, 0:3] = new_state.copy()
+            speed2 = np.sum(np.square(new_state[3:5]))
+            if self.disable_noise[a_id] and (speed2 > self.disable_noise_speed_threshold**2):
+                new_state[0:3] = self._integrate(
+                self.dyn_models[a_id],
+                self.agents_states[a_id, 0:3],
+                self.new_controls[a_id],
+                self.dt,
+                self.rng,
+                True
+            )
+            new_state[3:5] = (
+                new_state[0:2] - self.agents_states[a_id, 0:2]
+            ) / self.dt
+            self.agents_states[a_id] = new_state.copy()
+
+
+
+
 
     def _update_logs(self):
         self.t_curr = time.time() - self.t_start
@@ -254,22 +277,26 @@ class Experiment:
         dist2 = np.einsum("ij,ij->i", diff, diff)
         self.reached = (dist2 <= self.xy_goal_tolerance ** 2)
 
+    def _compute_near_goal_for_noise(self):
+        if not self.disable_noise_in_control_near_goal: return
+        diff = self.agents_states[:, 0:2] - self.goals_xy
+        dist2 = np.einsum("ij,ij->i", diff, diff)
+        self.disable_noise = (dist2 <= self.xy_goal_tolerance ** 2) 
+
+
     def _compute_flowtime(self):
         newly_done = self.reached & (~self.agents_done)
         if np.any(newly_done):
             self.agent_done_steps[newly_done] = self.steps + 1
 
     def _check_collisions(self):
-        for a1 in range(self.agents_num):
-            for a2 in range(self.agents_num):
-                if a1 == a2:
-                    continue
-                dist = np.linalg.norm(
-                    self.agents_states[a1, 0:2] - self.agents_states[a2, 0:2]
-                )
-                coll_dist = self.agents_sizes[a1] + self.agents_sizes[a2]
-                if dist < coll_dist:
-                    self.collisions += 1
+        pos = self.agents_states[:, :2]
+        delta = pos[:, None, :] - pos[None, :, :]
+        distance = np.sqrt(np.sum(delta * delta, axis=-1))
+        radii = self.agents_sizes[:, None] + self.agents_sizes[None, :]
+        hits = distance < radii
+        np.fill_diagonal(hits, False)
+        self.collisions += int(np.count_nonzero(hits))
 
     def _check_done(self):
         if self.all_at_goals:
@@ -280,8 +307,8 @@ class Experiment:
             self.done = bool(np.all(self.agents_done))
 
     def _check_stop(self) -> bool:
-        return self.collisions > 0 or self.done
-        # return self.done
+        # return self.collisions > 0 or self.done
+        return self.done
 
     def _get_result(
         self,
@@ -316,12 +343,18 @@ class Experiment:
         self._initialize()
         self._initialize_logs()
 
-        for iter in range(self.max_sim_steps):
-            self._compute_obs_batch()
-            self._compute_actions_threaded()
-            self._apply_controls()
-            self._update_logs()
-            if self._check_stop():
-                break
+        max_workers = min(self.agents_num, os.cpu_count() or 1)
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            self._executor = executor
+            try:
+                for iter in range(self.max_sim_steps):
+                    self._compute_obs_batch()
+                    self._compute_actions_threaded()
+                    self._apply_controls()
+                    self._update_logs()
+                    if self._check_stop():
+                        break
+            finally:
+                self._executor = None
 
         return self._get_result()

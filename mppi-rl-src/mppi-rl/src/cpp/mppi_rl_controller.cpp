@@ -74,10 +74,8 @@ void MPPIRLController::resetTrajectories() {
 
     MPPIORCAController::resetTrajectories();
 
-    control_sequence_rl =
-        xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
-    control_sequence_rl_std =
-        xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
+    control_sequence_rl.resize({time_steps - 1, dyn_model->controlDim()});
+    control_sequence_rl_std.resize({time_steps - 1, dyn_model->controlDim()});
     control_sequence_rl_std = xt::broadcast(xt::diagonal(sample_std),
                                             control_sequence_rl_std.shape());
 }
@@ -234,7 +232,7 @@ void MPPIRLController::updateSamplingParameters() {
 
 std::tuple<xt::xtensor<double, 1>, xt::xtensor<double, 1>>
 MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
-                           const xt::xtensor<double, 2> neighbors_states) {
+                           const xt::xtensor<double, 2> &neighbors_states) {
 
     xt::xtensor<double, 1> u_curr, std_curr;
 

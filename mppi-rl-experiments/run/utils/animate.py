@@ -464,5 +464,5 @@ def save_animation(frames, output_path, dt) -> None:
     imageio.mimsave(
         output_path,
         frames_rgb,
-        duration=int(dt * 1000),
+        fps=1/dt
     )

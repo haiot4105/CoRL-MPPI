@@ -77,7 +77,7 @@ target_link_libraries(mppi_rl_controller_library PUBLIC xsimd)
 target_link_libraries(mppi_rl_controller_library PUBLIC ortools::ortools)
 
 
-target_compile_options(mppi_rl_controller_library PRIVATE -O2 -fno-fast-math -ffp-contract=off -fexcess-precision=standard)
+target_compile_options(mppi_rl_controller_library PRIVATE -O3 -fno-fast-math -ffp-contract=off -fexcess-precision=standard)
 
 
 pybind11_add_module(_mppi_rl src/python/mppi_rl.cpp NO_EXTRAS)
@@ -87,7 +87,7 @@ target_link_libraries(_mppi_rl PUBLIC xtensor-python Python::NumPy)
 target_link_libraries(_mppi_rl PUBLIC onnxruntime::onnxruntime)
 target_link_libraries(_mppi_rl PRIVATE mppi_rl_controller_library ortools::ortools)
 
-target_compile_options(_mppi_rl PRIVATE -O2 -fno-fast-math -ffp-contract=off -fexcess-precision=standard)
+target_compile_options(_mppi_rl PRIVATE -O3 -fno-fast-math -ffp-contract=off -fexcess-precision=standard)
 
 
 

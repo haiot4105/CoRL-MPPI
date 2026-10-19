@@ -12,6 +12,8 @@
 		<noise_in_neigh_vel_std>[0.0, 0.0]</noise_in_neigh_vel_std>
 		<integrator>euler_substeps</integrator>
 		<euler_substeps>20</euler_substeps>
+		<disable_noise_in_control_near_goal>true</disable_noise_in_control_near_goal>
+		<disable_noise_speed_threshold>0.05</disable_noise_speed_threshold>
 	</experiment>
 	<algorithm name="mppi_orca">
 		<batch_size>1500</batch_size>

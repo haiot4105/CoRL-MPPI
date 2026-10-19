@@ -87,6 +87,11 @@ struct MPPIORCAParams : public BaseAlgParams {
     double jiggle_weight;
 };
 
+struct MPPINStepParams : public MPPIORCAParams {
+    virtual std::string algName() const override { return "mppi_n_step"; }
+    int32_t constraints_max_time;
+};
+
 struct MPPIRLParams : public MPPIORCAParams {
     virtual std::string algName() const override { return "mppi_rl"; }
 

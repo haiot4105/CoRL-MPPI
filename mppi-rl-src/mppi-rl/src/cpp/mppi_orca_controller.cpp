@@ -88,15 +88,18 @@ xt::xtensor<double, 3> MPPIORCAController::getRolloutTrajectories() {
 }
 
 void MPPIORCAController::resetTrajectories() {
-    generated_trajectories =
-        xt::zeros<double>({batch_size, time_steps, dyn_model->stateDim()});
-    traj_costs = xt::zeros<double>({batch_size});
 
-    excluded_traj       = xt::zeros<bool>({batch_size});
+    generated_trajectories.resize({batch_size, time_steps, dyn_model->stateDim()});
+    traj_costs.resize({batch_size});
+    traj_costs.fill(0.0);
+
+    excluded_traj.resize({batch_size});
+    excluded_traj.fill(false);
     excluded_traj_count = 0;
 
-    control_sequence_std =
-        xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
+    control_sequence_std.resize({time_steps - 1, dyn_model->controlDim()});
+
+        
     control_sequence_std =
         xt::broadcast(xt::diagonal(sample_std), control_sequence_std.shape());
 }
@@ -174,14 +177,10 @@ void MPPIORCAController::limitControl() {
 }
 
 void MPPIORCAController::updateTrajectory() {
+    
     for (size_t time_step = 0; time_step < time_steps - 1; ++time_step) {
-        xt::view(generated_trajectories, xt::all(), time_step + 1) =
-            xt::view(generated_trajectories, xt::all(), time_step) +
-            dyn_model->shift_batch(
-                xt::view(generated_trajectories, xt::all(), time_step), dt) +
-            dyn_model->dynamic_batch(
-                xt::view(generated_trajectories, xt::all(), time_step),
-                xt::view(sampled_controls, xt::all(), time_step), dt);
+        dyn_model->step_batch(generated_trajectories, sampled_controls,
+                                 time_step, dt);
     }
 }
 
@@ -262,16 +261,19 @@ void MPPIORCAController::jiggleCost() {
     auto pos_xy_btp = xt::view(generated_trajectories, xt::all(), xt::all(),
                                xt::range(0, dyn_model->positionDim()));
 
+
+    const size_t velocity_steps = jiggle_cost_max_time + 2;
     xt::xtensor<double, 3> vel_btp =
-        xt::zeros<double>({batch_size, time_steps, dyn_model->positionDim()});
+        xt::empty<double>({batch_size, velocity_steps, dyn_model->positionDim()});
     xt::view(vel_btp, xt::all(), 0, xt::all()) =
         xt::view(curr_initial_vel, xt::all());
 
-    xt::view(vel_btp, xt::all(), xt::range(1, time_steps), xt::all()) =
-        (xt::view(pos_xy_btp, xt::all(), xt::range(1, time_steps), xt::all()) -
-        xt::view(pos_xy_btp, xt::all(), xt::range(0, time_steps - 1),
+    xt::view(vel_btp, xt::all(), xt::range(1, velocity_steps), xt::all()) =
+        (xt::view(pos_xy_btp, xt::all(), xt::range(1, velocity_steps), xt::all()) -
+        xt::view(pos_xy_btp, xt::all(), xt::range(0, velocity_steps - 1),
                  xt::all())) /
             dt;
+
 
     size_t steps_into_account = jiggle_cost_max_time + 1;
 
@@ -338,11 +340,13 @@ void MPPIORCAController::updateControlSequence() {
 
     // auto traj_costs_excl = xt::view(traj_costs, xt::keep(included_traj));
 
-    auto beta = xt::amin(traj_costs, xt::evaluation_strategy::immediate);
-    auto eta =
-        xt::sum(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) + 1e-10);
-    auto weights =
-        xt::eval(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)) / eta);
+
+   auto beta = xt::amin(traj_costs, xt::evaluation_strategy::immediate);
+    auto unnormalized_weights =
+        xt::eval(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)));
+    const double eta = xt::sum(unnormalized_weights + 1e-10)();
+    auto weights = xt::eval(unnormalized_weights / eta);
+
 
     // auto sampled_controls_excl = xt::view(
     //     sampled_controls, xt::keep(included_traj), xt::all(), xt::all());
@@ -519,7 +523,7 @@ void MPPIORCAController::multiAgentCost() {
     auto diff_bntp =
         xt::view(nb_ntp, xt::newaxis(), xt::all(), xt::all(), xt::all()) -
         xt::view(ego_btp, xt::all(), xt::newaxis(), xt::all(), xt::all());
-    auto dist_bnt = xt::sqrt(xt::sum(xt::square(diff_bntp), {3}));
+        auto dist_bnt = xt::eval(xt::sqrt(xt::sum(xt::square(diff_bntp), {3})));
 
     auto nb_sizes = xt::view(curr_neighbors_sizes, xt::all());
     auto thresh_n = nb_sizes + agent_size + 2.0 * rad_eps;
@@ -532,9 +536,9 @@ void MPPIORCAController::multiAgentCost() {
     traj_costs =
         xt::where(collided_b, traj_costs + ma_collision_value, traj_costs);
 
-    auto min_dist_bt      = xt::amin(dist_bnt, {1});
+    auto min_dist_bt      = xt::eval(xt::amin(dist_bnt, {1}));
     auto min_dist_safe_bt = xt::maximum(min_dist_bt, eps);
-    auto near_mask_bt     = (min_dist_bt <= ma_dist_threshold);
+    auto near_mask_bt     = xt::eval(min_dist_bt <= ma_dist_threshold);
 
     // Min dist cost
     auto invdist_bt = 1.0 / min_dist_safe_bt;
@@ -601,6 +605,17 @@ void MPPIORCAController::excludeUnsafeTrajectories() {
     curr_y     = curr_initial_state(1);
     curr_theta = curr_initial_state(2);
 
+    xt::xtensor<double, 2> adjusted_constraints = curr_linear_constraints;
+    if (noise_in_control) {
+        const double cos_theta = std::cos(curr_theta);
+        const double sin_theta = std::sin(curr_theta);
+        for (size_t i = 0; i < adjusted_constraints.shape(0); ++i) {
+            const double coef = adjusted_constraints(i, 0) * cos_theta +
+                                adjusted_constraints(i, 1) * sin_theta;
+            adjusted_constraints(i, 2) -=
+                k_alpha2 * std::abs(coef * control_noise_std[0]);
+        }
+    }
     excluded_traj_count = 0;
     for (size_t batch = 0; batch < batch_size; ++batch) {
 
@@ -614,16 +629,9 @@ void MPPIORCAController::excludeUnsafeTrajectories() {
         for (size_t line_id = 0; line_id < curr_linear_constraints.shape(0);
              ++line_id) {
 
-            xt::xtensor<double, 1> line =
-                xt::view(curr_linear_constraints, line_id, xt::all());
-            double a = line[0];
-            double b = line[1];
-            double c = line[2];
-
-            if (noise_in_control) {
-                double coef = (a * cos(curr_theta) + b * sin(curr_theta));
-                c = c - k_alpha2 * std::abs(coef * control_noise_std[0]);
-            }
+            const double a = adjusted_constraints(line_id, 0);
+            const double b = adjusted_constraints(line_id, 1);
+            const double c = adjusted_constraints(line_id, 2);
 
             if ((a * next_x + b * next_y + c) > 1e-3) {
                 excluded_traj_count += 1;

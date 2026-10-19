@@ -146,4 +146,50 @@ getDynamics(const std::shared_ptr<BaseAgentParams> &ag_params) {
     }
 }
 
+
+
+void BaseDynamics::step_batch(xt::xtensor<double, 3>& trajectories,
+                                 const xt::xtensor<double, 3>& controls,
+                                 size_t step, double dt) {
+    xt::view(trajectories, xt::all(), step + 1) =
+        xt::view(trajectories, xt::all(), step) +
+        shift_batch(xt::view(trajectories, xt::all(), step), dt) +
+        dynamic_batch(xt::view(trajectories, xt::all(), step),
+                      xt::view(controls, xt::all(), step), dt);
+}
+
+void DiffDrive::step_batch(xt::xtensor<double, 3>& trajectories,
+                           const xt::xtensor<double, 3>& controls,
+                           size_t step, double dt) {
+    for (size_t b = 0; b < trajectories.shape(0); ++b) {
+        const double theta = trajectories(b, step, 2);
+        const double v = std::min(std::max(controls(b, step, 0), v_min), v_max);
+        const double w = std::min(std::max(controls(b, step, 1), w_min), w_max);
+        const double dx = v * std::cos(theta) * dt;
+        const double dy = v * std::sin(theta) * dt;
+        const double dtheta = w * dt;
+        // Preserve the original state + zero shift + dynamic operation order.
+        trajectories(b, step + 1, 0) = (trajectories(b, step, 0) + 0.0) + dx;
+        trajectories(b, step + 1, 1) = (trajectories(b, step, 1) + 0.0) + dy;
+        trajectories(b, step + 1, 2) = (trajectories(b, step, 2) + 0.0) + dtheta;
+    }
+}
+
+void CarLike::step_batch(xt::xtensor<double, 3>& trajectories,
+                           const xt::xtensor<double, 3>& controls,
+                           size_t step, double dt) {
+    for (size_t b = 0; b < trajectories.shape(0); ++b) {
+        const double theta = trajectories(b, step, 2);
+        const double v = std::min(std::max(controls(b, step, 0), v_min), v_max);
+        const double w = std::min(std::max(controls(b, step, 1), phi_min), phi_max);
+        const double dx = v * std::cos(theta) * dt;
+        const double dy = v * std::sin(theta) * dt;
+        const double dtheta = v / wheel_base * std::tan(w) * dt;
+        // Preserve the original state + zero shift + dynamic operation order.
+        trajectories(b, step + 1, 0) = (trajectories(b, step, 0) + 0.0) + dx;
+        trajectories(b, step + 1, 1) = (trajectories(b, step, 1) + 0.0) + dy;
+        trajectories(b, step + 1, 2) = (trajectories(b, step, 2) + 0.0) + dtheta;
+    }
+}
+
 } // namespace mppirl

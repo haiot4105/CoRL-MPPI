@@ -19,26 +19,27 @@ class BaseDynamics {
     virtual size_t controlDim() const { return 0; }
     virtual size_t positionDim() const { return 0; }
 
-
-
     BaseDynamics() = default;
 
-    BaseDynamics(const std::shared_ptr<BaseAgentParams> &params) {};
+    BaseDynamics(const std::shared_ptr<BaseAgentParams> &params){};
 
-    virtual auto shift(const xt::xtensor<double, 1> &state, double dt)
-        -> xt::xtensor<double, 1>;
+    virtual auto shift(const xt::xtensor<double, 1> &state,
+                       double dt) -> xt::xtensor<double, 1>;
 
-    virtual auto dynamic(const xt::xtensor<double, 1> &state, const xt::xtensor<double, 1> &control,
+    virtual auto dynamic(const xt::xtensor<double, 1> &state,
+                         const xt::xtensor<double, 1> &control,
                          double dt) -> xt::xtensor<double, 1>;
 
-    virtual auto shift_batch(const xt::xtensor<double, 2> &states, double dt)
-        -> xt::xtensor<double, 2>;
+    virtual auto shift_batch(const xt::xtensor<double, 2> &states,
+                             double dt) -> xt::xtensor<double, 2>;
 
-    virtual auto dynamic_batch(const xt::xtensor<double, 2> &states, const xt::xtensor<double, 2> &controls,
-                         double dt) -> xt::xtensor<double, 2>;
+    virtual auto dynamic_batch(const xt::xtensor<double, 2> &states,
+                               const xt::xtensor<double, 2> &controls,
+                               double dt) -> xt::xtensor<double, 2>;
 
-
-
+    virtual void step_batch(xt::xtensor<double, 3> &trajectories,
+                            const xt::xtensor<double, 3> &controls, size_t step,
+                            double dt);
 };
 
 class DiffDrive : public BaseDynamics {
@@ -47,19 +48,25 @@ class DiffDrive : public BaseDynamics {
     virtual size_t controlDim() const override { return 2; }
     virtual size_t positionDim() const override { return 2; }
 
-
     DiffDrive(const std::shared_ptr<BaseAgentParams> &params);
 
-    auto shift(const xt::xtensor<double, 1> &state, double dt) -> xt::xtensor<double, 1> override;
+    auto shift(const xt::xtensor<double, 1> &state,
+               double dt) -> xt::xtensor<double, 1> override;
 
-    auto dynamic(const xt::xtensor<double, 1> &state, const xt::xtensor<double, 1> &control,
+    auto dynamic(const xt::xtensor<double, 1> &state,
+                 const xt::xtensor<double, 1> &control,
                  double dt) -> xt::xtensor<double, 1> override;
 
-    auto shift_batch(const xt::xtensor<double, 2> &states, double dt)
-        -> xt::xtensor<double, 2> override;
+    auto shift_batch(const xt::xtensor<double, 2> &states,
+                     double dt) -> xt::xtensor<double, 2> override;
 
-    auto dynamic_batch(const xt::xtensor<double, 2> &states, const xt::xtensor<double, 2> &controls,
-                         double dt) -> xt::xtensor<double, 2> override;
+    auto dynamic_batch(const xt::xtensor<double, 2> &states,
+                       const xt::xtensor<double, 2> &controls,
+                       double dt) -> xt::xtensor<double, 2> override;
+
+    void step_batch(xt::xtensor<double, 3> &trajectories,
+                    const xt::xtensor<double, 3> &controls, size_t step,
+                    double dt) override;
 
     double v_min;
     double v_max;
@@ -74,31 +81,35 @@ class CarLike : public BaseDynamics {
     virtual size_t controlDim() const override { return 2; }
     virtual size_t positionDim() const override { return 2; }
 
-
     CarLike(const std::shared_ptr<BaseAgentParams> &params);
 
-    auto shift(const xt::xtensor<double, 1> &state, double dt) -> xt::xtensor<double, 1> override;
+    auto shift(const xt::xtensor<double, 1> &state,
+               double dt) -> xt::xtensor<double, 1> override;
 
-    auto dynamic(const xt::xtensor<double, 1> &state, const xt::xtensor<double, 1> &control,
+    auto dynamic(const xt::xtensor<double, 1> &state,
+                 const xt::xtensor<double, 1> &control,
                  double dt) -> xt::xtensor<double, 1> override;
 
-    auto shift_batch(const xt::xtensor<double, 2> &states, double dt) 
-        -> xt::xtensor<double, 2> override;
+    auto shift_batch(const xt::xtensor<double, 2> &states,
+                     double dt) -> xt::xtensor<double, 2> override;
 
-    auto dynamic_batch(const xt::xtensor<double, 2> &states, const xt::xtensor<double, 2> &controls,
-                         double dt) -> xt::xtensor<double, 2> override;
+    auto dynamic_batch(const xt::xtensor<double, 2> &states,
+                       const xt::xtensor<double, 2> &controls,
+                       double dt) -> xt::xtensor<double, 2> override;
+
+    void step_batch(xt::xtensor<double, 3> &trajectories,
+                       const xt::xtensor<double, 3> &controls, size_t step,
+                       double dt) override;
 
     double v_min;
     double v_max;
     double phi_min;
     double phi_max;
     double wheel_base;
-
 };
 
-
-
-std::shared_ptr<BaseDynamics> getDynamics(const std::shared_ptr<BaseAgentParams> &ag_params);
+std::shared_ptr<BaseDynamics>
+getDynamics(const std::shared_ptr<BaseAgentParams> &ag_params);
 
 } // namespace mppirl
 #endif // MPPI_RL_CPP_DYNAMICS_HPP

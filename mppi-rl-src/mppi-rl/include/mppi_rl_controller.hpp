@@ -40,7 +40,7 @@ class MPPIRLController : public MPPIORCAController {
 
     std::tuple<xt::xtensor<double, 1>, xt::xtensor<double, 1>>
     doRLStep(size_t t, const xt::xtensor<double, 1> &state,
-             const xt::xtensor<double, 2> neighbors_states);
+             const xt::xtensor<double, 2> &neighbors_states);
 
     void computeInitialControlSequence(
         xt::xtensor<double, 2> &curr_control_sequence,
