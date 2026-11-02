@@ -1,0 +1,60 @@
+xml_config: ../alg_configs/car_like_mppi_config.xml
+
+study:
+  name_prefix: car_like_orca_mppi_tuning
+  storage: sqlite:///../mppi_optuna.db
+  direction: minimize
+  n_trials: 1000
+  n_jobs: 3
+  load_if_exists: true
+  sampler:
+    type: tpe
+    seed: 10
+    multivariate: true
+    n_startup_trials: 10
+    constant_liar: true
+  pruner:
+    type: successive_halving
+
+scenarios:
+  - path: ../../../tasks/car-like/corridor-diag-car-like-scenario-unc
+    tasks: [9, 12]
+    retry: 5
+  - path: ../../../tasks/car-like/circle-car-like-scenario-unc
+    tasks: [15, 45, 50]
+    retry: 5
+  - path: ../../../tasks/car-like/circle-layered-car-like-scenario-unc
+    tasks: [2, 3]
+    retry: 5
+
+search_space:
+  ma_dist_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  ma_av_dist_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  ma_collision_value:
+    type: float
+    low: 10.0
+    high: 100000.0
+    log: true
+  dist_to_goal_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  terminal_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  jiggle_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true

@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<root>
+	<experiment>
+		<timestep>0.1</timestep>
+		<xy_goal_tolerance>0.3</xy_goal_tolerance>
+		<max_steps>500</max_steps>
+		<seed>0</seed>
+		<noise_in_pos_std>[0.0, 0.0, 0.0]</noise_in_pos_std>
+		<noise_in_vel_std>[0.0, 0.0]</noise_in_vel_std>
+		<noise_in_goal_std>[0.0, 0.0, 0.0]</noise_in_goal_std>
+		<noise_in_neigh_pos_std>[0.0, 0.0]</noise_in_neigh_pos_std>
+		<noise_in_neigh_vel_std>[0.0, 0.0]</noise_in_neigh_vel_std>
+		<integrator>euler_substeps</integrator>
+		<euler_substeps>20</euler_substeps>
+	</experiment>
+	<algorithm name="mppi_orca">
+		<batch_size>1500</batch_size>
+		<time_steps>30</time_steps>
+		<sample_mean>[0.0, 0.0]</sample_mean>
+		<sample_cov>[[0.1, 0.0], [0.0, 0.1]]</sample_cov>
+		<control_limits>[[-1.0, 1.0], [-0.785, 0.785]]</control_limits>
+		<initial_values>[0.0, 0.0]</initial_values>
+		<dt>0.1</dt>
+		<mppi_lambda>1.25</mppi_lambda>
+		<mppi_gamma>0.000001</mppi_gamma>
+		<control_noise_std>[0.32, 0.32]</control_noise_std>
+		<rad_eps>0.01</rad_eps>
+		<use_ma_cost>true</use_ma_cost>
+		<ma_dist_weight>27.259861889572104</ma_dist_weight>
+		<ma_av_dist_weight>0.2706667766728605</ma_av_dist_weight>
+		<ma_side_weight>0.0</ma_side_weight>
+		<ma_collision_value>186.12654794145453</ma_collision_value>
+		<ma_side_dist_threshold>3.0</ma_side_dist_threshold>
+		<ma_dist_threshold>1.0</ma_dist_threshold>
+		<ma_close_to_goal_dist>0.5</ma_close_to_goal_dist>
+		<ma_close_to_goal_ts>3</ma_close_to_goal_ts>
+		<max_neighbors_num>5</max_neighbors_num>
+		<dist_to_goal_weight>17.089335707255646</dist_to_goal_weight>
+		<lookahead_distance>5.0</lookahead_distance>
+		<lookahead_close_to_goal_dist>0.3</lookahead_close_to_goal_dist>
+		<terminal_weight>0.3806594287887756</terminal_weight>
+		<use_chebyshev_mppi>true</use_chebyshev_mppi>
+		<exclude_trajectories>true</exclude_trajectories>
+		<orca_time_boundary>0.11</orca_time_boundary>
+		<orca_responsibility_factor>0.5</orca_responsibility_factor>
+		<orca_opt_zero_vel>true</orca_opt_zero_vel>
+		<orca_ignore_radius>1.0</orca_ignore_radius>
+		<k_alpha>-3.0</k_alpha>
+		<k_alpha2>-2.4</k_alpha2>
+		<noise_in_control>true</noise_in_control>
+		<jiggle_close_to_goal_dist>1.0</jiggle_close_to_goal_dist>
+		<jiggle_cost_max_time>0</jiggle_cost_max_time>
+		<jiggle_weight>0.21507339059392994</jiggle_weight>
+	</algorithm>
+</root>

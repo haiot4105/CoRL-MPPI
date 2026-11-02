@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<root>
+<experiment>
+		<timestep>0.1</timestep>
+		<xy_goal_tolerance>0.3</xy_goal_tolerance>
+		<max_steps>1000</max_steps>
+		<seed>0</seed>
+		<noise_in_pos_std>[0.0, 0.0, 0.0]</noise_in_pos_std>
+		<noise_in_vel_std>[0.0, 0.0]</noise_in_vel_std>
+		<noise_in_goal_std>[0.0, 0.0, 0.0]</noise_in_goal_std>
+		<noise_in_neigh_pos_std>[0.0, 0.0]</noise_in_neigh_pos_std>
+		<noise_in_neigh_vel_std>[0.0, 0.0]</noise_in_neigh_vel_std>
+		<integrator>euler_substeps</integrator>
+		<euler_substeps>20</euler_substeps>
+	</experiment>
+	<algorithm name="synchronization"/>
+</root>
