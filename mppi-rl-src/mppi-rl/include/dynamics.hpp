@@ -1,5 +1,6 @@
 #include <cmath>
 #include <iostream>
+#include <tuple>
 #include <xtensor/xfixed.hpp>
 #include <xtensor/xio.hpp>
 #include <xtensor/xrandom.hpp>
@@ -23,23 +24,31 @@ class BaseDynamics {
 
     BaseDynamics(const std::shared_ptr<BaseAgentParams> &params){};
 
-    virtual auto shift(const xt::xtensor<double, 1> &state,
-                       double dt) -> xt::xtensor<double, 1>;
+    virtual auto getLimits() -> xt::xtensor<double, 2> const;
 
-    virtual auto dynamic(const xt::xtensor<double, 1> &state,
-                         const xt::xtensor<double, 1> &control,
-                         double dt) -> xt::xtensor<double, 1>;
+    virtual auto
+    f(const xt::xtensor<double, 1> &state) -> xt::xtensor<double, 1>;
 
-    virtual auto shift_batch(const xt::xtensor<double, 2> &states,
-                             double dt) -> xt::xtensor<double, 2>;
+    virtual auto g(const xt::xtensor<double, 1> &state,
+                   double dt) -> xt::xtensor<double, 2>;
 
-    virtual auto dynamic_batch(const xt::xtensor<double, 2> &states,
-                               const xt::xtensor<double, 2> &controls,
-                               double dt) -> xt::xtensor<double, 2>;
+    virtual auto step(const xt::xtensor<double, 1> &state,
+                      const xt::xtensor<double, 1> &control,
+                      double dt) -> xt::xtensor<double, 1>;
 
-    virtual void step_batch(xt::xtensor<double, 3> &trajectories,
-                            const xt::xtensor<double, 3> &controls, size_t step,
-                            double dt);
+    virtual auto
+    fBatch(const xt::xtensor<double, 2> &states) -> xt::xtensor<double, 2>;
+
+    virtual auto gBatch(const xt::xtensor<double, 2> &states,
+                        double dt) -> xt::xtensor<double, 3>;
+
+    virtual auto guBatch(const xt::xtensor<double, 2> &states,
+                         const xt::xtensor<double, 2> &controls,
+                         double dt) -> xt::xtensor<double, 2>;
+
+    virtual void stepBatch(xt::xtensor<double, 3> &trajectories,
+                           const xt::xtensor<double, 3> &controls, size_t step,
+                           double dt);
 };
 
 class DiffDrive : public BaseDynamics {
@@ -50,28 +59,37 @@ class DiffDrive : public BaseDynamics {
 
     DiffDrive(const std::shared_ptr<BaseAgentParams> &params);
 
-    auto shift(const xt::xtensor<double, 1> &state,
-               double dt) -> xt::xtensor<double, 1> override;
+    auto getLimits() -> xt::xtensor<double, 2> const override;
 
-    auto dynamic(const xt::xtensor<double, 1> &state,
-                 const xt::xtensor<double, 1> &control,
-                 double dt) -> xt::xtensor<double, 1> override;
+    auto
+    f(const xt::xtensor<double, 1> &state) -> xt::xtensor<double, 1> override;
 
-    auto shift_batch(const xt::xtensor<double, 2> &states,
-                     double dt) -> xt::xtensor<double, 2> override;
+    auto g(const xt::xtensor<double, 1> &state,
+           double dt) -> xt::xtensor<double, 2> override;
 
-    auto dynamic_batch(const xt::xtensor<double, 2> &states,
-                       const xt::xtensor<double, 2> &controls,
-                       double dt) -> xt::xtensor<double, 2> override;
+    auto step(const xt::xtensor<double, 1> &state,
+              const xt::xtensor<double, 1> &control,
+              double dt) -> xt::xtensor<double, 1> override;
 
-    void step_batch(xt::xtensor<double, 3> &trajectories,
-                    const xt::xtensor<double, 3> &controls, size_t step,
-                    double dt) override;
+    auto fBatch(const xt::xtensor<double, 2> &states)
+        -> xt::xtensor<double, 2> override;
+
+    auto gBatch(const xt::xtensor<double, 2> &states,
+                double dt) -> xt::xtensor<double, 3> override;
+
+    auto guBatch(const xt::xtensor<double, 2> &states,
+                 const xt::xtensor<double, 2> &controls,
+                 double dt) -> xt::xtensor<double, 2> override;
+
+    void stepBatch(xt::xtensor<double, 3> &trajectories,
+                   const xt::xtensor<double, 3> &controls, size_t step,
+                   double dt) override;
 
     double v_min;
     double v_max;
     double w_min;
     double w_max;
+    xt::xtensor<double, 2> u_max;
 };
 
 class CarLike : public BaseDynamics {
@@ -83,29 +101,38 @@ class CarLike : public BaseDynamics {
 
     CarLike(const std::shared_ptr<BaseAgentParams> &params);
 
-    auto shift(const xt::xtensor<double, 1> &state,
-               double dt) -> xt::xtensor<double, 1> override;
+    auto getLimits() -> xt::xtensor<double, 2> const override;
 
-    auto dynamic(const xt::xtensor<double, 1> &state,
-                 const xt::xtensor<double, 1> &control,
-                 double dt) -> xt::xtensor<double, 1> override;
+    auto
+    f(const xt::xtensor<double, 1> &state) -> xt::xtensor<double, 1> override;
 
-    auto shift_batch(const xt::xtensor<double, 2> &states,
-                     double dt) -> xt::xtensor<double, 2> override;
+    auto g(const xt::xtensor<double, 1> &state,
+           double dt) -> xt::xtensor<double, 2> override;
 
-    auto dynamic_batch(const xt::xtensor<double, 2> &states,
-                       const xt::xtensor<double, 2> &controls,
-                       double dt) -> xt::xtensor<double, 2> override;
+    auto step(const xt::xtensor<double, 1> &state,
+              const xt::xtensor<double, 1> &control,
+              double dt) -> xt::xtensor<double, 1> override;
 
-    void step_batch(xt::xtensor<double, 3> &trajectories,
-                       const xt::xtensor<double, 3> &controls, size_t step,
-                       double dt) override;
+    auto fBatch(const xt::xtensor<double, 2> &states)
+        -> xt::xtensor<double, 2> override;
+
+    auto gBatch(const xt::xtensor<double, 2> &states,
+                double dt) -> xt::xtensor<double, 3> override;
+
+    auto guBatch(const xt::xtensor<double, 2> &states,
+                 const xt::xtensor<double, 2> &controls,
+                 double dt) -> xt::xtensor<double, 2> override;
+
+    void stepBatch(xt::xtensor<double, 3> &trajectories,
+                   const xt::xtensor<double, 3> &controls, size_t step,
+                   double dt) override;
 
     double v_min;
     double v_max;
     double phi_min;
     double phi_max;
     double wheel_base;
+    xt::xtensor<double, 2> u_max;
 };
 
 std::shared_ptr<BaseDynamics>

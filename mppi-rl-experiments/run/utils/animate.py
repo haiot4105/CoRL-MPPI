@@ -378,7 +378,7 @@ def render_animation(
 
             if mppi_trajs is not None and source_t < len(mppi_trajs):
                 traj_batch_skip = 1
-                traj_dt_skip = 1
+                traj_dt_skip = 3
 
                 if i >= len(mppi_trajs[source_t]):
                     continue

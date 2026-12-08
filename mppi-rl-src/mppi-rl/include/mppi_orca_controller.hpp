@@ -53,6 +53,8 @@ class MPPIORCAController : public IController {
     virtual void setNeighbors(const xt::xtensor<double, 2> &neighbors_states,
                               const xt::xtensor<double, 1> &neighbors_sizes);
 
+    virtual void computeConstraints();
+
     virtual void updateSamplingParameters();
 
     virtual void generateSamples();
@@ -105,6 +107,8 @@ class MPPIORCAController : public IController {
     xt::xtensor<double, 2> control_sequence;
     xt::xtensor<double, 2> control_sequence_std;
 
+
+    xt::xtensor<double, 2> prev_control_sequence;
     xt::xtensor<double, 2> main_trajectory;
 
     xt::xtensor<double, 3> generated_trajectories;
@@ -113,7 +117,7 @@ class MPPIORCAController : public IController {
     xt::xtensor<bool, 1> excluded_traj;
     size_t excluded_traj_count;
 
-    size_t neighbors_num;
+    size_t overall_neighbors_num;
     xt::xtensor<double, 3> neighbors_traj;
     xt::xtensor<double, 2> curr_neighbors_states;
     xt::xtensor<double, 2> curr_neighbors_vel;
@@ -140,6 +144,10 @@ class MPPIORCAController : public IController {
     size_t ma_close_to_goal_ts;
     size_t max_neighbors_num;
     double dist_to_goal_weight;
+    double near_goal_distance_weight_decreased;
+    double near_goal_enter_distance;
+    double near_goal_exit_distance;
+    double near_goal_neighbor_distance;
     double terminal_weight;
     double lookahead_distance;
     double lookahead_close_to_goal_dist;
@@ -154,12 +162,16 @@ class MPPIORCAController : public IController {
     double k_alpha;
     double k_alpha2;
 
-    size_t constraints_max_time;
-
-    xt::xtensor<double, 2> curr_linear_constraints;
+    xt::xtensor<double, 2> curr_constraints;
 
     bool noise_in_control;
     xt::xtensor<double, 1> control_noise_std;
+
+
+
+    bool robot_goes_to_goal = true;
+
+    double dist_to_goal_weight_real;
 };
 
 } // namespace mppirl

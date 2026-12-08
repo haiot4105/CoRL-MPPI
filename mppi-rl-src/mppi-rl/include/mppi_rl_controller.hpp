@@ -4,7 +4,7 @@
 #include "dynamics.hpp"
 #include "params.hpp"
 
-#include "mppi_orca_controller.hpp"
+#include "mppi_orca_nstep_controller.hpp"
 
 #include <cstddef>
 #include <onnxruntime_cxx_api.h>
@@ -17,7 +17,7 @@ using std::cout;
 using std::endl;
 using namespace xt::placeholders;
 
-class MPPIRLController : public MPPIORCAController {
+class MPPIRLController : public MPPINStepController {
   public:
     explicit MPPIRLController(size_t a_id);
 
@@ -42,9 +42,7 @@ class MPPIRLController : public MPPIORCAController {
     doRLStep(size_t t, const xt::xtensor<double, 1> &state,
              const xt::xtensor<double, 2> &neighbors_states);
 
-    void computeInitialControlSequence(
-        xt::xtensor<double, 2> &curr_control_sequence,
-        xt::xtensor<double, 2> &curr_control_sequence_std, bool use_rl);
+    void computeRLControlSequence();
 
     void controlCost() override;
 
@@ -89,8 +87,6 @@ class MPPIRLController : public MPPIORCAController {
     double window;
     double scale;
     int32_t model_max_obs;
-
-    size_t constraints_max_time;
     std::string weights_path;
 
     size_t rl_batches;

@@ -1,6 +1,7 @@
 #include "mppi_rl_controller.hpp"
 #include "adjust_distribution.hpp"
 #include "mppi_orca_controller.hpp"
+#include "mppi_orca_nstep_controller.hpp"
 #include "utils.hpp"
 #include "xtensor/xslice.hpp"
 #include "xtensor/xtensor_forward.hpp"
@@ -12,7 +13,7 @@
 
 namespace mppirl {
 MPPIRLController::MPPIRLController(size_t a_id)
-    : mppirl::MPPIORCAController(a_id),
+    : mppirl::MPPINStepController(a_id),
       env(ORT_LOGGING_LEVEL_WARNING, "mppi_rl_controller"), session_options(),
       session(nullptr), io(nullptr), obs_tensor(nullptr), ego_tensor(nullptr),
       neighbors_tensor(nullptr), neighbor_mask_tensor(nullptr),
@@ -31,7 +32,7 @@ MPPIRLController::MPPIRLController(size_t a_id)
 
 void MPPIRLController::setAlgParams(
     const std::shared_ptr<BaseAlgParams> &alg_params) {
-    MPPIORCAController::setAlgParams(alg_params);
+    MPPINStepController::setAlgParams(alg_params);
 
     auto mppi_rl_params = std::dynamic_pointer_cast<MPPIRLParams>(alg_params);
 
@@ -46,7 +47,6 @@ void MPPIRLController::setAlgParams(
         setupModel();
     }
     use_chebyshev_rl     = mppi_rl_params->use_chebyshev_rl;
-    constraints_max_time = mppi_rl_params->constraints_max_time;
     scale                = 0.03 / (agent_size);
     window               = mppi_rl_params->window * scale;
 
@@ -55,12 +55,12 @@ void MPPIRLController::setAlgParams(
 
 void MPPIRLController::setAgentParams(
     const std::shared_ptr<BaseAgentParams> &ag_params) {
-    MPPIORCAController::setAgentParams(ag_params);
+    MPPINStepController::setAgentParams(ag_params);
     scale = 0.03 / (agent_size);
 }
 
 void MPPIRLController::resetControlSeq() {
-    MPPIORCAController::resetControlSeq();
+    MPPINStepController::resetControlSeq();
 
     control_sequence_rl =
         xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
@@ -72,7 +72,7 @@ void MPPIRLController::resetControlSeq() {
 
 void MPPIRLController::resetTrajectories() {
 
-    MPPIORCAController::resetTrajectories();
+    MPPINStepController::resetTrajectories();
 
     control_sequence_rl.resize({time_steps - 1, dyn_model->controlDim()});
     control_sequence_rl_std.resize({time_steps - 1, dyn_model->controlDim()});
@@ -162,10 +162,10 @@ void MPPIRLController::setupModel() {
         obs_buf =
             xt::zeros<float>({static_cast<size_t>(input_shapes[obs_input][1])});
     }
-    rnn_in_buf  = xt::zeros<float>({rnn_states_size});
-    means_buf   = xt::zeros<float>({output_shapes[0][1]});
-    stds_buf    = xt::zeros<float>({output_shapes[1][1]});
-    rnn_out_buf = xt::zeros<float>({rnn_states_size});
+    rnn_in_buf       = xt::zeros<float>({rnn_states_size});
+    means_buf        = xt::zeros<float>({output_shapes[0][1]});
+    stds_buf         = xt::zeros<float>({output_shapes[1][1]});
+    rnn_out_buf      = xt::zeros<float>({rnn_states_size});
     rnn_out_buf_prev = xt::zeros<float>({rnn_states_size});
 
     if (use_encoder_inputs) {
@@ -213,20 +213,11 @@ void MPPIRLController::setupModel() {
 }
 
 void MPPIRLController::updateSamplingParameters() {
-
-    curr_linear_constraints = mppirl::computeLinearConstraintsForState(
-        curr_initial_state, curr_initial_vel, curr_neighbors_states,
-        curr_neighbors_vel, curr_neighbors_sizes, orca_params);
-
-    if (mppi_batches > 0) {
-        computeInitialControlSequence(control_sequence, control_sequence_std,
-                                      false);
-    }
+    MPPINStepController::updateSamplingParameters();
     if (rl_batches > 0) {
         std::copy(rnn_out_buf_prev.begin(), rnn_out_buf_prev.end(),
                   rnn_in_buf.begin());
-        computeInitialControlSequence(control_sequence_rl,
-                                      control_sequence_rl_std, true);
+        computeRLControlSequence();
     }
 }
 
@@ -307,59 +298,30 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
     return {{linear_speed, angular_speed}, {linear_std, angular_std}};
 }
 
-void MPPIRLController::computeInitialControlSequence(
-    xt::xtensor<double, 2> &curr_control_sequence,
-    xt::xtensor<double, 2> &curr_control_sequence_std, bool use_rl) {
+void MPPIRLController::computeRLControlSequence() {
 
     xt::xtensor<double, 1> curr_state =
         xt::view(curr_initial_state, xt::range(0, dyn_model->stateDim()));
-    xt::xtensor<double, 1> curr_vel =
-        xt::view(curr_initial_vel, xt::range(0, dyn_model->positionDim()));
+
     xt::xtensor<double, 2> neighbors_states_predicted;
     xt::xtensor<double, 1> u_curr, std_curr;
-    bool feasible       = false;
-    size_t predict_time = use_rl ? time_steps - 1 : constraints_max_time;
-    bool use_chebyshev  = use_rl ? use_chebyshev_rl : use_chebyshev_mppi;
+
+    size_t predict_time = time_steps - 1;
 
     for (size_t t = 0; t < predict_time; ++t) {
 
         neighbors_states_predicted =
-            xt::view(neighbors_traj, xt::range(0, neighbors_num), t, xt::all());
+            xt::view(neighbors_traj, xt::range(0, overall_neighbors_num), t, xt::all());
+        std::tie(u_curr, std_curr) =
+            doRLStep(t, curr_state, neighbors_states_predicted);
 
-        if (use_rl) {
-            std::tie(u_curr, std_curr) =
-                doRLStep(t, curr_state, neighbors_states_predicted);
-        } else {
-            u_curr   = xt::view(curr_control_sequence, t, xt::all());
-            std_curr = xt::view(curr_control_sequence_std, t, xt::all());
-        }
+        xt::view(control_sequence_rl, t, xt::all())     = u_curr;
+        xt::view(control_sequence_rl_std, t, xt::all()) = std_curr;
 
-        if (t < constraints_max_time) {
-            auto linear_constraints =
-                (t == 0) ? curr_linear_constraints
-                         : computeLinearConstraintsForState(
-                               curr_state, curr_vel, neighbors_states_predicted,
-                               curr_neighbors_vel, curr_neighbors_sizes,
-                               orca_params);
+        // auto dx = dyn_model->shift(curr_state, dt) +
+        //           dyn_model->dynamic(curr_state, u_curr, dt);
 
-            auto prev_u   = xt::eval(u_curr);
-            auto prev_std = xt::eval(std_curr);
-
-            std::tie(feasible, u_curr, std_curr) = computeNewDistribution(
-                agent_id, curr_state, u_curr, std_curr, linear_constraints,
-                control_limits, control_noise_std, noise_in_control, k_alpha,
-                k_alpha2, use_chebyshev);
-        }
-
-        xt::view(curr_control_sequence, t, xt::all())     = u_curr;
-        xt::view(curr_control_sequence_std, t, xt::all()) = std_curr;
-
-        auto dx = dyn_model->shift(curr_state, dt) +
-                  dyn_model->dynamic(curr_state, u_curr, dt);
-
-        curr_state = curr_state + dx;
-
-        curr_vel = xt::view(dx, xt::range(0, dyn_model->positionDim())) / dt;
+        curr_state = dyn_model->step(curr_state, u_curr, dt);
     }
 }
 

@@ -40,6 +40,7 @@ std::vector<mppirl::ORCALine> mppirl::computeORCALines(
 
 		rel_position = neighbor_pos - agent_pos; // (P_b - P_a)
 		curr_dist = xt::linalg::norm(rel_position, 2);
+
 		if (curr_dist > params.ignore_radius) {
 			continue;
 		}

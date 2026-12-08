@@ -13,6 +13,7 @@ from ._mppi_rl import (
     _BaseAlgParams,
     _RLParams,
     _MPPIORCAParams,
+    _MPPINStepParams,
     _MPPIRLParams,
     _CarLikeAgentParams
 )
@@ -28,6 +29,7 @@ def _python_cpp_types(obj_type):
         BaseAlgParams: _BaseAlgParams,
         RLParams: _RLParams,
         MPPIORCAParams: _MPPIORCAParams,
+        MPPINStepParams: _MPPINStepParams,
         MPPIRLParams: _MPPIRLParams,
     }
     return types[obj_type]
@@ -129,6 +131,10 @@ class MPPIORCAParams(BaseAlgParams):
         self.ma_close_to_goal_ts: int = 0
         self.max_neighbors_num: int = 0
         self.dist_to_goal_weight: float = 0.0
+        self.near_goal_distance_weight_decreased: float = 0.0
+        self.near_goal_enter_distance: float = 0.3
+        self.near_goal_exit_distance: float = 0.4
+        self.near_goal_neighbor_distance: float = 0.9
         self.terminal_weight: float = 0.0
         self.lookahead_distance: float = 0.0
         self.lookahead_close_to_goal_dist: float = 0.0
@@ -146,13 +152,22 @@ class MPPIORCAParams(BaseAlgParams):
         self.jiggle_weight: float = 0.0
 
 
-class MPPIRLParams(MPPIORCAParams):
+class MPPINStepParams(MPPIORCAParams):
+    alg_name = "mppi_n_step"
+
+    def __init__(self):
+        super().__init__()
+        self.constraints_max_time: int = 0
+        self.safe_constraints_batch_size: int = 2000
+        self.infeasible_control: npt.NDArray = np.zeros(2, dtype=np.float64)
+
+
+class MPPIRLParams(MPPINStepParams):
     alg_name = "mppi_rl"
 
     def __init__(self):
         super().__init__()
         self.rl_percent: float = 0.0
         self.weights_path: str = ""
-        self.constraints_max_time: int = 0
         self.window: float = 0.0
         self.use_chebyshev_rl: bool = False

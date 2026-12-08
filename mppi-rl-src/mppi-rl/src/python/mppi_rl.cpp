@@ -3,6 +3,7 @@
 #define FORCE_IMPORT_ARRAY
 #include "../../include/icontroller.hpp"
 #include "../../include/mppi_orca_controller.hpp"
+#include "../../include/mppi_orca_nstep_controller.hpp"
 #include "../../include/mppi_rl_controller.hpp"
 
 #include "../../include/params.hpp"
@@ -93,6 +94,14 @@ PYBIND11_MODULE(_mppi_rl, m) {
                        &mppirl::MPPIORCAParams::max_neighbors_num)
         .def_readwrite("dist_to_goal_weight",
                        &mppirl::MPPIORCAParams::dist_to_goal_weight)
+        .def_readwrite("near_goal_distance_weight_decreased",
+                       &mppirl::MPPIORCAParams::near_goal_distance_weight_decreased)
+        .def_readwrite("near_goal_enter_distance",
+                       &mppirl::MPPIORCAParams::near_goal_enter_distance)
+        .def_readwrite("near_goal_exit_distance",
+                       &mppirl::MPPIORCAParams::near_goal_exit_distance)
+        .def_readwrite("near_goal_neighbor_distance",
+                       &mppirl::MPPIORCAParams::near_goal_neighbor_distance)
         .def_readwrite("terminal_weight",
                        &mppirl::MPPIORCAParams::terminal_weight)
         .def_readwrite("lookahead_distance",
@@ -121,14 +130,19 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def_readwrite("lookahead_close_to_goal_dist",
                        &mppirl::MPPIORCAParams::lookahead_close_to_goal_dist);
 
-    py::class_<mppirl::MPPIRLParams, mppirl::MPPIORCAParams,
+    py::class_<mppirl::MPPINStepParams, mppirl::MPPIORCAParams,
+               std::shared_ptr<mppirl::MPPINStepParams>>(m, "_MPPINStepParams")
+        .def(py::init<>())
+        .def_readwrite("constraints_max_time", &mppirl::MPPINStepParams::constraints_max_time)
+        .def_readwrite("safe_constraints_batch_size", &mppirl::MPPINStepParams::safe_constraints_batch_size)
+        .def_readwrite("infeasible_control", &mppirl::MPPINStepParams::infeasible_control);
+
+    py::class_<mppirl::MPPIRLParams, mppirl::MPPINStepParams,
                std::shared_ptr<mppirl::MPPIRLParams>>(m, "_MPPIRLParams")
         .def(py::init<>())
         .def_readwrite("rl_percent", &mppirl::MPPIRLParams::rl_percent)
         .def_readwrite("weights_path", &mppirl::MPPIRLParams::weights_path)
         .def_readwrite("window", &mppirl::MPPIRLParams::window)
-        .def_readwrite("constraints_max_time",
-                       &mppirl::MPPIRLParams::constraints_max_time)
         .def_readwrite("use_chebyshev_rl",
                        &mppirl::MPPIRLParams::use_chebyshev_rl);
 
@@ -161,7 +175,19 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def("get_rollout_trajectories",
              &mppirl::MPPIORCAController::getRolloutTrajectories);
 
-    py::class_<mppirl::MPPIRLController, mppirl::MPPIORCAController,
+    py::class_<mppirl::MPPINStepController, mppirl::MPPIORCAController,
+               std::shared_ptr<mppirl::MPPINStepController>>(m, "_MPPINStepController")
+        .def(py::init<size_t>(), py::arg("agent_id"))
+        .def("next_step", &mppirl::MPPINStepController::nextStep,
+             py::call_guard<py::gil_scoped_release>())
+        .def("set_agent_params", &mppirl::MPPINStepController::setAgentParams)
+        .def("set_alg_params", &mppirl::MPPINStepController::setAlgParams)
+        .def("reset", &mppirl::MPPINStepController::reset)
+        .def("get_main_trajectory", &mppirl::MPPINStepController::getMainTrajectory)
+        .def("get_rollout_trajectories", &mppirl::MPPINStepController::getRolloutTrajectories);
+
+
+    py::class_<mppirl::MPPIRLController, mppirl::MPPINStepController,
                std::shared_ptr<mppirl::MPPIRLController>>(m,
                                                           "_MPPIRLController")
         .def(py::init<size_t>(), py::arg("agent_id"))

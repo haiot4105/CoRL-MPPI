@@ -2,6 +2,7 @@
 #define MPPI_RL_CPP_PARAMS_HPP
 
 #include <cstdint>
+#include <cmath>
 #include <stddef.h>
 #include <string>
 #include <xtensor/xtensor.hpp>
@@ -70,6 +71,10 @@ struct MPPIORCAParams : public BaseAlgParams {
     size_t ma_close_to_goal_ts;
     size_t max_neighbors_num;
     double dist_to_goal_weight;
+    double near_goal_distance_weight_decreased = 0.0;
+    double near_goal_enter_distance = 0.3;
+    double near_goal_exit_distance = 0.4;
+    double near_goal_neighbor_distance = 0.9;
     double terminal_weight;
     double lookahead_distance;
     double lookahead_close_to_goal_dist;
@@ -89,16 +94,17 @@ struct MPPIORCAParams : public BaseAlgParams {
 
 struct MPPINStepParams : public MPPIORCAParams {
     virtual std::string algName() const override { return "mppi_n_step"; }
-    int32_t constraints_max_time;
+    size_t constraints_max_time = 0;
+    size_t safe_constraints_batch_size = 2000;
+    xt::xtensor<double, 1> infeasible_control = xt::zeros<double>({0});
 };
 
-struct MPPIRLParams : public MPPIORCAParams {
+struct MPPIRLParams : public MPPINStepParams {
     virtual std::string algName() const override { return "mppi_rl"; }
 
     double rl_percent;
     std::string weights_path;
     double window;
-    int32_t constraints_max_time;
     bool use_chebyshev_rl;
 };
 

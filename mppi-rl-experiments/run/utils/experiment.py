@@ -213,9 +213,12 @@ class Experiment:
             if self.save_logs and self.save_traj_lines:
                 main_traj = copy.deepcopy(
                     self.controllers[i].get_main_trajectory()[::3, 0:2]
+                    # self.controllers[i].get_main_trajectory()[:, 0:2]
                 )
                 rollouts = copy.deepcopy(
                     self.controllers[i].get_rollout_trajectories()[::30, ::3, 0:2]
+                    # self.controllers[i].get_rollout_trajectories()[:, :, 0:2]
+
                 )
                                 
                 main_traj_expanded = np.expand_dims(main_traj, axis=0)
@@ -225,7 +228,6 @@ class Experiment:
 
     def _apply_controls(self):
         self.prev_agents_states = self.agents_states.copy()
-        
         for a_id in range(self.agents_num):
             new_state = np.zeros_like(self.agents_states[a_id])
             new_state[0:3] = self._integrate(

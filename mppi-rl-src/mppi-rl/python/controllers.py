@@ -18,6 +18,7 @@ from ._mppi_rl import (
     _RLParams,
     _IController,
     _MPPIORCAController,
+    _MPPINStepController,
     _MPPIRLController,
     _RLController,
 )
@@ -162,6 +163,17 @@ class MPPIORCAController(BaseController):
 
     def get_rollout_trajectories(self):
         return self.cpp_controller.get_rollout_trajectories()
+
+
+class MPPINStepController(MPPIORCAController):
+
+    def __init__(self, a_id: int):
+        BaseController.__init__(self, a_id)
+        self.cpp_controller = _MPPINStepController(a_id)
+
+    def set_alg_params(self, alg_params):
+        assert isinstance(alg_params, MPPINStepParams)
+        self.cpp_controller.set_alg_params(convert_params_python_cpp(alg_params))
 
 
 class MPPIRLController(MPPIORCAController):

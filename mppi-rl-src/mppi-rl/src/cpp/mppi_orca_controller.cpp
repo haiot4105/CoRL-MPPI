@@ -54,6 +54,7 @@ auto MPPIORCAController::nextStep(
     setStates(curr_state, goal_state);
     setNeighbors(neighbors_states, neighbors_sizes);
     propagateNeighboursTrajectories();
+    computeConstraints();
     updateSamplingParameters();
     generateSamples();
     updateControl();
@@ -61,7 +62,7 @@ auto MPPIORCAController::nextStep(
     updateTrajectory();
     computeRunningCosts();
     computeTerminalCosts();
-    controlCost();
+    // controlCost();
     excludeUnsafeTrajectories();
     updateControlSequence();
     auto result = getCurrentControl();
@@ -82,14 +83,14 @@ xt::xtensor<double, 2> MPPIORCAController::getMainTrajectory() {
 }
 
 xt::xtensor<double, 3> MPPIORCAController::getRolloutTrajectories() {
-
     return generated_trajectories;
     // return neighbors_traj;
 }
 
 void MPPIORCAController::resetTrajectories() {
 
-    generated_trajectories.resize({batch_size, time_steps, dyn_model->stateDim()});
+    generated_trajectories.resize(
+        {batch_size, time_steps, dyn_model->stateDim()});
     traj_costs.resize({batch_size});
     traj_costs.fill(0.0);
 
@@ -99,16 +100,19 @@ void MPPIORCAController::resetTrajectories() {
 
     control_sequence_std.resize({time_steps - 1, dyn_model->controlDim()});
 
-        
     control_sequence_std =
         xt::broadcast(xt::diagonal(sample_std), control_sequence_std.shape());
 }
 
-void MPPIORCAController::updateSamplingParameters() {
+void MPPIORCAController::computeConstraints() {
 
-    curr_linear_constraints = mppirl::computeLinearConstraintsForState(
+    curr_constraints = mppirl::computeLinearConstraintsForState(
         curr_initial_state, curr_initial_vel, curr_neighbors_states,
         curr_neighbors_vel, curr_neighbors_sizes, orca_params);
+
+}
+
+void MPPIORCAController::updateSamplingParameters() {
 
     bool feasible = false;
     xt::xtensor<double, 1> new_mean, new_std;
@@ -117,7 +121,7 @@ void MPPIORCAController::updateSamplingParameters() {
 
     std::tie(feasible, new_mean, new_std) = computeNewDistribution(
         agent_id, curr_initial_state, prev_mean, prev_std,
-        curr_linear_constraints, control_limits, control_noise_std,
+        curr_constraints, control_limits, control_noise_std,
         noise_in_control, k_alpha, k_alpha2, use_chebyshev_mppi);
 
     xt::view(control_sequence, 0, xt::all())     = new_mean;
@@ -168,23 +172,50 @@ void MPPIORCAController::limitControl() {
                      control_limits[{i, static_cast<size_t>(0)}],
                      control_limits[{i, static_cast<size_t>(1)}]);
 
-        auto diff =
-            xt::view(sampled_controls, xt::all(), xt::all(), i) - new_control;
-        xt::view(samples, xt::all(), xt::all(), i) =
-            xt::view(samples, xt::all(), xt::all(), i) - diff;
+        // auto diff =
+        //     xt::view(sampled_controls, xt::all(), xt::all(), i) -
+        //     new_control;
+        // xt::view(samples, xt::all(), xt::all(), i) =
+        //     xt::view(samples, xt::all(), xt::all(), i) - diff;
         xt::view(sampled_controls, xt::all(), xt::all(), i) = new_control;
     }
 }
 
 void MPPIORCAController::updateTrajectory() {
-    
+
     for (size_t time_step = 0; time_step < time_steps - 1; ++time_step) {
-        dyn_model->step_batch(generated_trajectories, sampled_controls,
-                                 time_step, dt);
+        dyn_model->stepBatch(generated_trajectories, sampled_controls,
+                             time_step, dt);
     }
 }
 
 void MPPIORCAController::computeRunningCosts() {
+
+    auto current_pos = xt::view(curr_initial_state, xt::range(0, 2));
+    auto goal_pos    = xt::view(curr_goal_state, xt::range(0, 2));
+    auto dist        = xt::linalg::norm(current_pos - goal_pos, 2);
+
+    double closes_agent_dist = std::numeric_limits<double>::infinity();
+    if (curr_neighbors_states.shape(0) > 0) {
+        auto closes_agent_pos =
+            xt::view(curr_neighbors_states, 0, xt::range(0, 2));
+        closes_agent_dist = xt::linalg::norm(closes_agent_pos - current_pos, 2);
+    }
+
+    dist_to_goal_weight_real            =     robot_goes_to_goal ? dist_to_goal_weight
+                      : near_goal_distance_weight_decreased;;
+
+    if (robot_goes_to_goal and dist < near_goal_enter_distance and
+        closes_agent_dist < near_goal_neighbor_distance) {
+        robot_goes_to_goal       = false;
+        dist_to_goal_weight_real = near_goal_distance_weight_decreased;
+    }
+    else if (not robot_goes_to_goal and
+             ((dist >= near_goal_exit_distance) or
+              (closes_agent_dist > near_goal_neighbor_distance))) {
+        robot_goes_to_goal       = true;
+        dist_to_goal_weight_real = dist_to_goal_weight;
+    }
 
     commonStateCost();
 
@@ -224,14 +255,14 @@ void MPPIORCAController::commonStateCost() {
     auto goal_p  = xt::view(curr_goal_state, xt::range(0, 2));
     auto start_p = xt::view(curr_initial_state, xt::range(0, 2));
 
-    auto g_vec_p   = goal_p - start_p;
-    double g_len_p = xt::sqrt(
+    auto g_vec_p        = goal_p - start_p;
+    double dist_to_goal = xt::sqrt(
         xt::sum(xt::square(g_vec_p), xt::evaluation_strategy::immediate))();
 
-    auto too_far     = g_len_p > lookahead_close_to_goal_dist;
-    auto g_len_safe  = std::max(g_len_p, eps);
-    auto g_norm_p    = g_vec_p / g_len_safe;
-    auto lookahead_p = start_p + lookahead_distance * g_norm_p;
+    auto too_far           = dist_to_goal > lookahead_close_to_goal_dist;
+    auto dist_to_goal_safe = std::max(dist_to_goal, eps);
+    auto g_norm_p          = g_vec_p / dist_to_goal_safe;
+    auto lookahead_p       = start_p + lookahead_distance * g_norm_p;
     xt::xtensor<double, 1> target_p;
     if (too_far) {
         target_p = lookahead_p;
@@ -239,14 +270,20 @@ void MPPIORCAController::commonStateCost() {
         target_p = goal_p;
     }
 
-    int TRAJ_STEP = 3;
-    auto pos_btp  = view(generated_trajectories, xt::all(),
-                         xt::range(0, _, TRAJ_STEP), xt::range(0, 2));
+    int TRAJ_STEP             = 3;
+    auto pos_btp              = view(generated_trajectories, xt::all(),
+                                     xt::range(0, _, TRAJ_STEP), xt::range(0, 2));
+    size_t steps_into_account = pos_btp.shape(1);
+
     auto target_btp =
         xt::view(target_p, xt::newaxis(), xt::newaxis(), xt::all());
     auto diff_btp = target_btp - pos_btp;
-    auto dists_bt = xt::sqrt(xt::sum(xt::square(diff_btp), {2}));
-    traj_costs += dist_to_goal_weight * xt::sum(dists_bt, {1});
+    auto dists_bt = xt::minimum(xt::sqrt(xt::sum(xt::square(diff_btp), {2})) /
+                                    (2 * lookahead_distance),
+                                1);
+    auto cost_b   = xt::sum(dists_bt, {1}, xt::evaluation_strategy::immediate) /
+                  steps_into_account;
+    traj_costs += dist_to_goal_weight_real * cost_b;
 }
 
 void MPPIORCAController::jiggleCost() {
@@ -261,19 +298,18 @@ void MPPIORCAController::jiggleCost() {
     auto pos_xy_btp = xt::view(generated_trajectories, xt::all(), xt::all(),
                                xt::range(0, dyn_model->positionDim()));
 
-
-    const size_t velocity_steps = jiggle_cost_max_time + 2;
-    xt::xtensor<double, 3> vel_btp =
-        xt::empty<double>({batch_size, velocity_steps, dyn_model->positionDim()});
+    const size_t velocity_steps    = jiggle_cost_max_time + 2;
+    xt::xtensor<double, 3> vel_btp = xt::empty<double>(
+        {batch_size, velocity_steps, dyn_model->positionDim()});
     xt::view(vel_btp, xt::all(), 0, xt::all()) =
         xt::view(curr_initial_vel, xt::all());
 
     xt::view(vel_btp, xt::all(), xt::range(1, velocity_steps), xt::all()) =
-        (xt::view(pos_xy_btp, xt::all(), xt::range(1, velocity_steps), xt::all()) -
-        xt::view(pos_xy_btp, xt::all(), xt::range(0, velocity_steps - 1),
-                 xt::all())) /
-            dt;
-
+        (xt::view(pos_xy_btp, xt::all(), xt::range(1, velocity_steps),
+                  xt::all()) -
+         xt::view(pos_xy_btp, xt::all(), xt::range(0, velocity_steps - 1),
+                  xt::all())) /
+        dt;
 
     size_t steps_into_account = jiggle_cost_max_time + 1;
 
@@ -283,17 +319,55 @@ void MPPIORCAController::jiggleCost() {
                                   xt::range(0, steps_into_account), xt::all());
     auto dot_bt        = xt::sum(curr_vels_btp * prev_vels_btp, {-1});
 
+    // Минимальная скорость, при которой направление считаем надёжным.
+    constexpr double min_speed = 0.01;
+
+    // Штрафуем изменение направления больше 150 градусов.
+    // cos(150°) ≈ -0.866.
+    constexpr double direction_cos_threshold = -0.8660254037844386;
+
     auto curr_speed_bt = xt::sqrt(xt::sum(xt::square(curr_vels_btp), {-1}));
+
     auto prev_speed_bt = xt::sqrt(xt::sum(xt::square(prev_vels_btp), {-1}));
 
-    auto diff_dir_bt = dot_bt < -1e-5;
+    // Проверка эквивалентна cos(angle) < direction_cos_threshold,
+    // но не требует деления на скорости.
+    auto reverse_bt =
+        (curr_speed_bt > min_speed) & (prev_speed_bt > min_speed) &
+        (dot_bt < direction_cos_threshold * curr_speed_bt * prev_speed_bt);
 
-    auto sign_bt = xt::where(diff_dir_bt, -1, 1);
+    auto reverse_cost_bt = xt::where(reverse_bt, 1.0, 0.0);
 
-    auto diff_bt       = prev_speed_bt - sign_bt * curr_speed_bt;
-    auto neg_diff_bt   = xt::where(diff_bt < 0.0 & sign_bt > 0, 0, diff_bt);
-    auto jiggle_cost_b = xt::sum(neg_diff_bt, 1);
-    traj_costs += jiggle_weight * jiggle_cost_b;
+    auto reverse_cost_b =
+        xt::sum(reverse_cost_bt, {1}, xt::evaluation_strategy::immediate) /
+        static_cast<double>(steps_into_account);
+
+    traj_costs += jiggle_weight * reverse_cost_b;
+
+    // // auto curr_speed_bt = xt::sqrt(xt::sum(xt::square(curr_vels_btp),
+    // {-1}));
+    // // auto prev_speed_bt = xt::sqrt(xt::sum(xt::square(prev_vels_btp),
+    // {-1}));
+
+    // auto diff_dir_bt = dot_bt < -1e-5;
+
+    // // auto sign_bt = xt::where(diff_dir_bt, -1, 1);
+
+    // // auto diff_bt       = prev_speed_bt - sign_bt * curr_speed_bt;
+    // // auto neg_diff_bt   = xt::where(diff_bt < 0.0 & sign_bt > 0, 0,
+    // diff_bt);
+    // // auto jiggle_cost_b = xt::sum(neg_diff_bt, 1);
+    // // traj_costs += jiggle_weight * jiggle_cost_b;
+
+    // auto sign_bt = xt::where(diff_dir_bt, 1, 0);
+    // auto jiggle_cost_b = xt::sum(sign_bt, 1);
+    // traj_costs += jiggle_weight * jiggle_cost_b * (1.0 /steps_into_account);
+
+    // // auto dir = xt::view(sampled_controls, xt::all(), xt::range(0, 1), 0);
+
+    // // auto sign_bt = xt::where(dir < 0, 1, 0);
+    // // auto jiggle_cost_b = xt::sum(sign_bt, 1);
+    // // traj_costs += jiggle_weight * jiggle_cost_b;
 }
 
 void MPPIORCAController::computeTerminalCosts() { commonTerminalCost(); }
@@ -321,13 +395,15 @@ void MPPIORCAController::commonTerminalCost() {
         target_xy = goal_xy;
     }
 
-    auto dists = xt::sqrt(xt::sum(xt::square(last_xy - target_xy), {1}));
-    traj_costs += terminal_weight * dists;
+    auto cost_b =
+        xt::minimum(xt::sqrt(xt::sum(xt::square(last_xy - target_xy), {1})) /
+                        (2 * lookahead_distance),
+                    1);
+    traj_costs += terminal_weight * cost_b;
 }
 
 void MPPIORCAController::updateControlSequence() {
 
-    // if (included_traj.size() == 0) {
     if (excluded_traj_count == batch_size) {
         control_sequence =
             xt::empty<double>({time_steps - 1, dyn_model->controlDim()});
@@ -338,23 +414,17 @@ void MPPIORCAController::updateControlSequence() {
     traj_costs = xt::where(excluded_traj, std::numeric_limits<double>::max(),
                            traj_costs);
 
-    // auto traj_costs_excl = xt::view(traj_costs, xt::keep(included_traj));
-
-
-   auto beta = xt::amin(traj_costs, xt::evaluation_strategy::immediate);
+    auto beta = xt::amin(traj_costs, xt::evaluation_strategy::immediate);
     auto unnormalized_weights =
         xt::eval(xt::exp((-1. / mppi_lambda) * (traj_costs - beta)));
     const double eta = xt::sum(unnormalized_weights + 1e-10)();
-    auto weights = xt::eval(unnormalized_weights / eta);
-
-
-    // auto sampled_controls_excl = xt::view(
-    //     sampled_controls, xt::keep(included_traj), xt::all(), xt::all());
+    auto weights     = xt::eval(unnormalized_weights / eta);
 
     control_sequence =
         xt::sum(xt::view(weights, xt::all(), xt::newaxis(), xt::newaxis()) *
                     sampled_controls,
                 {0}, xt::evaluation_strategy::immediate);
+    prev_control_sequence = control_sequence;
 }
 
 auto MPPIORCAController::getCurrentControl() -> xt::xtensor<double, 1> {
@@ -390,6 +460,11 @@ void MPPIORCAController::setAlgParams(
     ma_close_to_goal_ts    = mppi_orca_params->ma_close_to_goal_ts;
     max_neighbors_num      = mppi_orca_params->max_neighbors_num;
     dist_to_goal_weight    = mppi_orca_params->dist_to_goal_weight;
+    near_goal_distance_weight_decreased =
+        mppi_orca_params->near_goal_distance_weight_decreased;
+    near_goal_enter_distance = mppi_orca_params->near_goal_enter_distance;
+    near_goal_exit_distance = mppi_orca_params->near_goal_exit_distance;
+    near_goal_neighbor_distance = mppi_orca_params->near_goal_neighbor_distance;
     terminal_weight        = mppi_orca_params->terminal_weight;
 
     lookahead_distance = mppi_orca_params->lookahead_distance;
@@ -440,20 +515,20 @@ void MPPIORCAController::setAgentParams(
 void MPPIORCAController::propagateNeighboursTrajectories() {
 
     if (curr_neighbors_states.shape(0) == 0) {
-        neighbors_num = 0;
+        overall_neighbors_num = 0;
         return;
     }
 
     const std::size_t pos_dim = dyn_model->positionDim();
-    auto pos0     = xt::view(curr_neighbors_states, xt::range(0, neighbors_num),
+    auto pos0     = xt::view(curr_neighbors_states, xt::range(0, overall_neighbors_num),
                              xt::range(0, pos_dim)); // (N,P)
-    auto vel      = xt::view(curr_neighbors_states, xt::range(0, neighbors_num),
+    auto vel      = xt::view(curr_neighbors_states, xt::range(0, overall_neighbors_num),
                              xt::range(pos_dim, xt::placeholders::_)); // (N,P)
     auto t        = xt::arange<double>(static_cast<double>(time_steps)) * dt;
     auto pos0_ntp = xt::view(pos0, xt::all(), xt::newaxis(), xt::all());
     auto vel_ntp  = xt::view(vel, xt::all(), xt::newaxis(), xt::all());
     auto t_ntp    = xt::view(t, xt::newaxis(), xt::all(), xt::newaxis());
-    xt::view(neighbors_traj, xt::range(0, neighbors_num), xt::all(),
+    xt::view(neighbors_traj, xt::range(0, overall_neighbors_num), xt::all(),
              xt::all()) = pos0_ntp + vel_ntp * t_ntp;
 }
 
@@ -479,30 +554,43 @@ void MPPIORCAController::setNeighbors(
     const xt::xtensor<double, 2> &neighbors_states,
     const xt::xtensor<double, 1> &neighbors_sizes) {
 
-    neighbors_num = (max_neighbors_num > neighbors_states.shape(0))
+    overall_neighbors_num = (max_neighbors_num > neighbors_states.shape(0))
                         ? neighbors_states.shape(0)
                         : max_neighbors_num;
     curr_neighbors_states =
-        xt::view(neighbors_states, xt::range(0, neighbors_num), xt::all());
+        xt::view(neighbors_states, xt::range(0, overall_neighbors_num), xt::all());
     curr_neighbors_sizes =
-        xt::view(neighbors_sizes, xt::range(0, neighbors_num));
+        xt::view(neighbors_sizes, xt::range(0, overall_neighbors_num));
     curr_neighbors_vel = xt::view(
-        neighbors_states, xt::range(0, neighbors_num),
+        neighbors_states, xt::range(0, overall_neighbors_num),
         xt::range(dyn_model->positionDim(), 2 * dyn_model->positionDim()));
 }
 
 void MPPIORCAController::multiAgentCost() {
 
-    if (neighbors_num == 0)
+    if (overall_neighbors_num == 0)
         return;
 
-    constexpr double eps = 1e-9;
-
-    auto goal_xy =
-        xt::view(curr_goal_state, xt::range(0, dyn_model->positionDim()));
+    size_t nearest_neighbors_num = overall_neighbors_num;
     auto ego_now =
         xt::view(curr_initial_state, xt::range(0, dyn_model->positionDim()));
 
+    for (size_t neighbor = 0; neighbor < overall_neighbors_num; ++neighbor) {
+        auto neighbor_pos = xt::view(curr_neighbors_states, neighbor,
+                                     xt::range(0, dyn_model->positionDim()));
+        auto rel_position = neighbor_pos - ego_now;
+        double curr_dist  = xt::linalg::norm(rel_position, 2);
+        if (curr_dist > ma_dist_threshold) {
+            nearest_neighbors_num = neighbor;
+            break;
+        }
+    }
+
+    if (nearest_neighbors_num == 0)
+        return;
+
+    auto goal_xy =
+        xt::view(curr_goal_state, xt::range(0, dyn_model->positionDim()));
     auto goal_vec = ego_now - goal_xy;
 
     double goal_dist = xt::sqrt(xt::sum(xt::square(goal_vec)))[0];
@@ -514,57 +602,66 @@ void MPPIORCAController::multiAgentCost() {
         TRAJ_STEP = 1;
     }
 
-    auto ego_btp = xt::view(generated_trajectories, xt::all(),
-                            xt::range(0, t_max + 1, TRAJ_STEP),
-                            xt::range(0, dyn_model->positionDim()));
-    auto nb_ntp  = xt::view(neighbors_traj, xt::range(0, neighbors_num),
-                            xt::range(0, t_max + 1, TRAJ_STEP),
-                            xt::range(0, dyn_model->positionDim()));
+    auto ego_btp                  = xt::view(generated_trajectories, xt::all(),
+                                             xt::range(0, t_max + 1, TRAJ_STEP),
+                                             xt::range(0, dyn_model->positionDim()));
+    size_t steps_into_account     = ego_btp.shape(1);
+    double inv_steps_into_account = 1.0 / steps_into_account;
+
+    auto nb_ntp = xt::view(neighbors_traj, xt::range(0, nearest_neighbors_num),
+                           xt::range(0, t_max + 1, TRAJ_STEP),
+                           xt::range(0, dyn_model->positionDim()));
     auto diff_bntp =
         xt::view(nb_ntp, xt::newaxis(), xt::all(), xt::all(), xt::all()) -
         xt::view(ego_btp, xt::all(), xt::newaxis(), xt::all(), xt::all());
-        auto dist_bnt = xt::eval(xt::sqrt(xt::sum(xt::square(diff_bntp), {3})));
+    auto dist_bnt = xt::eval(xt::sqrt(xt::sum(xt::square(diff_bntp), {3})));
 
-    auto nb_sizes = xt::view(curr_neighbors_sizes, xt::all());
+    auto nb_sizes =
+        xt::view(curr_neighbors_sizes, xt::range(0, nearest_neighbors_num));
     auto thresh_n = nb_sizes + agent_size + 2.0 * rad_eps;
 
-    auto collide_bnt =
-        dist_bnt < xt::view(thresh_n, xt::newaxis(), xt::all(), xt::newaxis());
+    auto dist_to_bound_bnt =
+        dist_bnt - xt::view(thresh_n, xt::newaxis(), xt::all(), xt::newaxis());
+
+    auto collide_bnt = dist_to_bound_bnt < 0;
     auto collided_bt = xt::sum(collide_bnt, {1}) > 0;
-    auto collided_b  = xt::sum(collided_bt, {1}) > 0;
-
-    traj_costs =
-        xt::where(collided_b, traj_costs + ma_collision_value, traj_costs);
-
-    auto min_dist_bt      = xt::eval(xt::amin(dist_bnt, {1}));
-    auto min_dist_safe_bt = xt::maximum(min_dist_bt, eps);
-    auto near_mask_bt     = xt::eval(min_dist_bt <= ma_dist_threshold);
+    auto collided_b =
+        xt::sum(collided_bt, {1}, xt::evaluation_strategy::immediate) *
+        inv_steps_into_account;
+    traj_costs +=
+        xt::where(collided_b > 0, ma_collision_value * collided_b, 0.0);
 
     // Min dist cost
-    auto invdist_bt = 1.0 / min_dist_safe_bt;
+    auto min_dist_to_bound_bt = xt::eval(xt::amin(dist_to_bound_bnt, {1}));
+    double cost_decay         = 5.0;
     auto min_dist_cost_bt =
-        xt::where(near_mask_bt, ma_dist_weight * invdist_bt, 0.0);
-    auto min_dist_cost_b = xt::sum(min_dist_cost_bt, {1});
-    traj_costs += min_dist_cost_b;
+        xt::where(min_dist_to_bound_bt < 0, 0.0,
+                  xt::exp(-cost_decay * min_dist_to_bound_bt));
+    auto min_dist_cost_b =
+        xt::sum(min_dist_cost_bt, {1}, xt::evaluation_strategy::immediate) *
+        inv_steps_into_account;
+    traj_costs +=
+        xt::where(collided_b > 0, 0.0, ma_dist_weight * min_dist_cost_b);
 
     // Av dist cost
-    auto sum_dist_bt    = xt::sum(dist_bnt, {1});
-    auto inv_av_dist_bt = neighbors_num / sum_dist_bt;
+    auto sum_dist_to_bound_bt =
+        xt::sum(dist_to_bound_bnt, {1}, xt::evaluation_strategy::immediate);
+    auto av_dist_to_bound_bt = sum_dist_to_bound_bt / nearest_neighbors_num;
     auto av_dist_cost_bt =
-        xt::where(near_mask_bt, ma_av_dist_weight * inv_av_dist_bt, 0.0);
-    auto av_dist_cost_b = xt::sum(av_dist_cost_bt, {1});
-    traj_costs += av_dist_cost_b;
+        xt::where(min_dist_to_bound_bt < 0, 0.0,
+                  xt::exp(-cost_decay * av_dist_to_bound_bt));
 
+    auto av_dist_cost_b =
+        xt::sum(av_dist_cost_bt, {1}, xt::evaluation_strategy::immediate) *
+        inv_steps_into_account;
+    traj_costs +=
+        xt::where(collided_b > 0, 0.0, ma_av_dist_weight * av_dist_cost_b);
+
+    // Side cost
     if (ma_side_weight == 0.0)
         return;
 
-    // Side cost
-    auto curr_dists_n = xt::view(dist_bnt, 0, xt::all(), 0);
-    auto curr_dists_bnt =
-        xt::view(curr_dists_n, xt::newaxis(), xt::all(), xt::newaxis());
-    auto near_mask_bnt = (curr_dists_bnt <= ma_side_dist_threshold);
-
-    auto goal_vec_norm = goal_vec / goal_dist;
+    auto goal_vec_norm = goal_vec / std::max(goal_dist, 1e-5);
     auto cross_bnt = xt::view(diff_bntp, xt::all(), xt::all(), xt::all(), 0) *
                          xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
                                   xt::newaxis(), 1) -
@@ -572,14 +669,15 @@ void MPPIORCAController::multiAgentCost() {
                          xt::view(goal_vec_norm, xt::newaxis(), xt::newaxis(),
                                   xt::newaxis(), 0);
 
-    double cross_eps   = 1e-5;
-    auto side_bnt      = cross_bnt < cross_eps;
-    auto side_cost_bnt = xt::where(near_mask_bnt & side_bnt, 1, 0);
-
-    auto side_cost_bt = xt::sum(side_cost_bnt, {1});
+    double cross_eps = 1e-5;
+    auto side_bnt    = cross_bnt < cross_eps;
+    xt::xtensor<double, 2> side_cost_bt =
+        xt::sum(side_bnt, {1}, xt::evaluation_strategy::immediate) /
+        static_cast<double>(nearest_neighbors_num);
     xt::xtensor<double, 1> side_cost_b =
-        ma_side_weight * xt::sum(side_cost_bt, {1});
-    traj_costs += side_cost_b;
+        xt::sum(side_cost_bt, {1}, xt::evaluation_strategy::immediate) *
+        inv_steps_into_account;
+    traj_costs += ma_side_weight * side_cost_b;
 }
 
 void MPPIORCAController::computeMainTrajectory() {
@@ -587,12 +685,8 @@ void MPPIORCAController::computeMainTrajectory() {
     xt::view(main_trajectory, 0) =
         xt::view(curr_initial_state, xt::range(0, 3));
     for (size_t t = 0; t < time_steps - 1; ++t) {
-
-        xt::view(main_trajectory, t + 1) =
-            xt::view(main_trajectory, t) +
-            dyn_model->shift(xt::view(main_trajectory, t), dt) +
-            dyn_model->dynamic(xt::view(main_trajectory, t),
-                               xt::view(control_sequence, t), dt);
+        xt::view(main_trajectory, t + 1) = dyn_model->step(
+            xt::view(main_trajectory, t), xt::view(control_sequence, t), dt);
     }
 }
 
@@ -605,7 +699,7 @@ void MPPIORCAController::excludeUnsafeTrajectories() {
     curr_y     = curr_initial_state(1);
     curr_theta = curr_initial_state(2);
 
-    xt::xtensor<double, 2> adjusted_constraints = curr_linear_constraints;
+    xt::xtensor<double, 2> adjusted_constraints = curr_constraints;
     if (noise_in_control) {
         const double cos_theta = std::cos(curr_theta);
         const double sin_theta = std::sin(curr_theta);
@@ -626,7 +720,7 @@ void MPPIORCAController::excludeUnsafeTrajectories() {
 
         next_x = (next_x - curr_x) / dt;
         next_y = (next_y - curr_y) / dt;
-        for (size_t line_id = 0; line_id < curr_linear_constraints.shape(0);
+        for (size_t line_id = 0; line_id < curr_constraints.shape(0);
              ++line_id) {
 
             const double a = adjusted_constraints(line_id, 0);

@@ -7,6 +7,7 @@ from mppi_rl.controllers import (
     SynchronizationController,
     ConstController,
     MPPIORCAController,
+    MPPINStepController,
 )
 from mppi_rl.params import (
     RLParams,
@@ -15,6 +16,7 @@ from mppi_rl.params import (
     SynchronizationParams,
     ConstParams,
     MPPIORCAParams,
+    MPPINStepParams,
 )
 
 
@@ -23,6 +25,7 @@ def get_controller_type(alg_params: BaseAlgParams) -> type:
         BaseAlgParams.alg_name: BaseController,
         RLParams.alg_name: RLController,
         MPPIORCAParams.alg_name: MPPIORCAController,
+        MPPINStepParams.alg_name: MPPINStepController,
         MPPIRLParams.alg_name: MPPIRLController,
         RLParamsPython.alg_name: RLControllerPython,
         SynchronizationParams.alg_name: SynchronizationController,

@@ -36,6 +36,10 @@
 		<ma_close_to_goal_ts>3</ma_close_to_goal_ts>
 		<max_neighbors_num>5</max_neighbors_num>
 		<dist_to_goal_weight>30.941682755936515</dist_to_goal_weight>
+		<near_goal_distance_weight_decreased>0.30941682755936517</near_goal_distance_weight_decreased>
+		<near_goal_enter_distance>0.3</near_goal_enter_distance>
+		<near_goal_exit_distance>0.4</near_goal_exit_distance>
+		<near_goal_neighbor_distance>0.9</near_goal_neighbor_distance>
 		<lookahead_distance>5.0</lookahead_distance>
 		<lookahead_close_to_goal_dist>0.3</lookahead_close_to_goal_dist>
 		<terminal_weight>3.261953959581558</terminal_weight>
@@ -55,6 +59,7 @@
 		<rl_percent>0.5</rl_percent>
 		<weights_path>mlspace_social_v6_latest.onnx</weights_path>
 		<constraints_max_time>3</constraints_max_time>
+		<safe_constraints_batch_size>2000</safe_constraints_batch_size>
 		<window>15.0</window>
 	</algorithm>
 </root>

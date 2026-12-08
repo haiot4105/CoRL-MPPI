@@ -46,7 +46,7 @@ mppirl::translateConstraintsToControlSpace(
     const xt::xtensor<double, 2> &linear_constraints,
     const xt::xtensor<double, 1> &control_noise_std, bool noise_in_control,
     double k_alpha) {
-    // TODO: Generalize to common dynamics using SOCP
+    // TODO: Generalize to common dynamics
     xt::xtensor<double, 1> coefs =
         xt::zeros<double>({linear_constraints.shape(0)});
     xt::xtensor<double, 1> bounds =
@@ -124,7 +124,7 @@ mppirl::computeNewDistribution(int agent_id,
     std::vector<MPVariable *> variables;
 
     if (use_chebyshev) {
-        double k_std = 1.0;
+        double k_std = 0.01;
         variables    = std::vector<MPVariable *>(4);
         variables[0] = solver->MakeNumVar(-infinity, infinity, "v");
         variables[1] = solver->MakeNumVar(-0.00001, infinity, "std");
@@ -138,11 +138,11 @@ mppirl::computeNewDistribution(int agent_id,
             c0->SetCoefficient(variables[1], std::abs(coefs[i]) * -k_alpha);
         }
         MPConstraint *const c1 =
-            solver->MakeRowConstraint(-infinity, 5 * v_max);
+            solver->MakeRowConstraint(-infinity, 50 * v_max);
         c1->SetCoefficient(variables[0], 1.0);
         c1->SetCoefficient(variables[1], -k_alpha);
         MPConstraint *const c2 =
-            solver->MakeRowConstraint(-infinity, -5 * v_min);
+            solver->MakeRowConstraint(-infinity, -50 * v_min);
         c2->SetCoefficient(variables[0], -1.0);
         c2->SetCoefficient(variables[1], -k_alpha);
 
