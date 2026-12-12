@@ -84,15 +84,14 @@ class MPPIRLController : public MPPINStepController {
     xt::xtensor<float, 1> rnn_out_buf;
     xt::xtensor<float, 1> rnn_out_buf_prev;
 
-    double window;
+    double rl_obs_window;
     double scale;
     int32_t model_max_obs;
-    std::string weights_path;
+    std::string rl_weights_path;
 
     size_t rl_batches;
     size_t mppi_batches;
 
-    bool use_chebyshev_rl;
 };
 
 } // namespace mppirl

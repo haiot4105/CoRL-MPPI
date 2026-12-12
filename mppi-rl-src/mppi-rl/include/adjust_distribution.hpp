@@ -17,8 +17,8 @@ std::tuple<xt::xtensor<double, 1>, xt::xtensor<double, 1>>
 translateConstraintsToControlSpace(
     const xt::xtensor<double, 1> &state,
     const xt::xtensor<double, 2> &linear_constraints,
-    const xt::xtensor<double, 1> &control_noise_std, bool noise_in_control,
-    double k_alpha);
+    const xt::xtensor<double, 1> &control_noise_std, bool control_noise_accounting,
+    double control_noise_k_alpha);
 
 std::tuple<bool, const xt::xtensor<double, 1>, const xt::xtensor<double, 1>>
 computeNewDistribution(int agent_id, const xt::xtensor<double, 1> &state,
@@ -27,8 +27,10 @@ computeNewDistribution(int agent_id, const xt::xtensor<double, 1> &state,
                        const xt::xtensor<double, 2> &linear_constraints,
                        const xt::xtensor<double, 2> &control_limits,
                        const xt::xtensor<double, 1> &control_noise_std,
-                       bool noise_in_control, double k_alpha, double k_alpha2,
-                       bool use_chebyshev);
+                       bool control_noise_accounting, double smpl_adj_k_alpha, double control_noise_k_alpha,
+                       bool smpl_adj_use_chebyshev,
+                       double smpl_adj_std_distance_weight,
+                       double smpl_adj_limits_multiplier);
 
 } // namespace mppirl
 #endif // MPPI_RL_CPP_LINEAR_CONSTRAINTS_HPP

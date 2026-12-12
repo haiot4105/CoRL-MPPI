@@ -71,11 +71,14 @@ class MPPIORCAController : public IController {
 
     virtual void computeRunningCosts();
 
-    virtual void commonStateCost();
+    virtual void goalCost();
+
+    virtual void velocityCost();
 
     virtual void jiggleCost();
 
     virtual void controlCost();
+
 
     virtual void computeTerminalCosts();
 
@@ -132,46 +135,56 @@ class MPPIORCAController : public IController {
     double dt;
     double mppi_lambda;
     double mppi_gamma;
+    bool mppi_enable_control_cost;
     double rad_eps;
-    bool use_ma_cost;
+    double ma_dist_decay;
+    size_t ma_steps_stride;
     double ma_side_weight;
     double ma_av_dist_weight;
-    double ma_dist_weight;
-    double ma_collision_value;
-    double ma_dist_threshold;
-    double ma_side_dist_threshold;
-    double ma_close_to_goal_dist;
-    size_t ma_close_to_goal_ts;
+    double ma_min_dist_weight;
+    double ma_collision_weight;
+    double ma_ignore_radius;
+    double ma_near_goal_radius;
+    size_t ma_near_goal_steps_horizon;
     size_t max_neighbors_num;
-    double dist_to_goal_weight;
-    double near_goal_distance_weight_decreased;
-    double near_goal_enter_distance;
-    double near_goal_exit_distance;
-    double near_goal_neighbor_distance;
+    double goal_weight;
+    size_t goal_steps_stride;
+    double decreased_goal_weight;
+    double decreased_goal_enter_radius;
+    double decreased_goal_exit_radius;
+    double decreased_goal_neighbor_radius;
     double terminal_weight;
-    double lookahead_distance;
-    double lookahead_close_to_goal_dist;
-    double jiggle_close_to_goal_dist;
+    double velocity_weight;
+    double velocity_reference_speed;
+    double velocity_disable_radius;
+    size_t velocity_steps_stride;
+    double goal_lookahead_distance;
+    double goal_lookahead_disable_radius;
+    double jiggle_disable_radius;
     double jiggle_weight;
-    size_t jiggle_cost_max_time;
+    size_t jiggle_steps_horizon;
+    double jiggle_speed_threshold;
+    double jiggle_angle_threshold;
 
-    bool use_chebyshev_mppi;
+    bool smpl_adj_use_chebyshev;
+    double smpl_adj_std_distance_weight;
+    double smpl_adj_limits_multiplier;
 
-    bool exclude_trajectories;
+    bool exclude_unsafe;
     ORCAParams orca_params;
-    double k_alpha;
-    double k_alpha2;
+    double smpl_adj_k_alpha;
+    double control_noise_k_alpha;
 
     xt::xtensor<double, 2> curr_constraints;
 
-    bool noise_in_control;
+    bool control_noise_accounting;
     xt::xtensor<double, 1> control_noise_std;
 
 
 
     bool robot_goes_to_goal = true;
 
-    double dist_to_goal_weight_real;
+    double goal_weight_real;
 };
 
 } // namespace mppirl

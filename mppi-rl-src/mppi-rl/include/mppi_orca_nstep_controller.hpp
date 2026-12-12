@@ -20,11 +20,11 @@ class MPPINStepController : public MPPIORCAController {
     setAlgParams(const std::shared_ptr<BaseAlgParams> &alg_params) override;
 
   protected:
-
     void computeConstraints() override;
 
     void updateControlSequence() override;
 
+    void updateSamplingParameters() override;
 
     void computeNStepConstraints(const ORCAParams &base_orca_params,
                                  size_t neighbors_num, size_t steps_num,
@@ -33,9 +33,13 @@ class MPPINStepController : public MPPIORCAController {
 
     void
     computeControlStepConstraints(const xt::xtensor<double, 1> &state,
-                                  const size_t &step,
-                                  const xt::xtensor<double, 3> &in_constraints,
+                                  const xt::xtensor<double, 2> &in_constraints,
                                   const size_t &in_constraints_num,
+                                  xt::xtensor<double, 2> &out_control_coefs,
+                                  xt::xtensor<double, 1> &out_control_bounds);
+
+    void computeBVCControlStepConstraints(const xt::xtensor<double, 1> &state,
+                                  const size_t &step,
                                   xt::xtensor<double, 2> &out_control_coefs,
                                   xt::xtensor<double, 1> &out_control_bounds);
 
@@ -44,20 +48,23 @@ class MPPINStepController : public MPPIORCAController {
                                 const xt::xtensor<double, 2> &control_coefs,
                                 xt::xtensor<double, 1> &control_bounds);
 
+    void updateTrajectory() override;
+
     bool project(xt::xtensor<double, 1> &control,
                  const xt::xtensor<double, 2> &control_coefs,
                  const xt::xtensor<double, 1> &control_bounds);
 
   private:
-    xt::xtensor<double, 1> infeasible_control;
-    size_t constraints_max_time;
+    xt::xtensor<double, 1> fallback_control;
+    size_t guide_constraints_steps_horizon;
+    size_t safe_constraints_steps_horizon;
 
     size_t safe_constraints_neighbors_num;
 
     size_t safe_constraints_num;
     size_t safe_constraints_batch_size;
-  
-    xt::xtensor<double, 3> safe_constraints;
+
+    xt::xtensor<double, 2> safe_constraints;
 
     xt::xtensor<double, 3> generated_trajectories_to_check;
     xt::xtensor<double, 3> sampled_controls_to_check;

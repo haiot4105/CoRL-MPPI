@@ -44,8 +44,8 @@ std::tuple<xt::xtensor<double, 1>, xt::xtensor<double, 1>>
 mppirl::translateConstraintsToControlSpace(
     const xt::xtensor<double, 1> &state,
     const xt::xtensor<double, 2> &linear_constraints,
-    const xt::xtensor<double, 1> &control_noise_std, bool noise_in_control,
-    double k_alpha) {
+    const xt::xtensor<double, 1> &control_noise_std, bool control_noise_accounting,
+    double control_noise_k_alpha) {
     // TODO: Generalize to common dynamics
     xt::xtensor<double, 1> coefs =
         xt::zeros<double>({linear_constraints.shape(0)});
@@ -63,8 +63,8 @@ mppirl::translateConstraintsToControlSpace(
         c = linear_constraints[{line_num, static_cast<size_t>(2)}];
         coefs[line_num] = (a * cos(theta) + b * sin(theta));
 
-        if (noise_in_control) {
-            c = c - k_alpha * std::abs(coefs[line_num] * control_noise_std[0]);
+        if (control_noise_accounting) {
+            c = c - control_noise_k_alpha * std::abs(coefs[line_num] * control_noise_std[0]);
         }
         bounds[line_num] = -c;
     }
@@ -80,8 +80,10 @@ mppirl::computeNewDistribution(int agent_id,
                                const xt::xtensor<double, 2> &linear_constraints,
                                const xt::xtensor<double, 2> &control_limits,
                                const xt::xtensor<double, 1> &control_noise_std,
-                               bool noise_in_control, double k_alpha,
-                               double k_alpha2, bool use_chebyshev) {
+                               bool control_noise_accounting, double smpl_adj_k_alpha,
+                               double control_noise_k_alpha, bool smpl_adj_use_chebyshev,
+                               double smpl_adj_std_distance_weight,
+                               double smpl_adj_limits_multiplier) {
     // TODO: Generalize to common dynamics using SOCP
     using operations_research::MPConstraint;
     using operations_research::MPObjective;
@@ -91,8 +93,8 @@ mppirl::computeNewDistribution(int agent_id,
     xt::xtensor<double, 1> coefs;
     xt::xtensor<double, 1> bounds;
     std::tie(coefs, bounds) = mppirl::translateConstraintsToControlSpace(
-        state, linear_constraints, control_noise_std, noise_in_control,
-        k_alpha2);
+        state, linear_constraints, control_noise_std, control_noise_accounting,
+        control_noise_k_alpha);
 
     double mu0    = mean[0];
     double sigma0 = std[0];
@@ -123,8 +125,7 @@ mppirl::computeNewDistribution(int agent_id,
     const double infinity = solver->infinity();
     std::vector<MPVariable *> variables;
 
-    if (use_chebyshev) {
-        double k_std = 0.01;
+    if (smpl_adj_use_chebyshev) {
         variables    = std::vector<MPVariable *>(4);
         variables[0] = solver->MakeNumVar(-infinity, infinity, "v");
         variables[1] = solver->MakeNumVar(-0.00001, infinity, "std");
@@ -135,16 +136,16 @@ mppirl::computeNewDistribution(int agent_id,
             MPConstraint *const c0 =
                 solver->MakeRowConstraint(-infinity, bounds[i]);
             c0->SetCoefficient(variables[0], coefs[i]);
-            c0->SetCoefficient(variables[1], std::abs(coefs[i]) * -k_alpha);
+            c0->SetCoefficient(variables[1], std::abs(coefs[i]) * -smpl_adj_k_alpha);
         }
         MPConstraint *const c1 =
-            solver->MakeRowConstraint(-infinity, 50 * v_max);
+            solver->MakeRowConstraint(-infinity, smpl_adj_limits_multiplier * v_max);
         c1->SetCoefficient(variables[0], 1.0);
-        c1->SetCoefficient(variables[1], -k_alpha);
+        c1->SetCoefficient(variables[1], -smpl_adj_k_alpha);
         MPConstraint *const c2 =
-            solver->MakeRowConstraint(-infinity, -50 * v_min);
+            solver->MakeRowConstraint(-infinity, -smpl_adj_limits_multiplier * v_min);
         c2->SetCoefficient(variables[0], -1.0);
-        c2->SetCoefficient(variables[1], -k_alpha);
+        c2->SetCoefficient(variables[1], -smpl_adj_k_alpha);
 
         MPConstraint *const c3 = solver->MakeRowConstraint(-infinity, mu0);
         c3->SetCoefficient(variables[0], 1.0);
@@ -152,9 +153,9 @@ mppirl::computeNewDistribution(int agent_id,
         c3->SetCoefficient(variables[2], -1.0);
 
         MPConstraint *const c4 =
-            solver->MakeRowConstraint(-infinity, k_std * sigma0);
+            solver->MakeRowConstraint(-infinity, smpl_adj_std_distance_weight * sigma0);
         c4->SetCoefficient(variables[0], 0.0);
-        c4->SetCoefficient(variables[1], k_std);
+        c4->SetCoefficient(variables[1], smpl_adj_std_distance_weight);
         c4->SetCoefficient(variables[2], -1.0);
 
         MPConstraint *const c5 = solver->MakeRowConstraint(-infinity, -mu0);
@@ -163,9 +164,9 @@ mppirl::computeNewDistribution(int agent_id,
         c5->SetCoefficient(variables[2], -1.0);
 
         MPConstraint *const c6 =
-            solver->MakeRowConstraint(-infinity, -k_std * sigma0);
+            solver->MakeRowConstraint(-infinity, -smpl_adj_std_distance_weight * sigma0);
         c6->SetCoefficient(variables[0], 0.0);
-        c6->SetCoefficient(variables[1], -k_std);
+        c6->SetCoefficient(variables[1], -smpl_adj_std_distance_weight);
         c6->SetCoefficient(variables[2], -1.0);
 
         MPObjective *const objective = solver->MutableObjective();
@@ -187,14 +188,14 @@ mppirl::computeNewDistribution(int agent_id,
             MPConstraint *const c0 =
                 solver->MakeRowConstraint(-infinity, bounds[i]);
             c0->SetCoefficient(variables[0], coefs[i]);
-            c0->SetCoefficient(variables[1], std::abs(coefs[i]) * -k_alpha);
+            c0->SetCoefficient(variables[1], std::abs(coefs[i]) * -smpl_adj_k_alpha);
         }
         MPConstraint *const c1 = solver->MakeRowConstraint(-infinity, v_max);
         c1->SetCoefficient(variables[0], 1.0);
-        c1->SetCoefficient(variables[1], -k_alpha);
+        c1->SetCoefficient(variables[1], -smpl_adj_k_alpha);
         MPConstraint *const c2 = solver->MakeRowConstraint(-infinity, -v_min);
         c2->SetCoefficient(variables[0], -1.0);
-        c2->SetCoefficient(variables[1], -k_alpha);
+        c2->SetCoefficient(variables[1], -smpl_adj_k_alpha);
         MPConstraint *const c3 = solver->MakeRowConstraint(-infinity, mu0);
         c3->SetCoefficient(variables[0], 1.0);
         c3->SetCoefficient(variables[1], 0.0);

@@ -28,8 +28,7 @@ mppirl::RLController::RLController(size_t a_id)
       rnn_out_tensor(nullptr), run_opts(nullptr),
       mem_info(Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU)),
       rnn_states_size(0), use_encoder_inputs(false), size(0), r_vis(0),
-      rad_eps(0),
-      control_limits(xt::zeros<double>({2, 2})) {
+      rad_eps(0), control_limits(xt::zeros<double>({2, 2})) {
     session_options.SetIntraOpNumThreads(1);
     session_options.SetExecutionMode(ORT_SEQUENTIAL);
     session_options.EnableCpuMemArena();
@@ -47,44 +46,28 @@ mppirl::RLController::nextStep(const xt::xtensor<double, 1> &curr_state,
         xt::xtensor<double, 1> ego;
         xt::xtensor<double, 2> neighbors;
         xt::xtensor<double, 1> neighbor_mask;
-        std::tie(ego, neighbors, neighbor_mask) =
-            getObservationEnc(curr_state, neighbors_states, neighbors_sizes,
-                              goal_state, model_max_obs, window, scale);
 
-        for (size_t i = 0; i < ego.size(); ++i) {
-            ego_buf(i) = static_cast<float>(ego(i));
-        }
-        for (size_t i = 0; i < neighbors.shape(0); ++i) {
-            for (size_t j = 0; j < neighbors.shape(1); ++j) {
-                neighbors_buf(i, j) = static_cast<float>(neighbors(i, j));
-            }
-        }
-        for (size_t i = 0; i < neighbor_mask.size(); ++i) {
-            neighbor_mask_buf(i) = static_cast<float>(neighbor_mask(i));
-        }
+        getObservationEnc(curr_state, neighbors_states, neighbors_sizes,
+                          goal_state, model_max_obs, window, scale, ego_buf,
+                          neighbors_buf, neighbor_mask_buf);
+
     } else {
-        xt::xtensor<double, 1> obs =
-            getObservation(curr_state, neighbors_states, neighbors_sizes,
-                           goal_state, model_max_obs, window, scale);
-
-        for (size_t i = 0; i < obs.size(); ++i) {
-            obs_buf(i) = static_cast<float>(obs(i));
-        }
+        getObservation(curr_state, neighbors_states, neighbors_sizes,
+                       goal_state, model_max_obs, window, scale, obs_buf);
     }
 
     session.Run(run_opts, io);
     double linear_speed = means_buf[0];
-    linear_speed = ((linear_speed + 1.0) *
+    linear_speed        = ((linear_speed + 1.0) *
                     (control_limits[{0, 1}] - control_limits[{0, 0}]) / 2.0) +
                    control_limits[{0, 0}];
     linear_speed = std::clamp(linear_speed, control_limits[{0, 0}],
                               control_limits[{0, 1}]);
 
     double angular_speed = means_buf[1];
-    angular_speed =
-        ((angular_speed + 1.0) *
-         (control_limits[{1, 1}] - control_limits[{1, 0}]) / 2.0) +
-        control_limits[{1, 0}];
+    angular_speed        = ((angular_speed + 1.0) *
+                     (control_limits[{1, 1}] - control_limits[{1, 0}]) / 2.0) +
+                    control_limits[{1, 0}];
     angular_speed = std::clamp(angular_speed, control_limits[{1, 0}],
                                control_limits[{1, 1}]);
 
@@ -145,11 +128,11 @@ void mppirl::RLController::setupModel() {
             session.GetInputTypeInfo(i).GetTensorTypeAndShapeInfo().GetShape());
     }
 
-    int ego_input = -1;
-    int neighbors_input = -1;
+    int ego_input           = -1;
+    int neighbors_input     = -1;
     int neighbor_mask_input = -1;
-    int obs_input = -1;
-    int rnn_input = -1;
+    int obs_input           = -1;
+    int rnn_input           = -1;
     for (std::size_t i = 0; i < input_names.size(); ++i) {
         if (input_names[i] == "ego") {
             ego_input = static_cast<int>(i);
@@ -167,8 +150,8 @@ void mppirl::RLController::setupModel() {
     use_encoder_inputs =
         ego_input >= 0 && neighbors_input >= 0 && neighbor_mask_input >= 0;
     rnn_states_size = input_shapes[rnn_input][1];
-    model_max_obs = use_encoder_inputs ? input_shapes[neighbors_input][1]
-                                       : (input_shapes[obs_input][1]-2)/2;
+    model_max_obs   = use_encoder_inputs ? input_shapes[neighbors_input][1]
+                                         : (input_shapes[obs_input][1] - 2) / 2;
 
     for (auto &inp : input_shapes) {
         for (auto &s : inp) {
@@ -200,16 +183,16 @@ void mppirl::RLController::setupModel() {
     output_shapes[2][1] = rnn_states_size;
 
     if (use_encoder_inputs) {
-        ego_buf = xt::zeros<float>(
-            {static_cast<size_t>(input_shapes[ego_input][1])});
+        ego_buf =
+            xt::zeros<float>({static_cast<size_t>(input_shapes[ego_input][1])});
         neighbors_buf = xt::zeros<float>(
             {static_cast<size_t>(input_shapes[neighbors_input][1]),
              static_cast<size_t>(input_shapes[neighbors_input][2])});
         neighbor_mask_buf = xt::zeros<float>(
             {static_cast<size_t>(input_shapes[neighbor_mask_input][1])});
     } else {
-        obs_buf = xt::zeros<float>(
-            {static_cast<size_t>(input_shapes[obs_input][1])});
+        obs_buf =
+            xt::zeros<float>({static_cast<size_t>(input_shapes[obs_input][1])});
     }
     rnn_in_buf  = xt::zeros<float>({rnn_states_size});
     means_buf   = xt::zeros<float>({output_shapes[0][1]});

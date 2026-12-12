@@ -98,10 +98,11 @@ def main():
 
     exp_params, alg_params = xml_io.read_xml_config(config_file)    
             
-    if getattr(alg_params, "weights_path", None) is not None:
-        weights_path = weights_dir / alg_params.weights_path
+    path_field = "rl_weights_path" if hasattr(alg_params, "rl_weights_path") else "weights_path"
+    if getattr(alg_params, path_field, None) is not None:
+        weights_path = weights_dir / getattr(alg_params, path_field)
         assert weights_path.exists(), "Weights file does not exist!"
-        alg_params.weights_path = str(weights_path.absolute())
+        setattr(alg_params, path_field, str(weights_path.absolute()))
     
     if not isinstance(exp_params, UncertaintyExperimentParams):
         unc_exp_params = UncertaintyExperimentParams()

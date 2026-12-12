@@ -70,46 +70,61 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def_readwrite("dt", &mppirl::MPPIORCAParams::dt)
         .def_readwrite("mppi_lambda", &mppirl::MPPIORCAParams::mppi_lambda)
         .def_readwrite("mppi_gamma", &mppirl::MPPIORCAParams::mppi_gamma)
+        .def_readwrite("mppi_enable_control_cost",
+                       &mppirl::MPPIORCAParams::mppi_enable_control_cost)
         .def_readwrite("control_noise_std",
                        &mppirl::MPPIORCAParams::control_noise_std)
         .def_readwrite("rad_eps", &mppirl::MPPIORCAParams::rad_eps)
-        .def_readwrite("use_ma_cost", &mppirl::MPPIORCAParams::use_ma_cost)
-        .def_readwrite("ma_dist_weight",
-                       &mppirl::MPPIORCAParams::ma_dist_weight)
+        .def_readwrite("ma_dist_decay", &mppirl::MPPIORCAParams::ma_dist_decay)
+        .def_readwrite("ma_steps_stride",
+                       &mppirl::MPPIORCAParams::ma_steps_stride)
+        .def_readwrite("ma_min_dist_weight",
+                       &mppirl::MPPIORCAParams::ma_min_dist_weight)
         .def_readwrite("ma_av_dist_weight",
                        &mppirl::MPPIORCAParams::ma_av_dist_weight)
         .def_readwrite("ma_side_weight",
                        &mppirl::MPPIORCAParams::ma_side_weight)
-        .def_readwrite("ma_collision_value",
-                       &mppirl::MPPIORCAParams::ma_collision_value)
-        .def_readwrite("ma_dist_threshold",
-                       &mppirl::MPPIORCAParams::ma_dist_threshold)
-        .def_readwrite("ma_side_dist_threshold",
-                       &mppirl::MPPIORCAParams::ma_side_dist_threshold)
-        .def_readwrite("ma_close_to_goal_dist",
-                       &mppirl::MPPIORCAParams::ma_close_to_goal_dist)
-        .def_readwrite("ma_close_to_goal_ts",
-                       &mppirl::MPPIORCAParams::ma_close_to_goal_ts)
+        .def_readwrite("ma_collision_weight",
+                       &mppirl::MPPIORCAParams::ma_collision_weight)
+        .def_readwrite("ma_ignore_radius",
+                       &mppirl::MPPIORCAParams::ma_ignore_radius)
+        .def_readwrite("ma_near_goal_radius",
+                       &mppirl::MPPIORCAParams::ma_near_goal_radius)
+        .def_readwrite("ma_near_goal_steps_horizon",
+                       &mppirl::MPPIORCAParams::ma_near_goal_steps_horizon)
         .def_readwrite("max_neighbors_num",
                        &mppirl::MPPIORCAParams::max_neighbors_num)
-        .def_readwrite("dist_to_goal_weight",
-                       &mppirl::MPPIORCAParams::dist_to_goal_weight)
-        .def_readwrite("near_goal_distance_weight_decreased",
-                       &mppirl::MPPIORCAParams::near_goal_distance_weight_decreased)
-        .def_readwrite("near_goal_enter_distance",
-                       &mppirl::MPPIORCAParams::near_goal_enter_distance)
-        .def_readwrite("near_goal_exit_distance",
-                       &mppirl::MPPIORCAParams::near_goal_exit_distance)
-        .def_readwrite("near_goal_neighbor_distance",
-                       &mppirl::MPPIORCAParams::near_goal_neighbor_distance)
+        .def_readwrite("goal_weight", &mppirl::MPPIORCAParams::goal_weight)
+        .def_readwrite("goal_steps_stride",
+                       &mppirl::MPPIORCAParams::goal_steps_stride)
+        .def_readwrite("decreased_goal_weight",
+                       &mppirl::MPPIORCAParams::decreased_goal_weight)
+        .def_readwrite("decreased_goal_enter_radius",
+                       &mppirl::MPPIORCAParams::decreased_goal_enter_radius)
+        .def_readwrite("decreased_goal_exit_radius",
+                       &mppirl::MPPIORCAParams::decreased_goal_exit_radius)
+        .def_readwrite("decreased_goal_neighbor_radius",
+                       &mppirl::MPPIORCAParams::decreased_goal_neighbor_radius)
         .def_readwrite("terminal_weight",
                        &mppirl::MPPIORCAParams::terminal_weight)
-        .def_readwrite("lookahead_distance",
-                       &mppirl::MPPIORCAParams::lookahead_distance)
-        .def_readwrite("use_chebyshev_mppi",
-                       &mppirl::MPPIORCAParams::use_chebyshev_mppi)
-        .def_readwrite("exclude_trajectories",
-                       &mppirl::MPPIORCAParams::exclude_trajectories)
+        .def_readwrite("velocity_weight",
+                       &mppirl::MPPIORCAParams::velocity_weight)
+        .def_readwrite("velocity_reference_speed",
+                       &mppirl::MPPIORCAParams::velocity_reference_speed)
+        .def_readwrite("velocity_disable_radius",
+                       &mppirl::MPPIORCAParams::velocity_disable_radius)
+        .def_readwrite("velocity_steps_stride",
+                       &mppirl::MPPIORCAParams::velocity_steps_stride)
+        .def_readwrite("goal_lookahead_distance",
+                       &mppirl::MPPIORCAParams::goal_lookahead_distance)
+        .def_readwrite("smpl_adj_use_chebyshev",
+                       &mppirl::MPPIORCAParams::smpl_adj_use_chebyshev)
+        .def_readwrite("smpl_adj_std_distance_weight",
+                       &mppirl::MPPIORCAParams::smpl_adj_std_distance_weight)
+        .def_readwrite("smpl_adj_limits_multiplier",
+                       &mppirl::MPPIORCAParams::smpl_adj_limits_multiplier)
+        .def_readwrite("exclude_unsafe",
+                       &mppirl::MPPIORCAParams::exclude_unsafe)
         .def_readwrite("orca_time_boundary",
                        &mppirl::MPPIORCAParams::orca_time_boundary)
         .def_readwrite("orca_responsibility_factor",
@@ -118,33 +133,45 @@ PYBIND11_MODULE(_mppi_rl, m) {
                        &mppirl::MPPIORCAParams::orca_opt_zero_vel)
         .def_readwrite("orca_ignore_radius",
                        &mppirl::MPPIORCAParams::orca_ignore_radius)
-        .def_readwrite("k_alpha", &mppirl::MPPIORCAParams::k_alpha)
-        .def_readwrite("k_alpha2", &mppirl::MPPIORCAParams::k_alpha2)
-        .def_readwrite("noise_in_control",
-                       &mppirl::MPPIORCAParams::noise_in_control)
+        .def_readwrite("smpl_adj_k_alpha",
+                       &mppirl::MPPIORCAParams::smpl_adj_k_alpha)
+        .def_readwrite("control_noise_k_alpha",
+                       &mppirl::MPPIORCAParams::control_noise_k_alpha)
+        .def_readwrite("control_noise_accounting",
+                       &mppirl::MPPIORCAParams::control_noise_accounting)
         .def_readwrite("jiggle_weight", &mppirl::MPPIORCAParams::jiggle_weight)
-        .def_readwrite("jiggle_close_to_goal_dist",
-                       &mppirl::MPPIORCAParams::jiggle_close_to_goal_dist)
-        .def_readwrite("jiggle_cost_max_time",
-                       &mppirl::MPPIORCAParams::jiggle_cost_max_time)
-        .def_readwrite("lookahead_close_to_goal_dist",
-                       &mppirl::MPPIORCAParams::lookahead_close_to_goal_dist);
+        .def_readwrite("jiggle_disable_radius",
+                       &mppirl::MPPIORCAParams::jiggle_disable_radius)
+        .def_readwrite("jiggle_steps_horizon",
+                       &mppirl::MPPIORCAParams::jiggle_steps_horizon)
+        .def_readwrite("jiggle_speed_threshold",
+                       &mppirl::MPPIORCAParams::jiggle_speed_threshold)
+        .def_readwrite("jiggle_angle_threshold",
+                       &mppirl::MPPIORCAParams::jiggle_angle_threshold)
+        .def_readwrite("goal_lookahead_disable_radius",
+                       &mppirl::MPPIORCAParams::goal_lookahead_disable_radius);
 
     py::class_<mppirl::MPPINStepParams, mppirl::MPPIORCAParams,
                std::shared_ptr<mppirl::MPPINStepParams>>(m, "_MPPINStepParams")
         .def(py::init<>())
-        .def_readwrite("constraints_max_time", &mppirl::MPPINStepParams::constraints_max_time)
-        .def_readwrite("safe_constraints_batch_size", &mppirl::MPPINStepParams::safe_constraints_batch_size)
-        .def_readwrite("infeasible_control", &mppirl::MPPINStepParams::infeasible_control);
+        .def_readwrite(
+            "guide_constraints_steps_horizon",
+            &mppirl::MPPINStepParams::guide_constraints_steps_horizon)
+        .def_readwrite("safe_constraints_steps_horizon",
+                       &mppirl::MPPINStepParams::safe_constraints_steps_horizon)
+        .def_readwrite("safe_constraints_batch_size",
+                       &mppirl::MPPINStepParams::safe_constraints_batch_size)
+        .def_readwrite("fallback_control",
+                       &mppirl::MPPINStepParams::fallback_control);
 
     py::class_<mppirl::MPPIRLParams, mppirl::MPPINStepParams,
                std::shared_ptr<mppirl::MPPIRLParams>>(m, "_MPPIRLParams")
         .def(py::init<>())
-        .def_readwrite("rl_percent", &mppirl::MPPIRLParams::rl_percent)
-        .def_readwrite("weights_path", &mppirl::MPPIRLParams::weights_path)
-        .def_readwrite("window", &mppirl::MPPIRLParams::window)
-        .def_readwrite("use_chebyshev_rl",
-                       &mppirl::MPPIRLParams::use_chebyshev_rl);
+        .def_readwrite("rl_sample_fraction",
+                       &mppirl::MPPIRLParams::rl_sample_fraction)
+        .def_readwrite("rl_weights_path",
+                       &mppirl::MPPIRLParams::rl_weights_path)
+        .def_readwrite("rl_obs_window", &mppirl::MPPIRLParams::rl_obs_window);
 
     py::class_<mppirl::IController, std::shared_ptr<mppirl::IController>>(
         m, "_IController")
@@ -176,16 +203,18 @@ PYBIND11_MODULE(_mppi_rl, m) {
              &mppirl::MPPIORCAController::getRolloutTrajectories);
 
     py::class_<mppirl::MPPINStepController, mppirl::MPPIORCAController,
-               std::shared_ptr<mppirl::MPPINStepController>>(m, "_MPPINStepController")
+               std::shared_ptr<mppirl::MPPINStepController>>(
+        m, "_MPPINStepController")
         .def(py::init<size_t>(), py::arg("agent_id"))
         .def("next_step", &mppirl::MPPINStepController::nextStep,
              py::call_guard<py::gil_scoped_release>())
         .def("set_agent_params", &mppirl::MPPINStepController::setAgentParams)
         .def("set_alg_params", &mppirl::MPPINStepController::setAlgParams)
         .def("reset", &mppirl::MPPINStepController::reset)
-        .def("get_main_trajectory", &mppirl::MPPINStepController::getMainTrajectory)
-        .def("get_rollout_trajectories", &mppirl::MPPINStepController::getRolloutTrajectories);
-
+        .def("get_main_trajectory",
+             &mppirl::MPPINStepController::getMainTrajectory)
+        .def("get_rollout_trajectories",
+             &mppirl::MPPINStepController::getRolloutTrajectories);
 
     py::class_<mppirl::MPPIRLController, mppirl::MPPINStepController,
                std::shared_ptr<mppirl::MPPIRLController>>(m,
@@ -201,8 +230,44 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def("get_rollout_trajectories",
              &mppirl::MPPIRLController::getRolloutTrajectories);
 
-    m.def("get_observation", &mppirl::getObservation,
-          "Coverts controller input to RL observation");
-    m.def("get_observation_enc", &mppirl::getObservationEnc,
-          "Converts controller input to encoder RL observation");
+    // m.def("get_observation", &mppirl::getObservation,
+    //       "Coverts controller input to RL observation");
+    m.def(
+        "get_observation_enc",
+        [](const xt::xtensor<double, 1> &state,
+           const xt::xtensor<double, 2> &neighbors_states,
+           const xt::xtensor<double, 1> &neighbors_sizes,
+           const xt::xtensor<double, 1> &goal, int64_t max_obs, double window,
+           double scale) {
+            const auto n = static_cast<std::size_t>(max_obs);
+
+            xt::xtensor<float, 1> ego = xt::empty<float>({std::size_t{2}});
+
+            xt::xtensor<float, 2> neighbors =
+                xt::empty<float>({n, std::size_t{2}});
+
+            xt::xtensor<float, 1> neighbor_mask = xt::empty<float>({n});
+
+            mppirl::getObservationEnc(state, neighbors_states, neighbors_sizes,
+                                      goal, max_obs, window, scale, ego,
+                                      neighbors, neighbor_mask);
+
+            return std::make_tuple(std::move(ego), std::move(neighbors),
+                                   std::move(neighbor_mask));
+        },
+        "Converts controller input to encoder RL observation");
+
+    m.def("get_observation", [](const xt::xtensor<double, 1> &state,
+                                const xt::xtensor<double, 2> &neighbors_states,
+                                const xt::xtensor<double, 1> &neighbors_sizes,
+                                const xt::xtensor<double, 1> &goal, int max_obs,
+                                double window, double scale) {
+        xt::xtensor<float, 1> out =
+            xt::empty<float>({static_cast<std::size_t>(2 + 2 * max_obs)});
+
+        mppirl::getObservation(state, neighbors_states, neighbors_sizes, goal,
+                               max_obs, window, scale, out);
+
+        return out;
+    });
 }

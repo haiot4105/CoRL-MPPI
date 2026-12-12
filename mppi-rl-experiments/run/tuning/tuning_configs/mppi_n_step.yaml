@@ -30,7 +30,7 @@ scenarios:
 # The costs are normalized per trajectory. Allow optional neighbour costs to be
 # disabled, and search the remaining weights on a logarithmic scale.
 search_space:
-  ma_dist_weight:
+  ma_min_dist_weight:
     type: float
     low: 0.1
     high: 500.0
@@ -38,30 +38,35 @@ search_space:
   ma_av_dist_weight:
     type: float
     low: 0.0
-    high: 100.0
+    high: 500.0
     log: false
-  ma_collision_value:
+  ma_collision_weight:
     type: float
-    low: 10.0
+    low: 0.0
     high: 10000.0
-    log: true
-  dist_to_goal_weight:
+    log: false
+  goal_weight:
     type: float
-    low: 0.01
-    high: 100.0
+    low: 0.1
+    high: 500.0
     log: true
-  near_goal_distance_weight_decreased:
+  decreased_goal_weight:
     type: float
     low: 0.001
-    high: 100.0
+    high: 500.0
     log: true
   terminal_weight:
     type: float
     low: 0.1
-    high: 1000.0
+    high: 500.0
     log: true
   jiggle_weight:
     type: float
     low: 0.1
-    high: 100.0
+    high: 500.0
+    log: true
+  velocity_weight:
+    type: float
+    low: 0.1
+    high: 500.0
     log: true

@@ -22,17 +22,18 @@
 #include <xtensor/xrandom.hpp>
 #include <xtensor/xsort.hpp>
 #include <xtensor/xview.hpp>
+#include <xtensor/xnoalias.hpp>
 
-xt::xtensor<double, 1> mppirl::NPRemainder(const xt::xtensor<double, 1> &a,
-                                           const double &n) {
+xt::xtensor<float, 1> mppirl::NPRemainder(const xt::xtensor<float, 1> &a,
+                                           const float &n) {
     return a - n * xt::floor(a / n);
 }
 
-double mppirl::NPRemainder(const double &a, const double &n) {
+float mppirl::NPRemainder(const float &a, const float &n) {
     return a - n * std::floor(a / n);
 }
 
-xt::xtensor<size_t, 1> stable_argsort(const xt::xtensor<double, 1> &arr) {
+xt::xtensor<size_t, 1> stable_argsort(const xt::xtensor<float, 1> &arr) {
 
     std::vector<size_t> indices(arr.shape()[0]);
     std::iota(indices.begin(), indices.end(), 0);
@@ -88,46 +89,45 @@ mppirl::lineIntersection(const xt::xtensor<double, 1> &line1,
     }
 }
 
-xt::xtensor<double, 1>
+void
 mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
                        const xt::xtensor<double, 2> &neighbors_states,
                        const xt::xtensor<double, 1> &neighbors_sizes,
                        const xt::xtensor<double, 1> &goal_state,
                        const int &max_obs, const double &window,
-                       const double &scale) {
+                       const double &scale, xt::xtensor<float, 1> &out_obs) {
 
     int agents_num = neighbors_states.shape(0);
-    xt::xtensor<double, 1> agent_pos =
+    xt::xtensor<float, 1> agent_pos =
         xt::view(curr_state, xt::range(0, 2)) * scale;
-    xt::xtensor<double, 1> goal_pos =
+    xt::xtensor<float, 1> goal_pos =
         xt::view(goal_state, xt::range(0, 2)) * scale;
 
-    xt::xtensor<double, 2> ego_agent_pos =
+    xt::xtensor<float, 2> ego_agent_pos =
         xt::view(neighbors_states, xt::all(), xt::range(0, 2)) * scale -
         agent_pos;
-    xt::xtensor<double, 1> dists =
+    xt::xtensor<float, 1> dists =
         xt::round(xt::norm_l2(ego_agent_pos, {1}) * 1e10) * 1e-10;
 
     int pad_agents = std::max(0, max_obs - agents_num);
     if (pad_agents > 0) {
-            xt::xtensor<double, 1> far_dists =
-                xt::ones<double>({pad_agents}) * window * 10.0;
-            dists = xt::concatenate(xt::xtuple(dists, far_dists), 0);
-            auto zeros_pos =
-                xt::zeros<double>({pad_agents, 2});
-            ego_agent_pos =
-                xt::concatenate(xt::xtuple(ego_agent_pos, zeros_pos), 0);
+        xt::xtensor<float, 1> far_dists =
+            xt::ones<float>({pad_agents}) * window * 10.0;
+        dists          = xt::concatenate(xt::xtuple(dists, far_dists), 0);
+        auto zeros_pos = xt::zeros<float>({pad_agents, 2});
+        ego_agent_pos =
+            xt::concatenate(xt::xtuple(ego_agent_pos, zeros_pos), 0);
     }
-    double agent_angle = curr_state[2];
+    float agent_angle = curr_state[2];
     auto sorted_ids    = stable_argsort(dists);
 
     auto nearest_ids = xt::view(sorted_ids, xt::range(0, max_obs));
 
-    xt::xtensor<double, 1> nearest_dists = xt::index_view(dists, nearest_ids);
-    xt::xtensor<double, 2> nearest_ego_agent_pos =
+    xt::xtensor<float, 1> nearest_dists = xt::index_view(dists, nearest_ids);
+    xt::xtensor<float, 2> nearest_ego_agent_pos =
         xt::view(ego_agent_pos, xt::keep(nearest_ids), xt::all());
 
-    xt::xtensor<double, 1> nearest_angles =
+    xt::xtensor<float, 1> nearest_angles =
         xt::atan2(xt::col(nearest_ego_agent_pos, 1),
                   xt::col(nearest_ego_agent_pos, 0)) -
         agent_angle;
@@ -135,82 +135,77 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
     nearest_angles = NPRemainder(nearest_angles + M_PI, 2 * M_PI) - M_PI;
 
     auto cond =
-        (nearest_dists < window) & (xt::abs(nearest_dists - window) > 1e-10);
+        (nearest_dists < window) && (xt::abs(nearest_dists - window) > 1e-10);
 
-    auto norm_nearest_angles = xt::where(cond, nearest_angles / M_PI, 1.0);
-    auto norm_nearest_dists  = xt::where(cond, nearest_dists / window, 1.0);
+    xt::xtensor<float, 1> norm_nearest_angles = xt::where(cond, nearest_angles / M_PI, 1.0);
+    xt::xtensor<float, 1> norm_nearest_dists  = xt::where(cond, nearest_dists / window, 1.0);
 
-    xt::xtensor<double, 2> norm_dists_col =
+    xt::xtensor<float, 2> norm_dists_col =
         xt::reshape_view(norm_nearest_dists, {max_obs, 1});
 
-    xt::xtensor<double, 2> norm_angles_col =
+    xt::xtensor<float, 2> norm_angles_col =
         xt::reshape_view(norm_nearest_angles, {max_obs, 1});
 
-    xt::xtensor<double, 2> obs_stack =
+    xt::xtensor<float, 2> obs_stack =
         xt::concatenate(xt::xtuple(norm_dists_col, norm_angles_col), 1);
 
-    xt::xtensor<double, 1> obs_flat =
+    xt::xtensor<float, 1> obs_flat =
         xt::reshape_view(obs_stack, {2 * max_obs});
     auto ego_goal         = goal_pos - agent_pos;
-    double goal_dist      = xt::linalg::norm(ego_goal);
-    double goal_dist_norm = (goal_dist < window) ? goal_dist / window : 1.0;
+    float goal_dist      = xt::linalg::norm(ego_goal);
+    float goal_dist_norm = (goal_dist < window) ? goal_dist / window : 1.0;
 
-    double angle_to_goal = std::atan2(ego_goal[1], ego_goal[0]);
+    float angle_to_goal = std::atan2(ego_goal[1], ego_goal[0]);
     angle_to_goal =
         NPRemainder(angle_to_goal - agent_angle + M_PI, 2 * M_PI) - M_PI;
-    double norm_angle_to_goal = angle_to_goal / M_PI;
+    float norm_angle_to_goal = angle_to_goal / M_PI;
 
-    xt::xtensor<double, 1> final_obs;
+    out_obs.fill(0.0f);
+    out_obs(0) = static_cast<float>(goal_dist_norm);
+    out_obs(1) = static_cast<float>(norm_angle_to_goal);
 
-    if (agents_num >= max_obs) {
-        final_obs = xt::concatenate(
-            xt::xtuple(xt::xtensor<double, 1>({goal_dist_norm}),
-                       xt::xtensor<double, 1>({norm_angle_to_goal}), obs_flat));
-    } else {
-        final_obs    = xt::zeros<double>({2 + 2 * max_obs});
-        final_obs[0] = goal_dist_norm;
-        final_obs[1] = norm_angle_to_goal;
-        xt::view(final_obs, xt::range(2, 2 + 2 * agents_num)) =
-            xt::view(obs_flat, xt::range(0, 2 * agents_num));
-    }
+    const int count = 2 * std::min(agents_num, max_obs);
 
-    return final_obs;
+    auto dst = xt::view(out_obs, xt::range(2, 2 + count));
+    xt::noalias(dst) = xt::view(obs_flat, xt::range(0, count));
+
+
 }
 
-auto mppirl::getObservationEnc(const xt::xtensor<double, 1> &curr_state,
-                               const xt::xtensor<double, 2> &neighbors_states,
-                               const xt::xtensor<double, 1> &neighbors_sizes,
-                               const xt::xtensor<double, 1> &goal_state,
-                               const int64_t &max_obs, const double &window,
-                               const double &scale)
-    -> std::tuple<xt::xtensor<double, 1>, xt::xtensor<double, 2>,
-                  xt::xtensor<double, 1>> {
+void mppirl::getObservationEnc(const xt::xtensor<double, 1> &curr_state,
+                       const xt::xtensor<double, 2> &neighbors_states,
+                       const xt::xtensor<double, 1> &neighbors_sizes,
+                       const xt::xtensor<double, 1> &goal_state,
+                       const int64_t &max_obs, const double &window,
+                       const double &scale, xt::xtensor<float, 1> &out_ego,
+                       xt::xtensor<float, 2> &out_neighbors,
+                       xt::xtensor<float, 1> &out_neighbor_mask) {
 
     int64_t agents_num = neighbors_states.shape(0);
 
-    xt::xtensor<double, 1> agent_pos =
+    xt::xtensor<float, 1> agent_pos =
         xt::view(curr_state, xt::range(0, 2)) * scale;
-    xt::xtensor<double, 1> goal_pos =
+    xt::xtensor<float, 1> goal_pos =
         xt::view(goal_state, xt::range(0, 2)) * scale;
 
-    xt::xtensor<double, 2> ego_agent_pos =
+    xt::xtensor<float, 2> ego_agent_pos =
         xt::view(neighbors_states, xt::all(), xt::range(0, 2)) * scale -
         agent_pos;
-    xt::xtensor<double, 1> dists =
+    xt::xtensor<float, 1> dists =
         xt::round(xt::norm_l2(ego_agent_pos, {1}) * 1e10) * 1e-10;
 
     int64_t pad_agents =
         std::max(static_cast<int64_t>(0), max_obs - agents_num);
 
-    xt::xtensor<double, 2> ego_agent_pos_all;
-    xt::xtensor<double, 1> dists_all;
+    xt::xtensor<float, 2> ego_agent_pos_all;
+    xt::xtensor<float, 1> dists_all;
 
     if (pad_agents > 0) {
-        xt::xtensor<double, 1> far_dists =
-            xt::ones<double>({pad_agents}) * window * 10.0;
+        xt::xtensor<float, 1> far_dists =
+            xt::ones<float>({pad_agents}) * window * 10.0;
         dists_all = xt::concatenate(xt::xtuple(dists, far_dists), 0);
         auto zeros_pos =
-            xt::zeros<double>({pad_agents, static_cast<int64_t>(2)});
+            xt::zeros<float>({pad_agents, static_cast<int64_t>(2)});
         ego_agent_pos_all =
             xt::concatenate(xt::xtuple(ego_agent_pos, zeros_pos), 0);
     } else {
@@ -218,16 +213,16 @@ auto mppirl::getObservationEnc(const xt::xtensor<double, 1> &curr_state,
         ego_agent_pos_all = ego_agent_pos;
     }
 
-    double agent_angle = curr_state[2];
+    float agent_angle = curr_state[2];
 
     auto sorted_ids  = stable_argsort(dists_all);
     auto nearest_ids = xt::view(sorted_ids, xt::range(0, max_obs));
-    xt::xtensor<double, 1> nearest_dists =
+    xt::xtensor<float, 1> nearest_dists =
         xt::index_view(dists_all, nearest_ids);
-    xt::xtensor<double, 2> nearest_ego_agent_pos =
+    xt::xtensor<float, 2> nearest_ego_agent_pos =
         xt::view(ego_agent_pos_all, xt::keep(nearest_ids), xt::all());
 
-    xt::xtensor<double, 1> nearest_angles =
+    xt::xtensor<float, 1> nearest_angles =
         xt::atan2(xt::col(nearest_ego_agent_pos, 1),
                   xt::col(nearest_ego_agent_pos, 0)) -
         agent_angle;
@@ -235,34 +230,36 @@ auto mppirl::getObservationEnc(const xt::xtensor<double, 1> &curr_state,
     nearest_angles = NPRemainder(nearest_angles + M_PI, 2 * M_PI) - M_PI;
 
     auto cond =
-        (nearest_dists < window) & (xt::abs(nearest_dists - window) > 1e-10);
+        (nearest_dists < window) && (xt::abs(nearest_dists - window) > 1e-10);
 
-    xt::xtensor<double, 1> norm_nearest_angles = xt::where(cond, nearest_angles / M_PI, 1.0);
-    xt::xtensor<double, 1> norm_nearest_dists  = xt::where(cond, nearest_dists / window, 1.0);
-
-
-    xt::xtensor<double, 2> neighbors = xt::zeros<double>({static_cast<size_t>(max_obs), static_cast<size_t>(2)});
-
-    xt::view(neighbors, xt::all(), 0) = xt::view(norm_nearest_dists, xt::all());
-    xt::view(neighbors, xt::all(), 1) = xt::view(norm_nearest_angles, xt::all());
-
+    xt::xtensor<float, 1> norm_nearest_angles =
+        xt::where(cond, nearest_angles / M_PI, 1.0);
+    xt::xtensor<float, 1> norm_nearest_dists =
+        xt::where(cond, nearest_dists / window, 1.0);
 
 
     auto ego_goal         = goal_pos - agent_pos;
-    double goal_dist      = xt::linalg::norm(ego_goal);
-    double goal_dist_norm = (goal_dist < window) ? goal_dist / window : 1.0;
+    float goal_dist      = xt::linalg::norm(ego_goal);
+    float goal_dist_norm = (goal_dist < window) ? goal_dist / window : 1.0;
 
-    double angle_to_goal = std::atan2(ego_goal[1], ego_goal[0]);
+    float angle_to_goal = std::atan2(ego_goal[1], ego_goal[0]);
     angle_to_goal =
         NPRemainder(angle_to_goal - agent_angle + M_PI, 2 * M_PI) - M_PI;
-    double norm_angle_to_goal = angle_to_goal / M_PI;
+    float norm_angle_to_goal = angle_to_goal / M_PI;
 
-    xt::xtensor<double, 1> ego =
-        xt::xtensor<double, 1>({goal_dist_norm, norm_angle_to_goal});
-    xt::xtensor<double, 1> neighbor_mask = (norm_nearest_dists < 1.0);
-    // xt::xtensor<double, 1> neighbor_mask = xt::zeros<double>({max_obs});
+    out_ego(0) = goal_dist_norm;
+    out_ego(1) = norm_angle_to_goal;
 
-    return {ego, neighbors, neighbor_mask};
+    auto out_dists  = xt::col(out_neighbors, 0);
+    auto out_angles = xt::col(out_neighbors, 1);
+
+    xt::noalias(out_dists)  = norm_nearest_dists;
+    xt::noalias(out_angles) = norm_nearest_angles;
+
+    xt::noalias(out_neighbor_mask) =
+        xt::where(norm_nearest_dists < 1.0f, 1.0f, 0.0f);
+
+
 }
 
 std::string mppirl::d2s(double x) {

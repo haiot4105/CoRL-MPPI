@@ -120,7 +120,7 @@ def coerce_param_value(current_value: Any, new_value: Any) -> Any:
 
 
 def resolve_weights_path(alg_params: BaseAlgParams, xml_path: Path) -> None:
-    weights_path = getattr(alg_params, "weights_path", None)
+    weights_path = getattr(alg_params, "rl_weights_path", None)
     if not weights_path:
         return
 
@@ -134,11 +134,11 @@ def resolve_weights_path(alg_params: BaseAlgParams, xml_path: Path) -> None:
 
     for candidate in candidates:
         if candidate.exists():
-            alg_params.weights_path = str(candidate)
+            alg_params.rl_weights_path = str(candidate)
             return
 
     raise FileNotFoundError(
-        f"Unable to resolve weights_path '{weights_path}' from XML '{xml_path}'"
+        f"Unable to resolve rl_weights_path '{weights_path}' from XML '{xml_path}'"
     )
 
 

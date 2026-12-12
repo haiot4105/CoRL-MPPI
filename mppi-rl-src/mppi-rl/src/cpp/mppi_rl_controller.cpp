@@ -36,19 +36,19 @@ void MPPIRLController::setAlgParams(
 
     auto mppi_rl_params = std::dynamic_pointer_cast<MPPIRLParams>(alg_params);
 
-    double rl_percent = mppi_rl_params->rl_percent;
-    rl_batches   = static_cast<size_t>(std::round(batch_size * rl_percent));
+    double rl_sample_fraction = mppi_rl_params->rl_sample_fraction;
+    rl_batches =
+        static_cast<size_t>(std::round(batch_size * rl_sample_fraction));
     mppi_batches = batch_size - rl_batches;
 
-    weights_path = mppi_rl_params->weights_path;
+    rl_weights_path = mppi_rl_params->rl_weights_path;
 
     rnn_states_size = 0;
     if (rl_batches > 0) {
         setupModel();
     }
-    use_chebyshev_rl     = mppi_rl_params->use_chebyshev_rl;
-    scale                = 0.03 / (agent_size);
-    window               = mppi_rl_params->window * scale;
+    scale         = 0.03 / (agent_size);
+    rl_obs_window = mppi_rl_params->rl_obs_window * scale;
 
     reset();
 }
@@ -81,7 +81,7 @@ void MPPIRLController::resetTrajectories() {
 }
 
 void MPPIRLController::setupModel() {
-    session  = Ort::Session(env, weights_path.c_str(), session_options);
+    session  = Ort::Session(env, rl_weights_path.c_str(), session_options);
     io       = Ort::IoBinding(session);
     mem_info = Ort::MemoryInfo::CreateCpu(OrtDeviceAllocator, OrtMemTypeCPU);
     Ort::AllocatorWithDefaultOptions allocator;
@@ -231,37 +231,20 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
         xt::xtensor<double, 1> ego;
         xt::xtensor<double, 2> neighbors;
         xt::xtensor<double, 1> neighbor_mask;
-        std::tie(ego, neighbors, neighbor_mask) =
-            getObservationEnc(state, neighbors_states, curr_neighbors_sizes,
-                              curr_goal_state, model_max_obs, window, scale);
 
-        for (size_t i = 0; i < ego.size(); ++i) {
-            ego_buf(i) = static_cast<float>(ego(i));
-        }
-        for (size_t i = 0; i < neighbors.shape(0); ++i) {
-            for (size_t j = 0; j < neighbors.shape(1); ++j) {
-                neighbors_buf(i, j) = static_cast<float>(neighbors(i, j));
-            }
-        }
-        for (size_t i = 0; i < neighbor_mask.size(); ++i) {
-            neighbor_mask_buf(i) = static_cast<float>(neighbor_mask(i));
-        }
+        getObservationEnc(state, neighbors_states, curr_neighbors_sizes,
+                          curr_goal_state, model_max_obs, rl_obs_window, scale,
+                          ego_buf, neighbors_buf, neighbor_mask_buf);
 
-        for (size_t i = 0; i < rnn_out_buf.size(); ++i) {
-            rnn_in_buf[i] = snapDistributionValue(rnn_in_buf[i], 1e-5);
-        }
+        snapDistributionValues(rnn_in_buf, 1e-5);
+
     } else {
-        xt::xtensor<double, 1> obs =
-            getObservation(state, neighbors_states, curr_neighbors_sizes,
-                           curr_goal_state, model_max_obs, window, scale);
 
-        for (size_t i = 0; i < obs.size(); ++i) {
-            obs_buf(i) = static_cast<float>(obs(i));
-        }
+        getObservation(state, neighbors_states, curr_neighbors_sizes,
+                       curr_goal_state, model_max_obs, rl_obs_window, scale,
+                       obs_buf);
 
-        for (size_t i = 0; i < rnn_out_buf.size(); ++i) {
-            rnn_in_buf[i] = snapDistributionValue(rnn_in_buf[i], 1e-5);
-        }
+        snapDistributionValues(rnn_in_buf, 1e-5);
     }
 
     session.Run(run_opts, io);
@@ -310,8 +293,8 @@ void MPPIRLController::computeRLControlSequence() {
 
     for (size_t t = 0; t < predict_time; ++t) {
 
-        neighbors_states_predicted =
-            xt::view(neighbors_traj, xt::range(0, overall_neighbors_num), t, xt::all());
+        neighbors_states_predicted = xt::view(
+            neighbors_traj, xt::range(0, overall_neighbors_num), t, xt::all());
         std::tie(u_curr, std_curr) =
             doRLStep(t, curr_state, neighbors_states_predicted);
 

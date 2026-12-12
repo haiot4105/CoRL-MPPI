@@ -118,38 +118,48 @@ class MPPIORCAParams(BaseAlgParams):
         self.dt: float = 0.0
         self.mppi_lambda: float = 0.0
         self.mppi_gamma: float = 0.0
+        self.mppi_enable_control_cost: bool = False
         self.control_noise_std: npt.NDArray = np.zeros(0)
         self.rad_eps: float = 0.0
-        self.use_ma_cost: bool = False
+        self.ma_dist_decay: float = 5.0
+        self.ma_steps_stride: int = 3
         self.ma_av_dist_weight: float = 0.0
-        self.ma_dist_weight: float = 0.0
+        self.ma_min_dist_weight: float = 0.0
         self.ma_side_weight: float = 0.0
-        self.ma_collision_value: float = 0.0
-        self.ma_dist_threshold: float = 0.0
-        self.ma_side_dist_threshold: float = 0.0
-        self.ma_close_to_goal_dist: float = 0.0
-        self.ma_close_to_goal_ts: int = 0
+        self.ma_collision_weight: float = 0.0
+        self.ma_ignore_radius: float = 0.0
+        self.ma_near_goal_radius: float = 0.0
+        self.ma_near_goal_steps_horizon: int = 0
         self.max_neighbors_num: int = 0
-        self.dist_to_goal_weight: float = 0.0
-        self.near_goal_distance_weight_decreased: float = 0.0
-        self.near_goal_enter_distance: float = 0.3
-        self.near_goal_exit_distance: float = 0.4
-        self.near_goal_neighbor_distance: float = 0.9
+        self.goal_weight: float = 0.0
+        self.goal_steps_stride: int = 3
+        self.decreased_goal_weight: float = 0.0
+        self.decreased_goal_enter_radius: float = 0.3
+        self.decreased_goal_exit_radius: float = 0.4
+        self.decreased_goal_neighbor_radius: float = 0.9
         self.terminal_weight: float = 0.0
-        self.lookahead_distance: float = 0.0
-        self.lookahead_close_to_goal_dist: float = 0.0
-        self.use_chebyshev_mppi: bool = False
-        self.exclude_trajectories: bool = False
+        self.velocity_weight: float = 10.0
+        self.velocity_reference_speed: float = 1.0
+        self.velocity_disable_radius: float = 0.5
+        self.velocity_steps_stride: int = 3
+        self.goal_lookahead_distance: float = 0.0
+        self.goal_lookahead_disable_radius: float = 0.0
+        self.smpl_adj_use_chebyshev: bool = False
+        self.smpl_adj_std_distance_weight: float = 0.01
+        self.smpl_adj_limits_multiplier: float = 50.0
+        self.exclude_unsafe: bool = False
         self.orca_time_boundary: float = 0.0
         self.orca_responsibility_factor: float = 0.0
         self.orca_opt_zero_vel: bool = True
         self.orca_ignore_radius: float = 0.0
-        self.k_alpha: float = 0.0
-        self.k_alpha2: float = 0.0
-        self.noise_in_control: bool = False
-        self.jiggle_cost_max_time: int = 0
-        self.jiggle_close_to_goal_dist: float = 0.0
+        self.smpl_adj_k_alpha: float = 0.0
+        self.control_noise_k_alpha: float = 0.0
+        self.control_noise_accounting: bool = False
+        self.jiggle_steps_horizon: int = 0
+        self.jiggle_disable_radius: float = 0.0
         self.jiggle_weight: float = 0.0
+        self.jiggle_speed_threshold: float = 0.01
+        self.jiggle_angle_threshold: float = float(np.deg2rad(150.0))
 
 
 class MPPINStepParams(MPPIORCAParams):
@@ -157,9 +167,10 @@ class MPPINStepParams(MPPIORCAParams):
 
     def __init__(self):
         super().__init__()
-        self.constraints_max_time: int = 0
+        self.guide_constraints_steps_horizon: int = 0
+        self.safe_constraints_steps_horizon: int = 0
         self.safe_constraints_batch_size: int = 2000
-        self.infeasible_control: npt.NDArray = np.zeros(2, dtype=np.float64)
+        self.fallback_control: npt.NDArray = np.zeros(2, dtype=np.float64)
 
 
 class MPPIRLParams(MPPINStepParams):
@@ -167,7 +178,6 @@ class MPPIRLParams(MPPINStepParams):
 
     def __init__(self):
         super().__init__()
-        self.rl_percent: float = 0.0
-        self.weights_path: str = ""
-        self.window: float = 0.0
-        self.use_chebyshev_rl: bool = False
+        self.rl_sample_fraction: float = 0.0
+        self.rl_weights_path: str = ""
+        self.rl_obs_window: float = 0.0

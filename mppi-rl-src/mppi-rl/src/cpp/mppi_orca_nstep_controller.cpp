@@ -31,20 +31,35 @@ void MPPINStepController::setAlgParams(
     MPPIORCAController::setAlgParams(alg_params);
     auto mppi_nstep_params =
         std::dynamic_pointer_cast<MPPINStepParams>(alg_params);
-    infeasible_control   = mppi_nstep_params->infeasible_control;
-    constraints_max_time = mppi_nstep_params->constraints_max_time;
+    fallback_control   = mppi_nstep_params->fallback_control;
+    guide_constraints_steps_horizon =
+        mppi_nstep_params->guide_constraints_steps_horizon;
+    safe_constraints_steps_horizon =
+        mppi_nstep_params->safe_constraints_steps_horizon;
     safe_constraints_batch_size =
         mppi_nstep_params->safe_constraints_batch_size;
 }
 
 void MPPINStepController::computeConstraints() {
-    MPPIORCAController::computeConstraints();
+    safe_constraints_num = overall_neighbors_num;
+    if (safe_constraints_steps_horizon == 0)
+        return;
 
-    safe_constraints = xt::empty<double>(
-        {constraints_max_time, curr_neighbors_states.shape(0), size_t{3}});
-    computeNStepConstraints(orca_params, curr_neighbors_states.shape(0),
-                            constraints_max_time, safe_constraints,
-                            safe_constraints_num);
+    // Fixed BVC: a * (x - x_0) + b * (y - y_0) + c <= 0.
+    safe_constraints = xt::zeros<double>({safe_constraints_num, size_t{3}});
+    for (size_t j = 0; j < safe_constraints_num; ++j) {
+        const double dx = curr_neighbors_states(j, 0) - curr_initial_state(0);
+        const double dy = curr_neighbors_states(j, 1) - curr_initial_state(1);
+        const double distance = std::hypot(dx, dy);
+        const double buffer =
+            0.5 * (agent_size + curr_neighbors_sizes(j)) + rad_eps;
+
+        if (distance > 0.0) {
+            safe_constraints(j, 0) = dx / distance;
+            safe_constraints(j, 1) = dy / distance;
+        }
+        safe_constraints(j, 2) = buffer - 0.5 * distance;
+    }
 }
 
 void MPPINStepController::computeNStepConstraints(
@@ -54,7 +69,7 @@ void MPPINStepController::computeNStepConstraints(
 
     out_constraints_num = curr_constraints.shape(0);
 
-    if (steps_num < 2) {
+    if (steps_num == 0) {
         return;
     }
 
@@ -72,8 +87,8 @@ void MPPINStepController::computeNStepConstraints(
 }
 
 void MPPINStepController::computeControlStepConstraints(
-    const xt::xtensor<double, 1> &state, const size_t &step,
-    const xt::xtensor<double, 3> &in_constraints,
+    const xt::xtensor<double, 1> &state,
+    const xt::xtensor<double, 2> &in_constraints,
     const size_t &in_constraints_num, xt::xtensor<double, 2> &out_control_coefs,
     xt::xtensor<double, 1> &out_control_bounds) {
     if (!dyn_model || (typeid(*dyn_model) != typeid(DiffDrive) &&
@@ -82,17 +97,17 @@ void MPPINStepController::computeControlStepConstraints(
             "Unsupported dynamics type for N-step constraints");
     }
 
-    // a * ((p_t - p_0) / dt + v_t) / (t + 1) + c <= 0.
-    const double n     = static_cast<double>(step + 1);
+    // a * (x_t - x_0 + dt * v_x) + b * (y_t - y_0 + dt * v_y) + c <= 0.
+    out_control_coefs.fill(0.0);
     const double dx    = (state(0) - curr_initial_state(0)) / dt;
     const double dy    = (state(1) - curr_initial_state(1)) / dt;
     const double theta = state(2);
     for (size_t j = 0; j < in_constraints_num; ++j) {
-        const double a          = in_constraints(step, j, 0);
-        const double b          = in_constraints(step, j, 1);
-        const double c          = in_constraints(step, j, 2);
+        const double a          = in_constraints(j, 0);
+        const double b          = in_constraints(j, 1);
+        const double c          = in_constraints(j, 2);
         out_control_coefs(j, 0) = a * std::cos(theta) + b * std::sin(theta);
-        out_control_bounds(j)   = -n * c - a * dx - b * dy;
+        out_control_bounds(j)   = -c / dt - a * dx - b * dy;
     }
 }
 
@@ -177,12 +192,84 @@ double MPPINStepController::computeControlNoiseMCMargin(
     }
 
     for (size_t j = 0; j < control_bounds.size(); ++j) {
-        const double a = safe_constraints(step, j, 0);
-        const double b = safe_constraints(step, j, 1);
+        const double a = safe_constraints(j, 0);
+        const double b = safe_constraints(j, 1);
 
         control_bounds(j) -= std::hypot(a, b) * r_next / dt;
     }
     return r_next;
+}
+
+
+void MPPINStepController::updateSamplingParameters() {
+}
+
+void MPPINStepController::computeBVCControlStepConstraints(
+    const xt::xtensor<double, 1> &state, const size_t &step,
+    xt::xtensor<double, 2> &out_control_coefs,
+    xt::xtensor<double, 1> &out_control_bounds) {
+    if (!dyn_model || (typeid(*dyn_model) != typeid(DiffDrive) &&
+                       typeid(*dyn_model) != typeid(CarLike))) {
+        throw std::logic_error(
+            "Unsupported dynamics type for N-step constraints");
+    }
+
+    out_control_coefs.fill(0.0);
+    const double heading_x = std::cos(state(2));
+    const double heading_y = std::sin(state(2));
+
+    for (size_t j = 0; j < overall_neighbors_num; ++j) {
+        const double dx       = neighbors_traj(j, step, 0) - state(0);
+        const double dy       = neighbors_traj(j, step, 1) - state(1);
+        const double distance = std::hypot(dx, dy);
+        const double buffer =
+            0.5 * (agent_size + curr_neighbors_sizes(j)) + rad_eps;
+
+        if (distance == 0.0) {
+            out_control_bounds(j) = -buffer / dt;
+            continue;
+        }
+        out_control_coefs(j, 0) = (dx * heading_x + dy * heading_y) / distance;
+        out_control_bounds(j)   = (0.5 * distance - buffer) / dt;
+        if (step == 0 && control_noise_accounting) {
+            out_control_bounds(j) += control_noise_k_alpha *
+                std::abs(out_control_coefs(j, 0) * control_noise_std(0));
+        }
+    }
+}
+
+void MPPINStepController::updateTrajectory() {
+
+    xt::xtensor<double, 2> control_coefs =
+        xt::zeros<double>({overall_neighbors_num, dyn_model->controlDim()});
+    xt::xtensor<double, 1> control_bounds =
+        xt::zeros<double>({overall_neighbors_num});
+
+    xt::xtensor<bool, 1> stopped = xt::zeros<bool>({batch_size});
+
+    for (size_t t = 0; t < time_steps - 1; ++t) {
+
+        if (t < guide_constraints_steps_horizon) {
+            if (t == 0) {
+                computeBVCControlStepConstraints(
+                    curr_initial_state, t, control_coefs, control_bounds);
+            }
+            for (size_t b = 0; b < batch_size; ++b) {
+                if (t > 0) {
+                    computeBVCControlStepConstraints(
+                        xt::view(generated_trajectories, b, t), t, control_coefs,
+                        control_bounds);
+                }
+                xt::xtensor<double, 1> control =
+                    xt::view(sampled_controls, b, t);
+
+                xt::xtensor<double, 1> before_control = control;
+                bool feasible = project(control, control_coefs, control_bounds);
+                xt::view(sampled_controls, b, t) = control;
+            }
+        }
+        dyn_model->stepBatch(generated_trajectories, sampled_controls, t, dt);
+    }
 }
 
 bool MPPINStepController::project(
@@ -208,7 +295,7 @@ bool MPPINStepController::project(
     }
     control(0) = feasible && lower <= upper
                      ? std::clamp(control(0), lower, upper)
-                     : infeasible_control(0);
+                     : fallback_control(0);
     control(1) =
         std::clamp(control(1), control_limits(1, 0), control_limits(1, 1));
     return feasible && lower <= upper;
@@ -216,6 +303,8 @@ bool MPPINStepController::project(
 
 void MPPINStepController::updateControlSequence() {
     MPPIORCAController::updateControlSequence();
+    if (safe_constraints_steps_horizon == 0)
+        return;
 
     xt::xtensor<double, 2> control_coefs =
         xt::zeros<double>({safe_constraints_num, dyn_model->controlDim()});
@@ -223,11 +312,11 @@ void MPPINStepController::updateControlSequence() {
         xt::zeros<double>({safe_constraints_num});
 
     generated_trajectories_to_check =
-        xt::zeros<double>({safe_constraints_batch_size, constraints_max_time,
+        xt::zeros<double>({safe_constraints_batch_size, safe_constraints_steps_horizon,
                            dyn_model->stateDim()});
 
     sampled_controls_to_check =
-        xt::zeros<double>({safe_constraints_batch_size, constraints_max_time,
+        xt::zeros<double>({safe_constraints_batch_size, safe_constraints_steps_horizon,
                            dyn_model->controlDim()});
 
     xt::view(generated_trajectories_to_check, xt::all(), 0,
@@ -238,15 +327,16 @@ void MPPINStepController::updateControlSequence() {
     xt::view(main_trajectory, 0) =
         xt::view(curr_initial_state, xt::range(0, dyn_model->stateDim()));
 
-    for (size_t t = 0; t < constraints_max_time; ++t) {
+    for (size_t t = 0; t < safe_constraints_steps_horizon; ++t) {
 
         xt::xtensor<double, 1> control = xt::view(control_sequence, t);
         if (t > 0) {
             computeControlStepConstraints(
-                xt::view(main_trajectory, t), t, safe_constraints,
+                xt::view(main_trajectory, t), safe_constraints,
                 safe_constraints_num, control_coefs, control_bounds);
-            if (noise_in_control) {
-                computeControlNoiseMCMargin(t, control_coefs, control_bounds);
+            if (control_noise_accounting) {
+                computeControlNoiseMCMargin(t, control_coefs,
+                control_bounds);
             }
             bool feasible = project(control, control_coefs, control_bounds);
         }
@@ -255,16 +345,5 @@ void MPPINStepController::updateControlSequence() {
             xt::view(main_trajectory, t), xt::view(control_sequence, t), dt);
     }
 }
-
-// void MPPINStepController::computeMainTrajectory() {
-//     main_trajectory = xt::zeros<double>({time_steps, dyn_model->stateDim()});
-//     xt::view(main_trajectory, 0) =
-//         xt::view(curr_initial_state, xt::range(0, dyn_model->stateDim()));
-
-//     for (size_t t = 0; t < time_steps - 1; ++t) {
-//         xt::view(main_trajectory, t + 1) = dyn_model->step(
-//             xt::view(main_trajectory, t), xt::view(control_sequence, t), dt);
-//     }
-// }
 
 } // namespace mppirl
