@@ -55,7 +55,7 @@
 		<velocity_steps_stride>3</velocity_steps_stride>
 		<jiggle_weight>50.0</jiggle_weight>
 		<jiggle_disable_radius>0.4</jiggle_disable_radius>
-		<jiggle_steps_horizon>6</jiggle_steps_horizon>
+		<jiggle_steps_horizon>1</jiggle_steps_horizon>
 		<jiggle_speed_threshold>0.01</jiggle_speed_threshold>
 		<jiggle_angle_threshold>2.6179938779914944</jiggle_angle_threshold>
 		<orca_time_boundary>0.10001</orca_time_boundary>

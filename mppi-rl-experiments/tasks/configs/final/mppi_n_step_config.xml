@@ -31,31 +31,31 @@
 		<control_noise_k_alpha>-3.3</control_noise_k_alpha>
 		<rad_eps>0.01</rad_eps>
 		<ma_dist_decay>5.0</ma_dist_decay>
-		<ma_min_dist_weight>1.0</ma_min_dist_weight>
-		<ma_av_dist_weight>1.0</ma_av_dist_weight>
+		<ma_min_dist_weight>43.288543763301355</ma_min_dist_weight>
+		<ma_av_dist_weight>437.60734489686007</ma_av_dist_weight>
 		<ma_side_weight>0.0</ma_side_weight>
-		<ma_collision_weight>10.0</ma_collision_weight>
+		<ma_collision_weight>6854.8124647182785</ma_collision_weight>
 		<ma_steps_stride>3</ma_steps_stride>
 		<ma_ignore_radius>20.0</ma_ignore_radius>
 		<ma_near_goal_radius>0.4</ma_near_goal_radius>
 		<ma_near_goal_steps_horizon>3</ma_near_goal_steps_horizon>
 		<max_neighbors_num>10</max_neighbors_num>
-		<goal_weight>0.5</goal_weight>
+		<goal_weight>0.2846384802853849</goal_weight>
 		<goal_steps_stride>3</goal_steps_stride>
 		<goal_lookahead_distance>5.0</goal_lookahead_distance>
 		<goal_lookahead_disable_radius>0.4</goal_lookahead_disable_radius>
-		<decreased_goal_weight>0.005</decreased_goal_weight>
+		<decreased_goal_weight>329.9072586032413</decreased_goal_weight>
 		<decreased_goal_enter_radius>0.3</decreased_goal_enter_radius>
 		<decreased_goal_exit_radius>0.4</decreased_goal_exit_radius>
 		<decreased_goal_neighbor_radius>0.75</decreased_goal_neighbor_radius>
-		<terminal_weight>180.0</terminal_weight>
-		<velocity_weight>10.0</velocity_weight>
+		<terminal_weight>262.3457974402147</terminal_weight>
+		<velocity_weight>65.69520978757733</velocity_weight>
 		<velocity_reference_speed>1.0</velocity_reference_speed>
 		<velocity_disable_radius>0.4</velocity_disable_radius>
 		<velocity_steps_stride>3</velocity_steps_stride>
-		<jiggle_weight>50.0</jiggle_weight>
+		<jiggle_weight>31.264289466527657</jiggle_weight>
 		<jiggle_disable_radius>0.4</jiggle_disable_radius>
-		<jiggle_steps_horizon>6</jiggle_steps_horizon>
+		<jiggle_steps_horizon>1</jiggle_steps_horizon>
 		<jiggle_speed_threshold>0.01</jiggle_speed_threshold>
 		<jiggle_angle_threshold>2.6179938779914944</jiggle_angle_threshold>
 		<orca_time_boundary>0.10001</orca_time_boundary>
@@ -64,7 +64,7 @@
 		<orca_ignore_radius>20.0</orca_ignore_radius>
 		<smpl_adj_use_chebyshev>true</smpl_adj_use_chebyshev>
 		<smpl_adj_k_alpha>-3.0</smpl_adj_k_alpha>
-		<smpl_adj_std_distance_weight>0.01</smpl_adj_std_distance_weight>
+		<smpl_adj_std_distance_weight>1.0</smpl_adj_std_distance_weight>
 		<smpl_adj_limits_multiplier>50.0</smpl_adj_limits_multiplier>
 		<exclude_unsafe>false</exclude_unsafe>
 		<guide_constraints_steps_horizon>30</guide_constraints_steps_horizon>

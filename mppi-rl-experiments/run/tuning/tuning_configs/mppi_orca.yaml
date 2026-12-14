@@ -4,7 +4,7 @@ study:
   name_prefix: orca_mppi_tuning
   storage: sqlite:///../mppi_optuna.db
   direction: minimize
-  n_trials: 1000
+  n_trials: 500
   n_jobs: 3
   load_if_exists: true
   sampler:
@@ -57,7 +57,7 @@ search_space:
     log: true
   terminal_weight:
     type: float
-    low: 0.1
+    low: 50.0
     high: 500.0
     log: true
   jiggle_weight:
