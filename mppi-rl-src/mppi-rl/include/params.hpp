@@ -73,7 +73,7 @@ struct MPPIORCAParams : public BaseAlgParams {
     size_t max_neighbors_num;
     double goal_weight;
     size_t goal_steps_stride = 3;
-    double decreased_goal_weight = 0.0;
+    double decreased_goal_multiplier = 0.0;
     double decreased_goal_enter_radius = 0.3;
     double decreased_goal_exit_radius = 0.4;
     double decreased_goal_neighbor_radius = 0.9;
@@ -88,6 +88,7 @@ struct MPPIORCAParams : public BaseAlgParams {
     double smpl_adj_std_distance_weight = 0.01;
     double smpl_adj_limits_multiplier = 50.0;
     bool exclude_unsafe;
+    size_t orca_max_neighbors_num;
     double orca_time_boundary;
     double orca_responsibility_factor;
     bool orca_opt_zero_vel;

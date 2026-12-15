@@ -97,8 +97,8 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def_readwrite("goal_weight", &mppirl::MPPIORCAParams::goal_weight)
         .def_readwrite("goal_steps_stride",
                        &mppirl::MPPIORCAParams::goal_steps_stride)
-        .def_readwrite("decreased_goal_weight",
-                       &mppirl::MPPIORCAParams::decreased_goal_weight)
+        .def_readwrite("decreased_goal_multiplier",
+                       &mppirl::MPPIORCAParams::decreased_goal_multiplier)
         .def_readwrite("decreased_goal_enter_radius",
                        &mppirl::MPPIORCAParams::decreased_goal_enter_radius)
         .def_readwrite("decreased_goal_exit_radius",
@@ -125,6 +125,8 @@ PYBIND11_MODULE(_mppi_rl, m) {
                        &mppirl::MPPIORCAParams::smpl_adj_limits_multiplier)
         .def_readwrite("exclude_unsafe",
                        &mppirl::MPPIORCAParams::exclude_unsafe)
+        .def_readwrite("orca_max_neighbors_num",
+                       &mppirl::MPPIORCAParams::orca_max_neighbors_num)
         .def_readwrite("orca_time_boundary",
                        &mppirl::MPPIORCAParams::orca_time_boundary)
         .def_readwrite("orca_responsibility_factor",

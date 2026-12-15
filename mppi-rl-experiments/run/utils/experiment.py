@@ -309,8 +309,8 @@ class Experiment:
             self.done = bool(np.all(self.agents_done))
 
     def _check_stop(self) -> bool:
-        # return self.collisions > 0 or self.done
-        return self.done
+        return self.collisions > 0 or self.done
+        # return self.done
 
     def _get_result(
         self,

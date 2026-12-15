@@ -108,8 +108,7 @@ void MPPIORCAController::computeConstraints() {
 
     curr_constraints = mppirl::computeLinearConstraintsForState(
         curr_initial_state, curr_initial_vel, curr_neighbors_states,
-        curr_neighbors_vel, curr_neighbors_sizes+rad_eps, orca_params);
-
+        curr_neighbors_vel, curr_neighbors_sizes + rad_eps, orca_params);
 }
 
 void MPPIORCAController::updateSamplingParameters() {
@@ -120,11 +119,10 @@ void MPPIORCAController::updateSamplingParameters() {
     auto prev_std  = xt::eval(xt::view(control_sequence_std, 0, xt::all()));
 
     std::tie(feasible, new_mean, new_std) = computeNewDistribution(
-        agent_id, curr_initial_state, prev_mean, prev_std,
-        curr_constraints, control_limits, control_noise_std,
-        control_noise_accounting, smpl_adj_k_alpha, control_noise_k_alpha,
-        smpl_adj_use_chebyshev, smpl_adj_std_distance_weight,
-        smpl_adj_limits_multiplier);
+        agent_id, curr_initial_state, prev_mean, prev_std, curr_constraints,
+        control_limits, control_noise_std, control_noise_accounting,
+        smpl_adj_k_alpha, control_noise_k_alpha, smpl_adj_use_chebyshev,
+        smpl_adj_std_distance_weight, smpl_adj_limits_multiplier);
 
     xt::view(control_sequence, 0, xt::all())     = new_mean;
     xt::view(control_sequence_std, 0, xt::all()) = new_std;
@@ -191,7 +189,7 @@ void MPPIORCAController::computeRunningCosts() {
     velocityCost();
     multiAgentCost();
     jiggleCost();
-    
+
     if (mppi_enable_control_cost)
         controlCost();
 }
@@ -221,11 +219,10 @@ void MPPIORCAController::controlCost() {
 
 void MPPIORCAController::goalCost() {
 
-
-    auto current_pos = xt::view(curr_initial_state, xt::range(0, 2));
-    auto goal_pos    = xt::view(curr_goal_state, xt::range(0, 2));
-    auto goal_vec        = goal_pos - current_pos;
-    auto dist_to_goal        = xt::linalg::norm(goal_vec, 2);
+    auto current_pos  = xt::view(curr_initial_state, xt::range(0, 2));
+    auto goal_pos     = xt::view(curr_goal_state, xt::range(0, 2));
+    auto goal_vec     = goal_pos - current_pos;
+    auto dist_to_goal = xt::linalg::norm(goal_vec, 2);
 
     double closes_agent_dist = std::numeric_limits<double>::infinity();
     if (curr_neighbors_states.shape(0) > 0) {
@@ -238,14 +235,13 @@ void MPPIORCAController::goalCost() {
 
     if (robot_goes_to_goal and dist_to_goal < decreased_goal_enter_radius and
         closes_agent_dist < decreased_goal_neighbor_radius) {
-        robot_goes_to_goal       = false;
-        goal_weight_real = decreased_goal_weight;
-    }
-    else if (not robot_goes_to_goal and
-             ((dist_to_goal >= decreased_goal_exit_radius) or
-              (closes_agent_dist > decreased_goal_neighbor_radius))) {
-        robot_goes_to_goal       = true;
-        goal_weight_real = goal_weight;
+        robot_goes_to_goal = false;
+        goal_weight_real   = decreased_goal_weight;
+    } else if (not robot_goes_to_goal and
+               ((dist_to_goal >= decreased_goal_exit_radius) or
+                (closes_agent_dist > decreased_goal_neighbor_radius))) {
+        robot_goes_to_goal = true;
+        goal_weight_real   = goal_weight;
     }
 
     if (goal_weight_real == 0.0)
@@ -258,8 +254,8 @@ void MPPIORCAController::goalCost() {
 
     auto too_far           = dist_to_goal > goal_lookahead_disable_radius;
     auto dist_to_goal_safe = std::max(dist_to_goal, eps);
-    auto goal_vec_norm          = goal_vec / dist_to_goal_safe;
-    auto lookahead_pos       = start_p + goal_lookahead_distance * goal_vec_norm;
+    auto goal_vec_norm     = goal_vec / dist_to_goal_safe;
+    auto lookahead_pos     = start_p + goal_lookahead_distance * goal_vec_norm;
     xt::xtensor<double, 1> target_pos;
     if (too_far) {
         target_pos = lookahead_pos;
@@ -267,8 +263,8 @@ void MPPIORCAController::goalCost() {
         target_pos = goal_pos;
     }
 
-    auto pos_btp              = view(generated_trajectories, xt::all(),
-                                     xt::range(0, _, goal_steps_stride), xt::range(0, 2));
+    auto pos_btp = view(generated_trajectories, xt::all(),
+                        xt::range(0, _, goal_steps_stride), xt::range(0, 2));
     size_t steps_into_account = pos_btp.shape(1);
 
     auto target_btp =
@@ -278,7 +274,7 @@ void MPPIORCAController::goalCost() {
                                     (2 * goal_lookahead_distance),
                                 1);
     auto cost_b   = xt::sum(dists_bt, {1}, xt::evaluation_strategy::immediate) /
-                  steps_into_account;
+                    steps_into_account;
     traj_costs += goal_weight_real * cost_b;
 }
 
@@ -287,7 +283,7 @@ void MPPIORCAController::velocityCost() {
         return;
 
     auto start_p = xt::view(curr_initial_state, xt::range(0, 2));
-    auto goal_p = xt::view(curr_goal_state, xt::range(0, 2));
+    auto goal_p  = xt::view(curr_goal_state, xt::range(0, 2));
     if (xt::linalg::norm(goal_p - start_p, 2) <= velocity_disable_radius)
         return;
 
@@ -297,16 +293,15 @@ void MPPIORCAController::velocityCost() {
                             xt::range(0, 2));
     const size_t steps_into_account = pos_btp.shape(1);
     const xt::xtensor<double, 1> max_distance_t =
-        xt::arange<double>(1, time_steps, velocity_steps_stride) * dt * velocity_reference_speed;
+        xt::arange<double>(1, time_steps, velocity_steps_stride) * dt *
+        velocity_reference_speed;
 
     auto distance_bt = xt::sqrt(xt::sum(xt::square(pos_btp - start_p), {2}));
 
-    auto cost_bt =
-        1.0 - xt::clip(distance_bt / max_distance_t, 0.0, 1.0);
+    auto cost_bt = 1.0 - xt::clip(distance_bt / max_distance_t, 0.0, 1.0);
 
-    auto cost_b =
-        xt::sum(cost_bt, {1}, xt::evaluation_strategy::immediate) /
-        static_cast<double>(steps_into_account);
+    auto cost_b = xt::sum(cost_bt, {1}, xt::evaluation_strategy::immediate) /
+                  static_cast<double>(steps_into_account);
     traj_costs += velocity_weight * cost_b;
 }
 
@@ -361,7 +356,6 @@ void MPPIORCAController::jiggleCost() {
         static_cast<double>(steps_into_account);
 
     traj_costs += jiggle_weight * reverse_cost_b;
-
 }
 
 void MPPIORCAController::computeTerminalCosts() { commonTerminalCost(); }
@@ -432,42 +426,44 @@ void MPPIORCAController::setAlgParams(
 
     auto mppi_orca_params =
         std::dynamic_pointer_cast<MPPIORCAParams>(alg_params);
-    batch_size     = mppi_orca_params->batch_size;
-    time_steps     = mppi_orca_params->time_steps;
-    sample_mean    = mppi_orca_params->sample_mean;
-    sample_std     = xt::sqrt(mppi_orca_params->sample_cov);
-    control_limits = mppi_orca_params->control_limits;
-    initial_values = mppi_orca_params->initial_values;
-    dt             = mppi_orca_params->dt;
-    mppi_lambda    = mppi_orca_params->mppi_lambda;
-    mppi_gamma     = mppi_orca_params->mppi_gamma;
+    batch_size               = mppi_orca_params->batch_size;
+    time_steps               = mppi_orca_params->time_steps;
+    sample_mean              = mppi_orca_params->sample_mean;
+    sample_std               = xt::sqrt(mppi_orca_params->sample_cov);
+    control_limits           = mppi_orca_params->control_limits;
+    initial_values           = mppi_orca_params->initial_values;
+    dt                       = mppi_orca_params->dt;
+    mppi_lambda              = mppi_orca_params->mppi_lambda;
+    mppi_gamma               = mppi_orca_params->mppi_gamma;
     mppi_enable_control_cost = mppi_orca_params->mppi_enable_control_cost;
 
     control_noise_std = mppi_orca_params->control_noise_std;
 
-    rad_eps                = mppi_orca_params->rad_eps;
-    ma_dist_decay          = mppi_orca_params->ma_dist_decay;
-    ma_steps_stride        = mppi_orca_params->ma_steps_stride;
+    rad_eps                    = mppi_orca_params->rad_eps;
+    ma_dist_decay              = mppi_orca_params->ma_dist_decay;
+    ma_steps_stride            = mppi_orca_params->ma_steps_stride;
     ma_min_dist_weight         = mppi_orca_params->ma_min_dist_weight;
-    ma_av_dist_weight      = mppi_orca_params->ma_av_dist_weight;
-    ma_side_weight         = mppi_orca_params->ma_side_weight;
-    ma_collision_weight     = mppi_orca_params->ma_collision_weight;
-    ma_ignore_radius      = mppi_orca_params->ma_ignore_radius;
-    ma_near_goal_radius  = mppi_orca_params->ma_near_goal_radius;
-    ma_near_goal_steps_horizon    = mppi_orca_params->ma_near_goal_steps_horizon;
-    max_neighbors_num      = mppi_orca_params->max_neighbors_num;
-    goal_weight    = mppi_orca_params->goal_weight;
-    goal_steps_stride = mppi_orca_params->goal_steps_stride;
-    decreased_goal_weight =
-        mppi_orca_params->decreased_goal_weight;
+    ma_av_dist_weight          = mppi_orca_params->ma_av_dist_weight;
+    ma_side_weight             = mppi_orca_params->ma_side_weight;
+    ma_collision_weight        = mppi_orca_params->ma_collision_weight;
+    ma_ignore_radius           = mppi_orca_params->ma_ignore_radius;
+    ma_near_goal_radius        = mppi_orca_params->ma_near_goal_radius;
+    ma_near_goal_steps_horizon = mppi_orca_params->ma_near_goal_steps_horizon;
+    max_neighbors_num          = mppi_orca_params->max_neighbors_num;
+    goal_weight                = mppi_orca_params->goal_weight;
+    goal_steps_stride          = mppi_orca_params->goal_steps_stride;
+    decreased_goal_weight      = mppi_orca_params->goal_weight *
+                                 mppi_orca_params->decreased_goal_multiplier;
+
     decreased_goal_enter_radius = mppi_orca_params->decreased_goal_enter_radius;
-    decreased_goal_exit_radius = mppi_orca_params->decreased_goal_exit_radius;
-    decreased_goal_neighbor_radius = mppi_orca_params->decreased_goal_neighbor_radius;
-    terminal_weight        = mppi_orca_params->terminal_weight;
-    velocity_weight = mppi_orca_params->velocity_weight;
+    decreased_goal_exit_radius  = mppi_orca_params->decreased_goal_exit_radius;
+    decreased_goal_neighbor_radius =
+        mppi_orca_params->decreased_goal_neighbor_radius;
+    terminal_weight          = mppi_orca_params->terminal_weight;
+    velocity_weight          = mppi_orca_params->velocity_weight;
     velocity_reference_speed = mppi_orca_params->velocity_reference_speed;
-    velocity_disable_radius = mppi_orca_params->velocity_disable_radius;
-    velocity_steps_stride = mppi_orca_params->velocity_steps_stride;
+    velocity_disable_radius  = mppi_orca_params->velocity_disable_radius;
+    velocity_steps_stride    = mppi_orca_params->velocity_steps_stride;
 
     goal_lookahead_distance = mppi_orca_params->goal_lookahead_distance;
     goal_lookahead_disable_radius =
@@ -479,19 +475,20 @@ void MPPIORCAController::setAlgParams(
     orca_params.opt_zero_vel   = mppi_orca_params->orca_opt_zero_vel;
     orca_params.ignore_radius  = mppi_orca_params->orca_ignore_radius;
     orca_params.agent_size     = agent_size + rad_eps;
-    orca_params.agents_max_num = max_neighbors_num;
+    orca_params.agents_max_num = mppi_orca_params->orca_max_neighbors_num;
     orca_params.time_step      = dt;
-    smpl_adj_k_alpha                    = mppi_orca_params->smpl_adj_k_alpha;
-    control_noise_k_alpha                   = mppi_orca_params->control_noise_k_alpha;
-    smpl_adj_use_chebyshev         = mppi_orca_params->smpl_adj_use_chebyshev;
-    smpl_adj_std_distance_weight = mppi_orca_params->smpl_adj_std_distance_weight;
+    smpl_adj_k_alpha           = mppi_orca_params->smpl_adj_k_alpha;
+    control_noise_k_alpha      = mppi_orca_params->control_noise_k_alpha;
+    smpl_adj_use_chebyshev     = mppi_orca_params->smpl_adj_use_chebyshev;
+    smpl_adj_std_distance_weight =
+        mppi_orca_params->smpl_adj_std_distance_weight;
     smpl_adj_limits_multiplier = mppi_orca_params->smpl_adj_limits_multiplier;
-    exclude_unsafe       = mppi_orca_params->exclude_unsafe;
-    control_noise_accounting           = mppi_orca_params->control_noise_accounting;
+    exclude_unsafe             = mppi_orca_params->exclude_unsafe;
+    control_noise_accounting   = mppi_orca_params->control_noise_accounting;
 
-    jiggle_steps_horizon      = mppi_orca_params->jiggle_steps_horizon;
-    jiggle_disable_radius = mppi_orca_params->jiggle_disable_radius;
-    jiggle_weight             = mppi_orca_params->jiggle_weight;
+    jiggle_steps_horizon   = mppi_orca_params->jiggle_steps_horizon;
+    jiggle_disable_radius  = mppi_orca_params->jiggle_disable_radius;
+    jiggle_weight          = mppi_orca_params->jiggle_weight;
     jiggle_speed_threshold = mppi_orca_params->jiggle_speed_threshold;
     jiggle_angle_threshold = mppi_orca_params->jiggle_angle_threshold;
 
@@ -526,10 +523,12 @@ void MPPIORCAController::propagateNeighboursTrajectories() {
     }
 
     const std::size_t pos_dim = dyn_model->positionDim();
-    auto pos0     = xt::view(curr_neighbors_states, xt::range(0, overall_neighbors_num),
-                             xt::range(0, pos_dim)); // (N,P)
-    auto vel      = xt::view(curr_neighbors_states, xt::range(0, overall_neighbors_num),
-                             xt::range(pos_dim, xt::placeholders::_)); // (N,P)
+    auto pos0 =
+        xt::view(curr_neighbors_states, xt::range(0, overall_neighbors_num),
+                 xt::range(0, pos_dim)); // (N,P)
+    auto vel =
+        xt::view(curr_neighbors_states, xt::range(0, overall_neighbors_num),
+                 xt::range(pos_dim, xt::placeholders::_)); // (N,P)
     auto t        = xt::arange<double>(static_cast<double>(time_steps)) * dt;
     auto pos0_ntp = xt::view(pos0, xt::all(), xt::newaxis(), xt::all());
     auto vel_ntp  = xt::view(vel, xt::all(), xt::newaxis(), xt::all());
@@ -561,10 +560,10 @@ void MPPIORCAController::setNeighbors(
     const xt::xtensor<double, 1> &neighbors_sizes) {
 
     overall_neighbors_num = (max_neighbors_num > neighbors_states.shape(0))
-                        ? neighbors_states.shape(0)
-                        : max_neighbors_num;
-    curr_neighbors_states =
-        xt::view(neighbors_states, xt::range(0, overall_neighbors_num), xt::all());
+                                ? neighbors_states.shape(0)
+                                : max_neighbors_num;
+    curr_neighbors_states = xt::view(
+        neighbors_states, xt::range(0, overall_neighbors_num), xt::all());
     curr_neighbors_sizes =
         xt::view(neighbors_sizes, xt::range(0, overall_neighbors_num));
     curr_neighbors_vel = xt::view(
@@ -608,9 +607,9 @@ void MPPIORCAController::multiAgentCost() {
         traj_step = 1;
     }
 
-    auto ego_btp                  = xt::view(generated_trajectories, xt::all(),
-                                             xt::range(0, t_max + 1, traj_step),
-                                             xt::range(0, dyn_model->positionDim()));
+    auto ego_btp = xt::view(generated_trajectories, xt::all(),
+                            xt::range(0, t_max + 1, traj_step),
+                            xt::range(0, dyn_model->positionDim()));
     size_t steps_into_account     = ego_btp.shape(1);
     double inv_steps_into_account = 1.0 / steps_into_account;
 
@@ -637,9 +636,9 @@ void MPPIORCAController::multiAgentCost() {
 
     // Min dist cost
     auto min_dist_to_bound_bt = xt::eval(xt::amin(dist_to_bound_bnt, {1}));
-    auto min_dist_cost_bt = xt::where(min_dist_to_bound_bt < 0, 0.0,
-        xt::exp(-ma_dist_decay * min_dist_to_bound_bt));
-        
+    auto min_dist_cost_bt =
+        xt::where(min_dist_to_bound_bt < 0, 0.0,
+                  xt::exp(-ma_dist_decay * min_dist_to_bound_bt));
 
     auto min_dist_cost_b =
         xt::sum(min_dist_cost_bt, {1}, xt::evaluation_strategy::immediate) *
@@ -650,8 +649,9 @@ void MPPIORCAController::multiAgentCost() {
     auto sum_dist_to_bound_bt =
         xt::sum(dist_to_bound_bnt, {1}, xt::evaluation_strategy::immediate);
     auto av_dist_to_bound_bt = sum_dist_to_bound_bt / nearest_neighbors_num;
-    auto av_dist_cost_bt = xt::where(min_dist_to_bound_bt < 0, 0.0,
-        xt::exp(-ma_dist_decay * av_dist_to_bound_bt));
+    auto av_dist_cost_bt =
+        xt::where(min_dist_to_bound_bt < 0, 0.0,
+                  xt::exp(-ma_dist_decay * av_dist_to_bound_bt));
 
     auto av_dist_cost_b =
         xt::sum(av_dist_cost_bt, {1}, xt::evaluation_strategy::immediate) *

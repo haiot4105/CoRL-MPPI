@@ -301,6 +301,7 @@ def make_objective(
     algorithm_overrides: Mapping[str, Any],
 ) -> Any:
     def objective(trial: optuna.trial.Trial) -> float:
+        warm_start = trial.user_attrs.get("warm_start", False)
         score_full = 0.0
         success_rate = 0.0
         avg_makespan = 0.0
@@ -356,7 +357,7 @@ def make_objective(
 
                     intermediate_score = score_full / count
                     trial.report(intermediate_score, step=count)
-                    if trial.should_prune():
+                    if not warm_start and trial.should_prune():
                         trial.set_user_attr("pruned_at_step", count)
                         trial.set_user_attr(
                             "pruned_intermediate_score", intermediate_score
@@ -447,9 +448,9 @@ def validate_config(config: MutableMapping[str, Any]) -> None:
         config["search_space"] = {}
 
 
-def main() -> None:
-    args = parse_args()
-    config, yaml_path = load_tuning_config(args.config)
+def run_tuning(config_path: str, *, callbacks=None) -> optuna.Study:
+    """Run the existing tuning workflow and return its completed study."""
+    config, yaml_path = load_tuning_config(config_path)
     validate_config(config)
 
     config_dir = yaml_path.parent
@@ -489,12 +490,30 @@ def main() -> None:
         study_name=build_study_name(study_cfg, base_alg_params),
         load_if_exists=bool(study_cfg.get("load_if_exists", True)),
     )
+    if study_cfg.get("warm_start", False):
+        initial_guess = {
+            name: getattr(base_alg_params, name)
+            for name, spec in search_space.items()
+            if spec.get("type") != "fixed"
+        }
+        study.enqueue_trial(
+            initial_guess,
+            user_attrs={"warm_start": True},
+            skip_if_exists=True,
+        )
+
     study.optimize(
         objective,
         n_trials=int(study_cfg.get("n_trials", 100)),
         n_jobs=int(study_cfg.get("n_jobs", 1)),
+        callbacks=callbacks,
     )
     print("Best:", study.best_params, study.best_value)
+    return study
+
+
+def main() -> None:
+    run_tuning(parse_args().config)
 
 
 if __name__ == "__main__":

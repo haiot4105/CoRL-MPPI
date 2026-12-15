@@ -4,7 +4,8 @@ study:
   name_prefix: mppi_rl_tuning
   storage: sqlite:///../mppi_optuna.db
   direction: minimize
-  n_trials: 500
+  n_trials: 700
+  warm_start: true
   n_jobs: 3
   load_if_exists: true
   sampler:
@@ -37,27 +38,25 @@ search_space:
     log: true
   ma_av_dist_weight:
     type: float
-    low: 0.0
+    low: 0.1
     high: 500.0
-    log: false
+    log: true
   ma_collision_weight:
     type: float
-    low: 0.0
+    low: 1.0
     high: 10000.0
-    log: false
+    log: true
   goal_weight:
     type: float
     low: 0.1
     high: 500.0
     log: true
-  decreased_goal_weight:
-    type: float
-    low: 0.001
-    high: 500.0
-    log: true
+  decreased_goal_multiplier:
+    type: categorical
+    choices: [1.0, 0.1, 0.01, 0.001, 0.0001]
   terminal_weight:
     type: float
-    low: 50.0
+    low: 0.1
     high: 500.0
     log: true
   jiggle_weight:

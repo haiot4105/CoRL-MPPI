@@ -133,7 +133,7 @@ class MPPIORCAParams(BaseAlgParams):
         self.max_neighbors_num: int = 0
         self.goal_weight: float = 0.0
         self.goal_steps_stride: int = 3
-        self.decreased_goal_weight: float = 0.0
+        self.decreased_goal_multiplier: float = 0.0
         self.decreased_goal_enter_radius: float = 0.3
         self.decreased_goal_exit_radius: float = 0.4
         self.decreased_goal_neighbor_radius: float = 0.9
@@ -148,6 +148,7 @@ class MPPIORCAParams(BaseAlgParams):
         self.smpl_adj_std_distance_weight: float = 0.01
         self.smpl_adj_limits_multiplier: float = 50.0
         self.exclude_unsafe: bool = False
+        self.orca_max_neighbors_num: int = 0
         self.orca_time_boundary: float = 0.0
         self.orca_responsibility_factor: float = 0.0
         self.orca_opt_zero_vel: bool = True
