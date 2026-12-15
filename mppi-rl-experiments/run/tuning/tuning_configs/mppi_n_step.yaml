@@ -2,7 +2,7 @@ xml_config: ../alg_configs/mppi_n_step_config.xml
 
 study:
   name_prefix: n_step_mppi_tuning
-  storage: sqlite:///../mppi_optuna.db
+  storage: journal:///../mppi_optuna.log
   direction: minimize
   n_trials: 700
   warm_start: true
@@ -16,17 +16,20 @@ study:
     constant_liar: true
   pruner:
     type: successive_halving
+    min_resource: 7
+    reduction_factor: 2
+    min_early_stopping_rate: 0
 
 scenarios:
   - path: ../../../tasks/corridor-diag-scenario-unc
     tasks: [9, 12]
-    retry: 5
+    retry: 3
   - path: ../../../tasks/circle-scenario-unc
     tasks: [15, 45, 50]
-    retry: 5
+    retry: 3
   - path: ../../../tasks/circle-layered-scenario-unc
     tasks: [2, 3]
-    retry: 5
+    retry: 3
 
 # The costs are normalized per trajectory. Allow optional neighbour costs to be
 # disabled, and search the remaining weights on a logarithmic scale.

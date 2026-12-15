@@ -12,6 +12,8 @@ from urllib.parse import urlparse
 import numpy as np
 import numpy.typing as npt
 import optuna
+from optuna.storages import JournalStorage
+from optuna.storages.journal import JournalFileBackend
 import yaml
 
 import manavlib.io.xml_io as xml_io
@@ -64,7 +66,7 @@ def parse_args() -> argparse.Namespace:
 def compute_travel_dists(
     start_states: npt.NDArray, goal_states: npt.NDArray
 ) -> Tuple[float, float]:
-    diff = goal_states - start_states
+    diff = goal_states[:, :2] - start_states[:, :2]
     dists = np.linalg.norm(diff, axis=-1)
     return np.max(dists), np.sum(dists)
 
@@ -210,7 +212,7 @@ def compute_score(results: ExperimentResults, sum_dist: float) -> float:
         return 10_000_000.0
     if not results.success:
         return 1_000_000.0
-    return float(results.travel_delay / sum_dist)
+    return max(0.0, float(results.travel_delay / sum_dist))
 
 
 def eval_on_scenario(
@@ -300,6 +302,8 @@ def make_objective(
     search_space: Mapping[str, Mapping[str, Any]],
     algorithm_overrides: Mapping[str, Any],
 ) -> Any:
+    total_experiments = sum(len(spec.tasks) * spec.retry for spec in scenarios)
+
     def objective(trial: optuna.trial.Trial) -> float:
         warm_start = trial.user_attrs.get("warm_start", False)
         score_full = 0.0
@@ -318,20 +322,27 @@ def make_objective(
             search_space,
             algorithm_overrides,
         )
-
+        max_seeds = 0
         for scenario_spec in scenarios:
-            for task_id in scenario_spec.tasks:
-                (
-                    start_states,
-                    goal_states,
-                    agents_num,
-                    agents_params,
-                    agent_models,
-                    max_dist,
-                    sum_dist,
-                ) = loaded_data[scenario_spec.path][task_id]
+            if max_seeds < scenario_spec.retry:
+                max_seeds = scenario_spec.retry
 
-                for seed in range(scenario_spec.retry):
+        for seed in range(max_seeds):
+            for scenario_spec in scenarios:
+                if seed >= scenario_spec.retry:
+                    continue
+                for task_id in scenario_spec.tasks:
+                    (
+                        start_states,
+                        goal_states,
+                        agents_num,
+                        agents_params,
+                        agent_models,
+                        max_dist,
+                        sum_dist,
+                    ) = loaded_data[scenario_spec.path][task_id]
+
+
                     curr_exp_params = copy.copy(exp_params)
                     curr_exp_params.seed = seed
                     score, results = eval_on_scenario(
@@ -357,12 +368,40 @@ def make_objective(
 
                     intermediate_score = score_full / count
                     trial.report(intermediate_score, step=count)
-                    if not warm_start and trial.should_prune():
-                        trial.set_user_attr("pruned_at_step", count)
-                        trial.set_user_attr(
-                            "pruned_intermediate_score", intermediate_score
-                        )
-                        raise optuna.TrialPruned()
+                    if not warm_start:
+                        if count < total_experiments:
+                            try:
+                                best_completed_score = trial.study.best_value
+                            except ValueError:
+                                best_completed_score = None
+
+                            # All remaining scores are at least zero.
+                            optimistic_score = score_full / total_experiments
+                            if (
+                                best_completed_score is not None
+                                and optimistic_score > best_completed_score
+                            ):
+                                trial.set_user_attr("pruned_reason", "optimistic_bound")
+                                trial.set_user_attr("pruned_at_step", count)
+                                trial.set_user_attr(
+                                    "pruned_intermediate_score", intermediate_score
+                                )
+                                trial.set_user_attr(
+                                    "pruned_optimistic_score", optimistic_score
+                                )
+                                trial.set_user_attr(
+                                    "pruned_best_score", best_completed_score
+                                )
+                                raise optuna.TrialPruned(
+                                    "Optimistic final score exceeds the best completed score"
+                                )
+
+                        if trial.should_prune():
+                            trial.set_user_attr("pruned_at_step", count)
+                            trial.set_user_attr(
+                                "pruned_intermediate_score", intermediate_score
+                            )
+                            raise optuna.TrialPruned()
 
         success_rate /= count
         avg_collisions /= count
@@ -380,7 +419,7 @@ def make_objective(
         trial.set_user_attr("avg_makespan_dist", avg_makespan_dist)
         trial.set_user_attr("avg_jiggle", avg_jiggle)
 
-        return score_full
+        return score_full / count
 
     return objective
 
@@ -431,6 +470,16 @@ def resolve_storage_url(storage_url: Optional[str], config_dir: Path) -> Optiona
     storage_path.parent.mkdir(parents=True, exist_ok=True)
     return f"sqlite:///{storage_path}"
 
+def build_storage(storage_url, config_dir):
+    if storage_url and storage_url.startswith("journal:///"):
+        path = Path(storage_url.removeprefix("journal:///"))
+        if not path.is_absolute():
+            path = (config_dir / path).resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        return JournalStorage(JournalFileBackend(str(path)))
+
+    return resolve_storage_url(storage_url, config_dir)
 
 def build_study_name(study_cfg: Mapping[str, Any], alg_params: BaseAlgParams) -> str:
     name_prefix = study_cfg.get("name_prefix", f"{alg_params.alg_name}_tuning")
@@ -481,11 +530,11 @@ def run_tuning(config_path: str, *, callbacks=None) -> optuna.Study:
         algorithm_overrides,
     )
 
-    storage_url = resolve_storage_url(study_cfg.get("storage"), config_dir)
+    storage = build_storage(study_cfg.get("storage"), config_dir)
     study = optuna.create_study(
         direction=str(study_cfg.get("direction", "minimize")),
         sampler=build_sampler(study_cfg),
-        storage=storage_url,
+        storage=storage,
         pruner=build_pruner(study_cfg),
         study_name=build_study_name(study_cfg, base_alg_params),
         load_if_exists=bool(study_cfg.get("load_if_exists", True)),

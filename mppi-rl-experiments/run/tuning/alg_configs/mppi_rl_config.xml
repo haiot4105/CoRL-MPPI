@@ -3,7 +3,7 @@
 	<experiment>
 		<timestep>0.1</timestep>
 		<xy_goal_tolerance>0.3</xy_goal_tolerance>
-		<max_steps>600</max_steps>
+		<max_steps>700</max_steps>
 		<seed>0</seed>
 		<noise_in_pos_std>[0.0, 0.0, 0.0]</noise_in_pos_std>
 		<noise_in_vel_std>[0.0, 0.0]</noise_in_vel_std>
@@ -45,7 +45,7 @@
 		<goal_steps_stride>3</goal_steps_stride>
 		<goal_lookahead_distance>5.0</goal_lookahead_distance>
 		<goal_lookahead_disable_radius>0.4</goal_lookahead_disable_radius>
-		<decreased_goal_multiplier>0.01</decreased_goal_multiplier>
+		<decreased_goal_multiplier>0.001</decreased_goal_multiplier>
 		<decreased_goal_enter_radius>0.3</decreased_goal_enter_radius>
 		<decreased_goal_exit_radius>0.4</decreased_goal_exit_radius>
 		<decreased_goal_neighbor_radius>0.75</decreased_goal_neighbor_radius>
@@ -59,13 +59,13 @@
 		<jiggle_steps_horizon>1</jiggle_steps_horizon>
 		<jiggle_speed_threshold>0.01</jiggle_speed_threshold>
 		<jiggle_angle_threshold>2.6179938779914944</jiggle_angle_threshold>
-		<orca_max_neighbors_num>5</orca_max_neighbors_num>
-		<orca_time_boundary>0.11</orca_time_boundary>
+		<orca_max_neighbors_num>10</orca_max_neighbors_num>
+		<orca_time_boundary>0.10001</orca_time_boundary>
 		<orca_responsibility_factor>0.5</orca_responsibility_factor>
 		<orca_opt_zero_vel>true</orca_opt_zero_vel>
-		<orca_ignore_radius>5.0</orca_ignore_radius>
+		<orca_ignore_radius>20.0</orca_ignore_radius>
 		<smpl_adj_use_chebyshev>true</smpl_adj_use_chebyshev>
-		<smpl_adj_k_alpha>-2.4</smpl_adj_k_alpha>
+		<smpl_adj_k_alpha>-3.0</smpl_adj_k_alpha>
 		<smpl_adj_std_distance_weight>1.0</smpl_adj_std_distance_weight>
 		<smpl_adj_limits_multiplier>50.0</smpl_adj_limits_multiplier>
 		<exclude_unsafe>false</exclude_unsafe>
