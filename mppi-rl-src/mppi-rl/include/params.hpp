@@ -54,6 +54,7 @@ struct MPPIORCAParams : public BaseAlgParams {
     xt::xtensor<double, 1> sample_mean;
     xt::xtensor<double, 2> sample_cov;
     xt::xtensor<double, 2> control_limits;
+    double control_limits_relax_radius = 2.0;
     xt::xtensor<double, 1> initial_values;
     double dt;
     double mppi_lambda;
@@ -88,7 +89,7 @@ struct MPPIORCAParams : public BaseAlgParams {
     double smpl_adj_std_distance_weight = 0.01;
     double smpl_adj_limits_multiplier = 50.0;
     bool exclude_unsafe;
-    size_t orca_max_neighbors_num;
+    size_t safe_constraints_max_num;
     double orca_time_boundary;
     double orca_responsibility_factor;
     bool orca_opt_zero_vel;

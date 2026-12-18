@@ -1,0 +1,74 @@
+xml_config: ../alg_configs/mppi_config.xml
+
+study:
+  name_prefix: orca_mppi_tuning
+  storage: journal:///../mppi_optuna.log
+  direction: minimize
+  n_trials: 500
+  warm_start: true
+  n_jobs: 1
+  load_if_exists: true
+  sampler:
+    type: tpe
+    seed: 10
+    multivariate: true
+    n_startup_trials: 10
+    constant_liar: true
+  pruner:
+    type: percentile
+    percentile: 33
+    n_warmup_steps: 7
+    interval_steps: 7
+
+scenarios:
+  - path: ../../../tasks/corridor-diag-scenario-unc
+    tasks: [9, 12]
+    retry: 5
+  - path: ../../../tasks/circle-scenario-unc
+    tasks: [15, 45, 50]
+    retry: 5
+  - path: ../../../tasks/circle-layered-scenario-unc
+    tasks: [2, 3]
+    retry: 5
+
+# The costs are normalized per trajectory. Allow optional neighbour costs to be
+# disabled, and search the remaining weights on a logarithmic scale.
+search_space:
+  ma_min_dist_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  ma_av_dist_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  ma_collision_weight:
+    type: float
+    low: 1.0
+    high: 10000.0
+    log: true
+  goal_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  decreased_goal_multiplier:
+    type: categorical
+    choices: [1.0, 0.1, 0.01, 0.001, 0.0001]
+  terminal_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  jiggle_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true
+  velocity_weight:
+    type: float
+    low: 0.1
+    high: 500.0
+    log: true

@@ -3,15 +3,15 @@
 	<experiment>
 		<timestep>0.1</timestep>
 		<xy_goal_tolerance>0.3</xy_goal_tolerance>
-		<max_steps>700</max_steps>
+		<max_steps>600</max_steps>
 		<seed>0</seed>
 		<noise_in_pos_std>[0.0, 0.0, 0.0]</noise_in_pos_std>
 		<noise_in_vel_std>[0.0, 0.0]</noise_in_vel_std>
 		<noise_in_goal_std>[0.0, 0.0, 0.0]</noise_in_goal_std>
 		<noise_in_neigh_pos_std>[0.0, 0.0]</noise_in_neigh_pos_std>
 		<noise_in_neigh_vel_std>[0.0, 0.0]</noise_in_neigh_vel_std>
-		<integrator>euler_substeps</integrator>
-		<euler_substeps>20</euler_substeps>
+		<integrator>euler</integrator>
+		<euler_substeps>1</euler_substeps>
 		<disable_noise_in_control_near_goal>false</disable_noise_in_control_near_goal>
 		<disable_noise_speed_threshold>0.0</disable_noise_speed_threshold>
 
@@ -20,8 +20,9 @@
 		<batch_size>1000</batch_size>
 		<time_steps>31</time_steps>
 		<sample_mean>[0.0, 0.0]</sample_mean>
-		<sample_cov>[[0.2, 0.0], [0.0, 2.0]]</sample_cov>
-		<control_limits>[[-1.0, 1.0], [-2.0, 2.0]]</control_limits>
+		<sample_cov>[[0.2, 0.0], [0.0, 4.0]]</sample_cov>
+		<control_limits>[[-0.1, 1.0], [-2.0, 2.0]]</control_limits>
+		<control_limits_relax_radius>3.0</control_limits_relax_radius>
 		<initial_values>[0.0, 0.0]</initial_values>
 		<dt>0.1</dt>
 		<mppi_lambda>1.25</mppi_lambda>
@@ -29,7 +30,7 @@
 		<mppi_gamma>0.000001</mppi_gamma>
 		<control_noise_accounting>true</control_noise_accounting>
 		<control_noise_std>[0.1, 0.2]</control_noise_std>
-		<control_noise_k_alpha>-3.3</control_noise_k_alpha>
+		<control_noise_k_alpha>-4.0</control_noise_k_alpha>
 		<rad_eps>0.01</rad_eps>
 		<ma_dist_decay>5.0</ma_dist_decay>
 		<ma_min_dist_weight>0.134218642742276</ma_min_dist_weight>
@@ -44,7 +45,7 @@
 		<goal_weight>459.3795636500737</goal_weight>
 		<goal_steps_stride>3</goal_steps_stride>
 		<goal_lookahead_distance>5.0</goal_lookahead_distance>
-		<goal_lookahead_disable_radius>0.4</goal_lookahead_disable_radius>
+		<goal_lookahead_disable_radius>1.0</goal_lookahead_disable_radius>
 		<decreased_goal_multiplier>0.001</decreased_goal_multiplier>
 		<decreased_goal_enter_radius>0.3</decreased_goal_enter_radius>
 		<decreased_goal_exit_radius>0.4</decreased_goal_exit_radius>
@@ -59,19 +60,19 @@
 		<jiggle_steps_horizon>1</jiggle_steps_horizon>
 		<jiggle_speed_threshold>0.01</jiggle_speed_threshold>
 		<jiggle_angle_threshold>2.6179938779914944</jiggle_angle_threshold>
-		<orca_max_neighbors_num>10</orca_max_neighbors_num>
-		<orca_time_boundary>0.10001</orca_time_boundary>
+		<safe_constraints_max_num>10</safe_constraints_max_num>
+		<orca_time_boundary>0.11</orca_time_boundary>
 		<orca_responsibility_factor>0.5</orca_responsibility_factor>
 		<orca_opt_zero_vel>true</orca_opt_zero_vel>
 		<orca_ignore_radius>20.0</orca_ignore_radius>
 		<smpl_adj_use_chebyshev>true</smpl_adj_use_chebyshev>
 		<smpl_adj_k_alpha>-3.0</smpl_adj_k_alpha>
-		<smpl_adj_std_distance_weight>1.0</smpl_adj_std_distance_weight>
+		<smpl_adj_std_distance_weight>5.0</smpl_adj_std_distance_weight>
 		<smpl_adj_limits_multiplier>50.0</smpl_adj_limits_multiplier>
 		<exclude_unsafe>false</exclude_unsafe>
 		<guide_constraints_steps_horizon>30</guide_constraints_steps_horizon>
 		<safe_constraints_steps_horizon>3</safe_constraints_steps_horizon>
-		<safe_constraints_batch_size>1000</safe_constraints_batch_size>
+		<safe_constraints_batch_size>2000</safe_constraints_batch_size>
 		<fallback_control>[0.0, 0.0]</fallback_control>
 		<rl_sample_fraction>0.5</rl_sample_fraction>
 		<rl_weights_path>mlspace_social_v6_latest.onnx</rl_weights_path>

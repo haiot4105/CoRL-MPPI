@@ -114,6 +114,7 @@ class MPPIORCAParams(BaseAlgParams):
         self.sample_mean: npt.NDArray = np.zeros(0)
         self.sample_cov: npt.NDArray = np.zeros(0)
         self.control_limits: npt.NDArray = np.zeros(0)
+        self.control_limits_relax_radius: float = 2.0
         self.initial_values: npt.NDArray = np.zeros(0)
         self.dt: float = 0.0
         self.mppi_lambda: float = 0.0
@@ -148,7 +149,7 @@ class MPPIORCAParams(BaseAlgParams):
         self.smpl_adj_std_distance_weight: float = 0.01
         self.smpl_adj_limits_multiplier: float = 50.0
         self.exclude_unsafe: bool = False
-        self.orca_max_neighbors_num: int = 0
+        self.safe_constraints_max_num: int = 0
         self.orca_time_boundary: float = 0.0
         self.orca_responsibility_factor: float = 0.0
         self.orca_opt_zero_vel: bool = True

@@ -6,6 +6,7 @@
 #include "xtensor/xoperation.hpp"
 #include "xtensor/xreducer.hpp"
 #include "xtensor/xslice.hpp"
+#include "xtensor/xtensor_forward.hpp"
 
 #include <array>
 #include <chrono>
@@ -120,7 +121,7 @@ void MPPIORCAController::updateSamplingParameters() {
 
     std::tie(feasible, new_mean, new_std) = computeNewDistribution(
         agent_id, curr_initial_state, prev_mean, prev_std, curr_constraints,
-        control_limits, control_noise_std, control_noise_accounting,
+        dyn_model->getLimits(), control_noise_std, control_noise_accounting,
         smpl_adj_k_alpha, control_noise_k_alpha, smpl_adj_use_chebyshev,
         smpl_adj_std_distance_weight, smpl_adj_limits_multiplier);
 
@@ -166,12 +167,45 @@ void MPPIORCAController::updateControl() {
 }
 
 void MPPIORCAController::limitControl() {
+
+    xt::xtensor<double, 2> limits;
+    auto current_pos  = xt::view(curr_initial_state, xt::range(0, 2));
+    auto goal_pos     = xt::view(curr_goal_state, xt::range(0, 2));
+    auto goal_vec     = goal_pos - current_pos;
+    auto dist_to_goal = xt::linalg::norm(goal_vec, 2);
+    auto model_limits = dyn_model->getLimits();
+    if (dist_to_goal < control_limits_relax_radius) {
+        limits = model_limits;
+    } else {
+        limits = control_limits;
+    }
+
+    for (size_t i = 0; i < dyn_model->controlDim(); ++i) {
+        double cl_min  = control_limits[{i, static_cast<size_t>(0)}];
+        double cl_max  = control_limits[{i, static_cast<size_t>(1)}];
+        auto curr_mean = xt::view(control_sequence, 0, xt::all());
+        xt::xtensor<double, 1> new_control;
+
+        if (curr_mean[i] < cl_min or curr_mean[i] > cl_max) {
+            new_control = xt::clip(xt::view(sampled_controls, xt::all(), 0, i),
+                                   model_limits[{i, static_cast<size_t>(0)}],
+                                   model_limits[{i, static_cast<size_t>(1)}]);
+        } else {
+            new_control = xt::clip(xt::view(sampled_controls, xt::all(), 0, i),
+                                   limits[{i, static_cast<size_t>(0)}],
+                                   limits[{i, static_cast<size_t>(1)}]);
+        }
+
+        xt::view(sampled_controls, xt::all(), 0, i) = new_control;
+    }
+
     for (size_t i = 0; i < dyn_model->controlDim(); ++i) {
         auto new_control =
-            xt::clip(xt::view(sampled_controls, xt::all(), xt::all(), i),
-                     control_limits[{i, static_cast<size_t>(0)}],
-                     control_limits[{i, static_cast<size_t>(1)}]);
-        xt::view(sampled_controls, xt::all(), xt::all(), i) = new_control;
+            xt::clip(xt::view(sampled_controls, xt::all(), xt::range(1, time_steps - 1), i),
+                     limits[{i, static_cast<size_t>(0)}],
+                     limits[{i, static_cast<size_t>(1)}]);
+        xt::view(sampled_controls, xt::all(), xt::range(1, time_steps - 1), i) =
+            new_control;
     }
 }
 
@@ -263,8 +297,8 @@ void MPPIORCAController::goalCost() {
         target_pos = goal_pos;
     }
 
-    auto pos_btp = view(generated_trajectories, xt::all(),
-                        xt::range(0, _, goal_steps_stride), xt::range(0, 2));
+    auto pos_btp              = view(generated_trajectories, xt::all(),
+                                     xt::range(0, _, goal_steps_stride), xt::range(0, 2));
     size_t steps_into_account = pos_btp.shape(1);
 
     auto target_btp =
@@ -274,7 +308,7 @@ void MPPIORCAController::goalCost() {
                                     (2 * goal_lookahead_distance),
                                 1);
     auto cost_b   = xt::sum(dists_bt, {1}, xt::evaluation_strategy::immediate) /
-                    steps_into_account;
+                  steps_into_account;
     traj_costs += goal_weight_real * cost_b;
 }
 
@@ -431,6 +465,7 @@ void MPPIORCAController::setAlgParams(
     sample_mean              = mppi_orca_params->sample_mean;
     sample_std               = xt::sqrt(mppi_orca_params->sample_cov);
     control_limits           = mppi_orca_params->control_limits;
+    control_limits_relax_radius = mppi_orca_params->control_limits_relax_radius;
     initial_values           = mppi_orca_params->initial_values;
     dt                       = mppi_orca_params->dt;
     mppi_lambda              = mppi_orca_params->mppi_lambda;
@@ -453,7 +488,7 @@ void MPPIORCAController::setAlgParams(
     goal_weight                = mppi_orca_params->goal_weight;
     goal_steps_stride          = mppi_orca_params->goal_steps_stride;
     decreased_goal_weight      = mppi_orca_params->goal_weight *
-                                 mppi_orca_params->decreased_goal_multiplier;
+                            mppi_orca_params->decreased_goal_multiplier;
 
     decreased_goal_enter_radius = mppi_orca_params->decreased_goal_enter_radius;
     decreased_goal_exit_radius  = mppi_orca_params->decreased_goal_exit_radius;
@@ -475,7 +510,8 @@ void MPPIORCAController::setAlgParams(
     orca_params.opt_zero_vel   = mppi_orca_params->orca_opt_zero_vel;
     orca_params.ignore_radius  = mppi_orca_params->orca_ignore_radius;
     orca_params.agent_size     = agent_size + rad_eps;
-    orca_params.agents_max_num = mppi_orca_params->orca_max_neighbors_num;
+    safe_constraints_max_num = mppi_orca_params->safe_constraints_max_num;
+    orca_params.agents_max_num = safe_constraints_max_num;
     orca_params.time_step      = dt;
     smpl_adj_k_alpha           = mppi_orca_params->smpl_adj_k_alpha;
     control_noise_k_alpha      = mppi_orca_params->control_noise_k_alpha;
@@ -491,6 +527,8 @@ void MPPIORCAController::setAlgParams(
     jiggle_weight          = mppi_orca_params->jiggle_weight;
     jiggle_speed_threshold = mppi_orca_params->jiggle_speed_threshold;
     jiggle_angle_threshold = mppi_orca_params->jiggle_angle_threshold;
+
+
 
     reset();
 }
@@ -607,9 +645,9 @@ void MPPIORCAController::multiAgentCost() {
         traj_step = 1;
     }
 
-    auto ego_btp = xt::view(generated_trajectories, xt::all(),
-                            xt::range(0, t_max + 1, traj_step),
-                            xt::range(0, dyn_model->positionDim()));
+    auto ego_btp                  = xt::view(generated_trajectories, xt::all(),
+                                             xt::range(0, t_max + 1, traj_step),
+                                             xt::range(0, dyn_model->positionDim()));
     size_t steps_into_account     = ego_btp.shape(1);
     double inv_steps_into_account = 1.0 / steps_into_account;
 

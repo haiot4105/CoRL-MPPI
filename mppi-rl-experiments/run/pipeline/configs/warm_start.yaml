@@ -1,0 +1,42 @@
+output:
+  configs_dir: ../../../tasks/configs
+  results_dir: ../../../results
+  # logs_dir: ../logs  # Optional. Defaults to run/pipeline/logs.
+  run_prefix: tuning
+
+# Omit execution to tune all algorithms concurrently.
+execution:
+  max_parallel_algorithms: 1
+
+algorithms:
+  - name: mppi_n_step
+    tuning_config: ../../tuning/tuning_configs/mppi_n_step_ws.yaml
+    template_xml: ../alg-configs-templates/mppi_n_step_config.xml
+  - name: mppi_rl
+    tuning_config: ../../tuning/tuning_configs/mppi_rl_ws.yaml
+    template_xml: ../alg-configs-templates/mppi_rl_config.xml
+  - name: mppi
+    tuning_config: ../../tuning/tuning_configs/mppi_orca_ws.yaml
+    template_xml: ../alg-configs-templates/mppi_config.xml
+
+# Omit this entire section to generate tuned XML without running experiments.
+experiment:
+  overrides:
+    max_steps: 1000
+    seed: 0
+  scenarios:
+    - path: ../../../tasks/circle-scenario-unc
+      tasks_from: 5
+      tasks_step: 5
+      tasks_to: 50
+      repeat_times: 10
+    - path: ../../../tasks/circle-layered-scenario-unc
+      tasks_from: 0
+      tasks_step: 1
+      tasks_to: 11
+      repeat_times: 10
+    - path: ../../../tasks/corridor-diag-scenario-unc
+      tasks_from: 1
+      tasks_step: 2
+      tasks_to: 19
+      repeat_times: 10

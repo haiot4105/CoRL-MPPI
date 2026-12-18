@@ -65,6 +65,8 @@ PYBIND11_MODULE(_mppi_rl, m) {
         .def_readwrite("sample_cov", &mppirl::MPPIORCAParams::sample_cov)
         .def_readwrite("control_limits",
                        &mppirl::MPPIORCAParams::control_limits)
+        .def_readwrite("control_limits_relax_radius",
+                       &mppirl::MPPIORCAParams::control_limits_relax_radius)
         .def_readwrite("initial_values",
                        &mppirl::MPPIORCAParams::initial_values)
         .def_readwrite("dt", &mppirl::MPPIORCAParams::dt)
@@ -125,8 +127,8 @@ PYBIND11_MODULE(_mppi_rl, m) {
                        &mppirl::MPPIORCAParams::smpl_adj_limits_multiplier)
         .def_readwrite("exclude_unsafe",
                        &mppirl::MPPIORCAParams::exclude_unsafe)
-        .def_readwrite("orca_max_neighbors_num",
-                       &mppirl::MPPIORCAParams::orca_max_neighbors_num)
+        .def_readwrite("safe_constraints_max_num",
+                       &mppirl::MPPIORCAParams::safe_constraints_max_num)
         .def_readwrite("orca_time_boundary",
                        &mppirl::MPPIORCAParams::orca_time_boundary)
         .def_readwrite("orca_responsibility_factor",

@@ -72,7 +72,7 @@ target_link_libraries(mppi_rl_controller_library PUBLIC xtensor)
 target_link_libraries(mppi_rl_controller_library PUBLIC xtensor-blas)
 target_link_libraries(mppi_rl_controller_library PUBLIC xsimd)
 target_link_libraries(mppi_rl_controller_library PUBLIC ortools::ortools)
-target_compile_definitions(mppi_rl_controller_library PUBLIC XTENSOR_USE_XSIMD)
+# target_compile_definitions(mppi_rl_controller_library PUBLIC XTENSOR_USE_XSIMD)
 
 
 target_compile_options(mppi_rl_controller_library PRIVATE -O3 -fno-fast-math -ffp-contract=off -fexcess-precision=standard)
@@ -86,7 +86,7 @@ target_link_libraries(_mppi_rl PUBLIC onnxruntime::onnxruntime)
 target_link_libraries(_mppi_rl PRIVATE mppi_rl_controller_library ortools::ortools)
 
 target_compile_options(_mppi_rl PRIVATE -O3 -fno-fast-math -ffp-contract=off -fexcess-precision=standard)
-target_compile_definitions(_mppi_rl PRIVATE XTENSOR_USE_XSIMD)
+# target_compile_definitions(_mppi_rl PRIVATE XTENSOR_USE_XSIMD)
 
 
 

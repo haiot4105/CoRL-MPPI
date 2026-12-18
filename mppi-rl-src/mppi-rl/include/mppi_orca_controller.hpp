@@ -131,6 +131,7 @@ class MPPIORCAController : public IController {
     xt::xtensor<double, 1> sample_mean;
     xt::xtensor<double, 2> sample_std;
     xt::xtensor<double, 2> control_limits;
+    double control_limits_relax_radius;
     xt::xtensor<double, 1> initial_values;
     double dt;
     double mppi_lambda;
@@ -174,6 +175,8 @@ class MPPIORCAController : public IController {
     ORCAParams orca_params;
     double smpl_adj_k_alpha;
     double control_noise_k_alpha;
+
+    size_t safe_constraints_max_num;
 
     xt::xtensor<double, 2> curr_constraints;
 

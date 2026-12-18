@@ -451,6 +451,12 @@ def build_pruner(study_cfg: Mapping[str, Any]) -> optuna.pruners.BasePruner:
             reduction_factor=int(pruner_cfg.get("reduction_factor", 4)),
             min_early_stopping_rate=int(pruner_cfg.get("min_early_stopping_rate", 0)),
         )
+    if pruner_type == "percentile":
+        return optuna.pruners.PercentilePruner(
+            percentile=pruner_cfg.get("percentile", 25.0),
+            n_warmup_steps=int(pruner_cfg.get("n_warmup_steps", 7)),
+            interval_steps=int(pruner_cfg.get("interval_steps", 7)),
+        )
 
     raise ValueError(f"Unsupported pruner type '{pruner_type}'")
 

@@ -31,7 +31,7 @@ void MPPINStepController::setAlgParams(
     MPPIORCAController::setAlgParams(alg_params);
     auto mppi_nstep_params =
         std::dynamic_pointer_cast<MPPINStepParams>(alg_params);
-    fallback_control   = mppi_nstep_params->fallback_control;
+    fallback_control = mppi_nstep_params->fallback_control;
     guide_constraints_steps_horizon =
         mppi_nstep_params->guide_constraints_steps_horizon;
     safe_constraints_steps_horizon =
@@ -41,7 +41,8 @@ void MPPINStepController::setAlgParams(
 }
 
 void MPPINStepController::computeConstraints() {
-    safe_constraints_num = overall_neighbors_num;
+    safe_constraints_num =
+        std::min(safe_constraints_max_num, overall_neighbors_num);
     if (safe_constraints_steps_horizon == 0)
         return;
 
@@ -200,9 +201,7 @@ double MPPINStepController::computeControlNoiseMCMargin(
     return r_next;
 }
 
-
-void MPPINStepController::updateSamplingParameters() {
-}
+void MPPINStepController::updateSamplingParameters() {}
 
 void MPPINStepController::computeBVCControlStepConstraints(
     const xt::xtensor<double, 1> &state, const size_t &step,
@@ -218,7 +217,9 @@ void MPPINStepController::computeBVCControlStepConstraints(
     const double heading_x = std::cos(state(2));
     const double heading_y = std::sin(state(2));
 
-    for (size_t j = 0; j < overall_neighbors_num; ++j) {
+    size_t guide_constraints_max_num = overall_neighbors_num;
+    // std::min(safe_constraints_max_num, overall_neighbors_num);
+    for (size_t j = 0; j < guide_constraints_max_num; ++j) {
         const double dx       = neighbors_traj(j, step, 0) - state(0);
         const double dy       = neighbors_traj(j, step, 1) - state(1);
         const double distance = std::hypot(dx, dy);
@@ -231,19 +232,22 @@ void MPPINStepController::computeBVCControlStepConstraints(
         }
         out_control_coefs(j, 0) = (dx * heading_x + dy * heading_y) / distance;
         out_control_bounds(j)   = (0.5 * distance - buffer) / dt;
-        if (step == 0 && control_noise_accounting) {
-            out_control_bounds(j) += control_noise_k_alpha *
-                std::abs(out_control_coefs(j, 0) * control_noise_std(0));
-        }
+        // if (step == 0 && control_noise_accounting) {
+        //     out_control_bounds(j) +=
+        //         control_noise_k_alpha *
+        //         std::abs(out_control_coefs(j, 0) * control_noise_std(0));
+        // }
     }
 }
 
 void MPPINStepController::updateTrajectory() {
 
+    size_t guide_constraints_max_num = overall_neighbors_num;
+    // std::min(safe_constraints_max_num, overall_neighbors_num);
     xt::xtensor<double, 2> control_coefs =
-        xt::zeros<double>({overall_neighbors_num, dyn_model->controlDim()});
+        xt::zeros<double>({guide_constraints_max_num, dyn_model->controlDim()});
     xt::xtensor<double, 1> control_bounds =
-        xt::zeros<double>({overall_neighbors_num});
+        xt::zeros<double>({guide_constraints_max_num});
 
     xt::xtensor<bool, 1> stopped = xt::zeros<bool>({batch_size});
 
@@ -251,14 +255,14 @@ void MPPINStepController::updateTrajectory() {
 
         if (t < guide_constraints_steps_horizon) {
             if (t == 0) {
-                computeBVCControlStepConstraints(
-                    curr_initial_state, t, control_coefs, control_bounds);
+                computeBVCControlStepConstraints(curr_initial_state, t,
+                                                 control_coefs, control_bounds);
             }
             for (size_t b = 0; b < batch_size; ++b) {
                 if (t > 0) {
                     computeBVCControlStepConstraints(
-                        xt::view(generated_trajectories, b, t), t, control_coefs,
-                        control_bounds);
+                        xt::view(generated_trajectories, b, t), t,
+                        control_coefs, control_bounds);
                 }
                 xt::xtensor<double, 1> control =
                     xt::view(sampled_controls, b, t);
@@ -276,9 +280,11 @@ bool MPPINStepController::project(
     xt::xtensor<double, 1> &control,
     const xt::xtensor<double, 2> &control_coefs,
     const xt::xtensor<double, 1> &control_bounds) {
-    double lower  = control_limits(0, 0);
-    double upper  = control_limits(0, 1);
-    bool feasible = true;
+
+    const xt::xtensor<double, 2> limits = dyn_model->getLimits();
+    double lower                        = limits(0, 0);
+    double upper                        = limits(0, 1);
+    bool feasible                       = true;
     for (size_t j = 0; j < control_bounds.size(); ++j) {
         const double a = control_coefs(j, 0);
         const double b = control_bounds(j);
@@ -296,8 +302,7 @@ bool MPPINStepController::project(
     control(0) = feasible && lower <= upper
                      ? std::clamp(control(0), lower, upper)
                      : fallback_control(0);
-    control(1) =
-        std::clamp(control(1), control_limits(1, 0), control_limits(1, 1));
+
     return feasible && lower <= upper;
 }
 
@@ -311,13 +316,13 @@ void MPPINStepController::updateControlSequence() {
     xt::xtensor<double, 1> control_bounds =
         xt::zeros<double>({safe_constraints_num});
 
-    generated_trajectories_to_check =
-        xt::zeros<double>({safe_constraints_batch_size, safe_constraints_steps_horizon,
-                           dyn_model->stateDim()});
+    generated_trajectories_to_check = xt::zeros<double>(
+        {safe_constraints_batch_size, safe_constraints_steps_horizon,
+         dyn_model->stateDim()});
 
-    sampled_controls_to_check =
-        xt::zeros<double>({safe_constraints_batch_size, safe_constraints_steps_horizon,
-                           dyn_model->controlDim()});
+    sampled_controls_to_check = xt::zeros<double>(
+        {safe_constraints_batch_size, safe_constraints_steps_horizon,
+         dyn_model->controlDim()});
 
     xt::view(generated_trajectories_to_check, xt::all(), 0,
              xt::range(0, dyn_model->stateDim())) =
@@ -327,22 +332,46 @@ void MPPINStepController::updateControlSequence() {
     xt::view(main_trajectory, 0) =
         xt::view(curr_initial_state, xt::range(0, dyn_model->stateDim()));
 
+    bool feasible = true;
     for (size_t t = 0; t < safe_constraints_steps_horizon; ++t) {
 
         xt::xtensor<double, 1> control = xt::view(control_sequence, t);
-        if (t > 0) {
+        // if (t > 0) {
             computeControlStepConstraints(
                 xt::view(main_trajectory, t), safe_constraints,
                 safe_constraints_num, control_coefs, control_bounds);
             if (control_noise_accounting) {
-                computeControlNoiseMCMargin(t, control_coefs,
-                control_bounds);
+                computeControlNoiseMCMargin(t, control_coefs, control_bounds);
             }
-            bool feasible = project(control, control_coefs, control_bounds);
-        }
+            feasible = project(control, control_coefs, control_bounds);
+        // }
+
         xt::view(control_sequence, t)    = control;
         xt::view(main_trajectory, t + 1) = dyn_model->step(
             xt::view(main_trajectory, t), xt::view(control_sequence, t), dt);
+    }
+}
+
+void MPPINStepController::limitControl() {
+
+    xt::xtensor<double, 2> limits;
+    auto current_pos  = xt::view(curr_initial_state, xt::range(0, 2));
+    auto goal_pos     = xt::view(curr_goal_state, xt::range(0, 2));
+    auto goal_vec     = goal_pos - current_pos;
+    auto dist_to_goal = xt::linalg::norm(goal_vec, 2);
+    auto model_limits = dyn_model->getLimits();
+    if (dist_to_goal < control_limits_relax_radius) {
+        limits = model_limits;
+    } else {
+        limits = control_limits;
+    }
+
+    for (size_t i = 0; i < dyn_model->controlDim(); ++i) {
+        auto new_control =
+            xt::clip(xt::view(sampled_controls, xt::all(), xt::all(), i),
+                     limits[{i, static_cast<size_t>(0)}],
+                     limits[{i, static_cast<size_t>(1)}]);
+        xt::view(sampled_controls, xt::all(), xt::all(), i) = new_control;
     }
 }
 

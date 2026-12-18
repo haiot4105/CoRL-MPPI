@@ -50,6 +50,8 @@ class MPPINStepController : public MPPIORCAController {
 
     void updateTrajectory() override;
 
+    void limitControl() override;
+
     bool project(xt::xtensor<double, 1> &control,
                  const xt::xtensor<double, 2> &control_coefs,
                  const xt::xtensor<double, 1> &control_bounds);
