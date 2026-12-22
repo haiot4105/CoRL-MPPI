@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-22 20:03:18 MSK
+Updated: 2026-12-22 20:18:21 MSK
 Status: running
 Host: selectel
 Run: 2026-12-22_car-like-njobs64
@@ -16,9 +16,9 @@ Started: 2026-12-22 16:32 MSK
 
 ## mppi
 
-- Finished trials: 245 / 300
+- Finished trials: 274 / 300
 - Complete: 16
-- Pruned: 229
+- Pruned: 258
 - Failed: 0
 - Trials created: 300
 - Trials reporting steps: 64
@@ -28,29 +28,29 @@ Started: 2026-12-22 16:32 MSK
 
 ## mppi_rl
 
-- Finished trials: 210 / 300
+- Finished trials: 241 / 300
 - Complete: 19
-- Pruned: 191
+- Pruned: 222
 - Failed: 0
-- Trials created: 274
+- Trials created: 300
 - Trials reporting steps: 64
-- Mean step: 32.44 / 35
+- Mean step: 32.52 / 35
 - Step range: 25 to 35
 - Best completed value: 257149
 
 ## Console
 
 ```
-[mppi] tuning: 180/300 trials finished; best=428577.0323166628
-[mppi_rl] tuning: 170/300 trials finished; best=257148.9691808539
-[mppi] tuning: 190/300 trials finished; best=428577.0323166628
-[mppi_rl] tuning: 180/300 trials finished; best=257148.9691808539
-[mppi] tuning: 200/300 trials finished; best=400005.30367573496
-[mppi] tuning: 210/300 trials finished; best=400005.30367573496
 [mppi_rl] tuning: 190/300 trials finished; best=257148.9691808539
 [mppi] tuning: 220/300 trials finished; best=400005.30367573496
 [mppi] tuning: 230/300 trials finished; best=400005.30367573496
 [mppi] tuning: 240/300 trials finished; best=400005.30367573496
 [mppi_rl] tuning: 200/300 trials finished; best=257148.9691808539
 [mppi_rl] tuning: 210/300 trials finished; best=257148.9691808539
+[mppi] tuning: 250/300 trials finished; best=400005.30367573496
+[mppi_rl] tuning: 220/300 trials finished; best=257148.9691808539
+[mppi] tuning: 260/300 trials finished; best=400005.30367573496
+[mppi_rl] tuning: 230/300 trials finished; best=257148.9691808539
+[mppi] tuning: 270/300 trials finished; best=400005.30367573496
+[mppi_rl] tuning: 240/300 trials finished; best=257148.9691808539
 ```
