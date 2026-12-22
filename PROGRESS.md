@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-23 01:01:34 MSK
+Updated: 2026-12-23 01:16:37 MSK
 Status: running
 Host: selectel
 Run: 2026-12-23_car-like-continue-10h
@@ -18,34 +18,31 @@ Started: 2026-12-23 continuation of the 300-trial studies
 
 ## mppi
 
-- Finished trials: 331 / 1050
+- Finished trials: 348 / 1050
 - Complete: 22
-- Pruned: 309
+- Pruned: 326
 - Failed: 0
-- Trials created: 395
+- Trials created: 412
 - Trials reporting steps: 128
-- Mean step: 21.04 / 35
-- Step range: 5 to 35
+- Mean step: 22.93 / 35
+- Step range: 7 to 35
 - Best completed value: 342864
 
 ## mppi_rl
 
-- Finished trials: 354 / 1050
+- Finished trials: 372 / 1050
 - Complete: 23
-- Pruned: 331
+- Pruned: 349
 - Failed: 0
-- Trials created: 418
+- Trials created: 436
 - Trials reporting steps: 128
-- Mean step: 20.02 / 35
+- Mean step: 21.34 / 35
 - Step range: 4 to 35
 - Best completed value: 114292
 
 ## Console
 
 ```
-Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-car-like-2026-12-22-21-31-29
-Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-like-2026-12-22-21-31-29
-[mppi] tuning started
 [mppi_rl] tuning started
 [mppi_rl] tuning: 10/750 trials finished; best=114292.27350491977
 [mppi_rl] tuning: 20/750 trials finished; best=114292.27350491977
@@ -55,4 +52,7 @@ Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-li
 [mppi_rl] tuning: 40/750 trials finished; best=114292.27350491977
 [mppi_rl] tuning: 50/750 trials finished; best=114292.27350491977
 [mppi] tuning: 30/750 trials finished; best=342863.5281859715
+[mppi_rl] tuning: 60/750 trials finished; best=114292.27350491977
+[mppi] tuning: 40/750 trials finished; best=342863.5281859715
+[mppi_rl] tuning: 70/750 trials finished; best=114292.27350491977
 ```
