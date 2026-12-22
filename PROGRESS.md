@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-22 19:48:15 MSK
+Updated: 2026-12-22 20:03:18 MSK
 Status: running
 Host: selectel
 Run: 2026-12-22_car-like-njobs64
@@ -16,11 +16,11 @@ Started: 2026-12-22 16:32 MSK
 
 ## mppi
 
-- Finished trials: 205 / 300
+- Finished trials: 245 / 300
 - Complete: 16
-- Pruned: 189
+- Pruned: 229
 - Failed: 0
-- Trials created: 269
+- Trials created: 300
 - Trials reporting steps: 64
 - Mean step: 31.97 / 35
 - Step range: 27 to 35
@@ -28,11 +28,11 @@ Started: 2026-12-22 16:32 MSK
 
 ## mppi_rl
 
-- Finished trials: 186 / 300
+- Finished trials: 210 / 300
 - Complete: 19
-- Pruned: 167
+- Pruned: 191
 - Failed: 0
-- Trials created: 250
+- Trials created: 274
 - Trials reporting steps: 64
 - Mean step: 32.44 / 35
 - Step range: 25 to 35
@@ -41,16 +41,16 @@ Started: 2026-12-22 16:32 MSK
 ## Console
 
 ```
-[mppi] tuning: 140/300 trials finished; best=571434.156349915
-[mppi_rl] tuning: 140/300 trials finished; best=257148.9691808539
-[mppi] tuning: 150/300 trials finished; best=571434.156349915
-[mppi_rl] tuning: 150/300 trials finished; best=257148.9691808539
-[mppi_rl] tuning: 160/300 trials finished; best=257148.9691808539
-[mppi] tuning: 160/300 trials finished; best=571434.156349915
-[mppi] tuning: 170/300 trials finished; best=457147.80442322197
 [mppi] tuning: 180/300 trials finished; best=428577.0323166628
 [mppi_rl] tuning: 170/300 trials finished; best=257148.9691808539
 [mppi] tuning: 190/300 trials finished; best=428577.0323166628
 [mppi_rl] tuning: 180/300 trials finished; best=257148.9691808539
 [mppi] tuning: 200/300 trials finished; best=400005.30367573496
+[mppi] tuning: 210/300 trials finished; best=400005.30367573496
+[mppi_rl] tuning: 190/300 trials finished; best=257148.9691808539
+[mppi] tuning: 220/300 trials finished; best=400005.30367573496
+[mppi] tuning: 230/300 trials finished; best=400005.30367573496
+[mppi] tuning: 240/300 trials finished; best=400005.30367573496
+[mppi_rl] tuning: 200/300 trials finished; best=257148.9691808539
+[mppi_rl] tuning: 210/300 trials finished; best=257148.9691808539
 ```
