@@ -103,6 +103,8 @@ class CarLike : public BaseDynamics {
 
     auto getLimits() -> xt::xtensor<double, 2> const override;
 
+    // f/g and their batch versions describe only the Euler position update.
+    // The full state update, including nonlinear steering, is in step/stepBatch.
     auto
     f(const xt::xtensor<double, 1> &state) -> xt::xtensor<double, 1> override;
 

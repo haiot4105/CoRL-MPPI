@@ -1,0 +1,33 @@
+output:
+  configs_dir: ../../../tasks/configs
+  results_dir: ../../../results
+  run_prefix: tuning-car-like
+execution:
+  max_parallel_algorithms: 1
+algorithms:
+- name: mppi
+  tuning_config: ../../tuning/tuning_configs/car_like_mppi_orca.yaml
+  template_xml: ../alg-configs-templates/car_like_mppi_config.xml
+- name: mppi_rl
+  tuning_config: ../../tuning/tuning_configs/car_like_mppi_rl.yaml
+  template_xml: ../alg-configs-templates/car_like_mppi_rl_config.xml
+experiment:
+  overrides:
+    max_steps: 1000
+    seed: 0
+  scenarios:
+  - path: ../../../tasks/car-like/circle-car-like-scenario-unc
+    tasks_from: 5
+    tasks_step: 5
+    tasks_to: 50
+    repeat_times: 10
+  - path: ../../../tasks/car-like/circle-layered-car-like-scenario-unc
+    tasks_from: 0
+    tasks_step: 1
+    tasks_to: 11
+    repeat_times: 10
+  - path: ../../../tasks/car-like/corridor-diag-car-like-scenario-unc
+    tasks_from: 1
+    tasks_step: 2
+    tasks_to: 19
+    repeat_times: 10

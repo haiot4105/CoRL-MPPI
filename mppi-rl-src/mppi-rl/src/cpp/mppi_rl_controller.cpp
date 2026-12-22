@@ -227,12 +227,22 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
 
     xt::xtensor<double, 1> u_curr, std_curr;
 
+    // const bool reverse_car_frame = false;
+
+    const bool reverse_car_frame =
+        dynamic_cast<CarLike *>(dyn_model.get()) != nullptr;
+
+    xt::xtensor<double, 1> policy_state = state;
+    if (reverse_car_frame) {
+        policy_state(2) += M_PI;
+    }
+
     if (use_encoder_inputs) {
         xt::xtensor<double, 1> ego;
         xt::xtensor<double, 2> neighbors;
         xt::xtensor<double, 1> neighbor_mask;
 
-        getObservationEnc(state, neighbors_states, curr_neighbors_sizes,
+        getObservationEnc(policy_state, neighbors_states, curr_neighbors_sizes,
                           curr_goal_state, model_max_obs, rl_obs_window, scale,
                           ego_buf, neighbors_buf, neighbor_mask_buf);
 
@@ -240,7 +250,7 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
 
     } else {
 
-        getObservation(state, neighbors_states, curr_neighbors_sizes,
+        getObservation(policy_state, neighbors_states, curr_neighbors_sizes,
                        curr_goal_state, model_max_obs, rl_obs_window, scale,
                        obs_buf);
 
@@ -277,6 +287,11 @@ MPPIRLController::doRLStep(size_t t, const xt::xtensor<double, 1> &state,
     }
 
     std::copy(rnn_out_buf.begin(), rnn_out_buf.end(), rnn_in_buf.begin());
+
+    if (reverse_car_frame) {
+        linear_speed  = -linear_speed;
+        angular_speed = -angular_speed; // Здесь это угол руля.
+    }
 
     return {{linear_speed, angular_speed}, {linear_std, angular_std}};
 }

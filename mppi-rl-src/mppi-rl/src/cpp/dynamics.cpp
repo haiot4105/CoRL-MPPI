@@ -175,32 +175,30 @@ auto CarLike::getLimits() -> xt::xtensor<double, 2> const {
 }
 
 auto CarLike::f(const xt::xtensor<double, 1> &state) -> xt::xtensor<double, 1> {
-    return xt::zeros<double>({stateDim()});
+    return xt::view(state, xt::range(0, positionDim()));
 }
 
 auto CarLike::fBatch(const xt::xtensor<double, 2> &states)
     -> xt::xtensor<double, 2> {
-    return xt::zeros<double>({states.shape(0), stateDim()});
+    return xt::view(states, xt::all(), xt::range(0, positionDim()));
 }
 
 auto CarLike::g(const xt::xtensor<double, 1> &state,
                 double dt) -> xt::xtensor<double, 2> {
     xt::xtensor<double, 2> result =
-        xt::zeros<double>({stateDim(), controlDim()});
-    // double theta                  = state[2];
-    // double v   = std::max(v_min, std::min(control[0], v_max));
-    // double phi = std::max(phi_min, std::min(control[1], phi_max));
-    // result[0]  = v * std::cos(theta) * dt;
-    // result[1]  = v * std::sin(theta) * dt;
-    // result[2]  = v / wheel_base * std::tan(phi) * dt;
-
+        xt::zeros<double>({positionDim(), controlDim()});
+    result(0, 0) = std::cos(state(2)) * dt;
+    result(1, 0) = std::sin(state(2)) * dt;
     return result;
 }
 
 auto CarLike::gBatch(const xt::xtensor<double, 2> &states,
                      double dt) -> xt::xtensor<double, 3> {
     xt::xtensor<double, 3> result =
-        xt::empty<double>({states.shape(0), stateDim(), controlDim()});
+        xt::zeros<double>({states.shape(0), positionDim(), controlDim()});
+    auto thetas = xt::view(states, xt::all(), 2);
+    xt::view(result, xt::all(), 0, 0) = xt::cos(thetas) * dt;
+    xt::view(result, xt::all(), 1, 0) = xt::sin(thetas) * dt;
     return result;
 }
 
