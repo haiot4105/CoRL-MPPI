@@ -4,7 +4,7 @@ study:
   name_prefix: orca_mppi_tuning
   storage: journal:///../mppi_optuna.log
   direction: minimize
-  n_trials: 500
+  n_trials: 250
   warm_start: true
   n_jobs: 1
   load_if_exists: true

@@ -12,3 +12,4 @@ results/current/**/*.txt
 *.db-journal
 .ipynb_checkpoints
 .env
+*.log

@@ -106,18 +106,18 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
     xt::xtensor<float, 2> ego_agent_pos =
         xt::view(neighbors_states, xt::all(), xt::range(0, 2)) * scale -
         agent_pos;
-    xt::xtensor<float, 1> dists =
-        xt::round(xt::norm_l2(ego_agent_pos, {1}) * 1e10) * 1e-10;
+
 
     int pad_agents = std::max(0, max_obs - agents_num);
     if (pad_agents > 0) {
-        xt::xtensor<float, 1> far_dists =
-            xt::ones<float>({pad_agents}) * window * 10.0;
-        dists          = xt::concatenate(xt::xtuple(dists, far_dists), 0);
-        auto zeros_pos = xt::zeros<float>({pad_agents, 2});
+        auto zeros_pos = xt::ones<float>({pad_agents, 2}) * window;
         ego_agent_pos =
             xt::concatenate(xt::xtuple(ego_agent_pos, zeros_pos), 0);
     }
+
+    xt::xtensor<float, 1> dists =
+        xt::round(xt::norm_l2(ego_agent_pos, {1}) * 1e10) * 1e-10;
+
     float agent_angle = curr_state[2];
     auto sorted_ids    = stable_argsort(dists);
 
@@ -166,8 +166,9 @@ mppirl::getObservation(const xt::xtensor<double, 1> &curr_state,
 
     const int count = 2 * std::min(agents_num, max_obs);
 
-    auto dst = xt::view(out_obs, xt::range(2, 2 + count));
-    xt::noalias(dst) = xt::view(obs_flat, xt::range(0, count));
+
+    auto dst = xt::view(out_obs, xt::range(2, 2 + 2 * max_obs));
+    xt::noalias(dst) = obs_flat;
 
 
 }
