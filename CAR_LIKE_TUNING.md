@@ -3,9 +3,12 @@
 ## 1. Подготовка репозитория
 
 Потребуются Git, Docker с плагином Compose (`docker compose`) и доступ в интернет
-для сборки зависимостей. Начните из корня репозитория:
+для сборки зависимостей. Склонируйте репозиторий и перейдите на ветку `develop/common`:
 
 ```bash
+git clone git@github.com:haiot4105/CoRL-MPPI.git corl-mppi
+cd corl-mppi
+git switch develop/common
 git submodule update --init --recursive
 cd mppi-rl-experiments
 ```
