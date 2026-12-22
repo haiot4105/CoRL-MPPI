@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-22 17:02:41 MSK
+Updated: 2026-12-22 17:17:44 MSK
 Status: running
 Host: selectel
 Run: 2026-12-22_car-like-njobs64
@@ -22,21 +22,21 @@ Started: 2026-12-22 16:32 MSK
 - Failed: 0
 - Trials created: 64
 - Trials reporting steps: 64
-- Mean step: 10.70 / 35
-- Step range: 10 to 18
+- Mean step: 15.88 / 35
+- Step range: 14 to 30
 - Best completed value: none yet
 
 ## mppi_rl
 
-- Finished trials: 0 / 300
-- Complete: 0
+- Finished trials: 1 / 300
+- Complete: 1
 - Pruned: 0
 - Failed: 0
-- Trials created: 64
+- Trials created: 65
 - Trials reporting steps: 64
-- Mean step: 9.39 / 35
-- Step range: 6 to 25
-- Best completed value: none yet
+- Mean step: 13.81 / 35
+- Step range: 10 to 35
+- Best completed value: 9.42857e+06
 
 ## Console
 
