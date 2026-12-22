@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-22 21:18:33 MSK
+Updated: 2026-12-22 21:33:36 MSK
 Status: running
 Host: selectel
 Run: 2026-12-22_car-like-njobs64
@@ -41,8 +41,6 @@ Started: 2026-12-22 16:32 MSK
 ## Console
 
 ```
-[mppi] scenario 2/3: circle-layered-car-like-scenario-unc started
-[mppi_rl] tuning: 300/300 trials finished; best=114292.27350491977
 [mppi_rl] best trial #105: value=114292.27350491977; params={'ma_min_dist_weight': 60.686271020295074, 'ma_av_dist_weight': 64.14112199923358, 'ma_collision_weight': 388.3950306697604, 'goal_weight': 0.10616026523677677, 'decreased_goal_multiplier': 0.1, 'terminal_weight': 236.61110676565949, 'jiggle_weight': 27.00792120356809, 'velocity_weight': 24.87366437316615}
 [mppi_rl] tuning finished
 [mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-22-13-32-15/mppi_rl_config.xml
@@ -53,4 +51,6 @@ Started: 2026-12-22 16:32 MSK
 [mppi] scenario 3/3: corridor-diag-car-like-scenario-unc started
 [mppi] scenario 3/3: corridor-diag-car-like-scenario-unc finished
 [mppi] finished in 15964.8s; errors: 0
+[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
 ```
