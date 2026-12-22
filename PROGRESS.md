@@ -1,22 +1,24 @@
 # Car-like tuning progress
 
-Updated: 2026-12-22 21:48:42 MSK
-Status: finished, exit code 0
+Updated: 2026-12-23 00:31:28 MSK
+Status: running
 Host: selectel
-Run: 2026-12-22_car-like-njobs64
-Started: 2026-12-22 16:32 MSK
+Run: 2026-12-23_car-like-continue-10h
+Started: 2026-12-23 continuation of the 300-trial studies
 
 ## Settings
 
 - Algorithms: mppi and mppi_rl, in parallel
-- Optuna trials: 300 per algorithm
+- Previous trials kept: 300 per algorithm
+- Additional Optuna trials: 750 per algorithm
+- Target finished trials: 1050 per algorithm
 - Optuna n_jobs: 64 per algorithm
 - Simulation threads: 4
 - Peak tuning threads: 512
 
 ## mppi
 
-- Finished trials: 300 / 300
+- Finished trials: 300 / 1050
 - Complete: 22
 - Pruned: 278
 - Failed: 0
@@ -28,7 +30,7 @@ Started: 2026-12-22 16:32 MSK
 
 ## mppi_rl
 
-- Finished trials: 300 / 300
+- Finished trials: 300 / 1050
 - Complete: 23
 - Pruned: 277
 - Failed: 0
@@ -41,16 +43,5 @@ Started: 2026-12-22 16:32 MSK
 ## Console
 
 ```
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
-[mppi] scenario 2/3: circle-layered-car-like-scenario-unc finished
-[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc started
-[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc finished
-[mppi] finished in 15964.8s; errors: 0
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
-[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
-[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc finished
-[mppi_rl] finished in 18263.6s; errors: 0
-Pipeline finished in 18267.6s; errors: 0
+(console log is empty)
 ```
