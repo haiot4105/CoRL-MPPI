@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-23 05:02:23 MSK
+Updated: 2026-12-23 05:17:26 MSK
 Status: running
 Host: selectel
 Run: 2026-12-23_car-like-continue-10h
@@ -18,36 +18,31 @@ Started: 2026-12-23 continuation of the 300-trial studies
 
 ## mppi
 
-- Finished trials: 755 / 1050
+- Finished trials: 778 / 1050
 - Complete: 25
-- Pruned: 730
+- Pruned: 753
 - Failed: 0
-- Trials created: 819
+- Trials created: 842
 - Trials reporting steps: 128
-- Mean step: 30.26 / 35
+- Mean step: 30.30 / 35
 - Step range: 19 to 35
 - Best completed value: 228578
 
 ## mppi_rl
 
-- Finished trials: 1010 / 1050
+- Finished trials: 1040 / 1050
 - Complete: 27
-- Pruned: 983
+- Pruned: 1013
 - Failed: 0
 - Trials created: 1050
 - Trials reporting steps: 128
-- Mean step: 29.23 / 35
+- Mean step: 29.85 / 35
 - Step range: 12 to 35
 - Best completed value: 7.46747
 
 ## Console
 
 ```
-[mppi] tuning: 400/750 trials finished; best=228578.33999626656
-[mppi_rl] tuning: 660/750 trials finished; best=7.4674715161980885
-[mppi] tuning: 410/750 trials finished; best=228578.33999626656
-[mppi] tuning: 420/750 trials finished; best=228578.33999626656
-[mppi_rl] tuning: 670/750 trials finished; best=7.4674715161980885
 [mppi] tuning: 430/750 trials finished; best=228578.33999626656
 [mppi_rl] tuning: 680/750 trials finished; best=7.4674715161980885
 [mppi_rl] tuning: 690/750 trials finished; best=7.4674715161980885
@@ -55,4 +50,9 @@ Started: 2026-12-23 continuation of the 300-trial studies
 [mppi_rl] tuning: 700/750 trials finished; best=7.4674715161980885
 [mppi] tuning: 450/750 trials finished; best=228578.33999626656
 [mppi_rl] tuning: 710/750 trials finished; best=7.4674715161980885
+[mppi] tuning: 460/750 trials finished; best=228578.33999626656
+[mppi_rl] tuning: 720/750 trials finished; best=7.4674715161980885
+[mppi_rl] tuning: 730/750 trials finished; best=7.4674715161980885
+[mppi] tuning: 470/750 trials finished; best=228578.33999626656
+[mppi_rl] tuning: 740/750 trials finished; best=7.4674715161980885
 ```
