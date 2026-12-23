@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-23 05:17:26 MSK
+Updated: 2026-12-23 05:32:29 MSK
 Status: running
 Host: selectel
 Run: 2026-12-23_car-like-continue-10h
@@ -18,41 +18,41 @@ Started: 2026-12-23 continuation of the 300-trial studies
 
 ## mppi
 
-- Finished trials: 778 / 1050
+- Finished trials: 805 / 1050
 - Complete: 25
-- Pruned: 753
+- Pruned: 780
 - Failed: 0
-- Trials created: 842
+- Trials created: 869
 - Trials reporting steps: 128
-- Mean step: 30.30 / 35
+- Mean step: 30.34 / 35
 - Step range: 19 to 35
 - Best completed value: 228578
 
 ## mppi_rl
 
-- Finished trials: 1040 / 1050
-- Complete: 27
-- Pruned: 1013
+- Finished trials: 1050 / 1050
+- Complete: 28
+- Pruned: 1022
 - Failed: 0
 - Trials created: 1050
 - Trials reporting steps: 128
-- Mean step: 29.85 / 35
+- Mean step: 30.00 / 35
 - Step range: 12 to 35
-- Best completed value: 7.46747
+- Best completed value: 7.32382
 
 ## Console
 
 ```
-[mppi] tuning: 430/750 trials finished; best=228578.33999626656
-[mppi_rl] tuning: 680/750 trials finished; best=7.4674715161980885
-[mppi_rl] tuning: 690/750 trials finished; best=7.4674715161980885
-[mppi] tuning: 440/750 trials finished; best=228578.33999626656
-[mppi_rl] tuning: 700/750 trials finished; best=7.4674715161980885
-[mppi] tuning: 450/750 trials finished; best=228578.33999626656
-[mppi_rl] tuning: 710/750 trials finished; best=7.4674715161980885
-[mppi] tuning: 460/750 trials finished; best=228578.33999626656
 [mppi_rl] tuning: 720/750 trials finished; best=7.4674715161980885
 [mppi_rl] tuning: 730/750 trials finished; best=7.4674715161980885
 [mppi] tuning: 470/750 trials finished; best=228578.33999626656
 [mppi_rl] tuning: 740/750 trials finished; best=7.4674715161980885
+[mppi] tuning: 480/750 trials finished; best=228578.33999626656
+[mppi] tuning: 490/750 trials finished; best=228578.33999626656
+[mppi_rl] tuning: 750/750 trials finished; best=7.323823574590764
+[mppi_rl] best trial #886: value=7.323823574590764; params={'ma_min_dist_weight': 134.66549382305658, 'ma_av_dist_weight': 169.86266103861357, 'ma_collision_weight': 312.1216262985726, 'goal_weight': 0.1401041399114679, 'decreased_goal_multiplier': 0.1, 'terminal_weight': 365.900498752407, 'jiggle_weight': 19.605541361433545, 'velocity_weight': 29.808389868877036}
+[mppi_rl] tuning finished
+[mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-22-21-31-29/mppi_rl_config.xml
+[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
+[mppi] tuning: 500/750 trials finished; best=228578.33999626656
 ```
