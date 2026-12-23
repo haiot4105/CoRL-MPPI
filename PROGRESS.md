@@ -1,7 +1,7 @@
 # Car-like tuning progress
 
-Updated: 2026-12-23 07:32:52 MSK
-Status: running
+Updated: 2026-12-23 07:47:55 MSK
+Status: finished, exit code 0
 Host: selectel
 Run: 2026-12-23_car-like-continue-10h
 Started: 2026-12-23 continuation of the 300-trial studies
@@ -43,11 +43,6 @@ Started: 2026-12-23 continuation of the 300-trial studies
 ## Console
 
 ```
-[mppi] tuning: 700/750 trials finished; best=228578.33999626656
-[mppi] tuning: 710/750 trials finished; best=228578.33999626656
-[mppi] tuning: 720/750 trials finished; best=228578.33999626656
-[mppi] tuning: 730/750 trials finished; best=228578.33999626656
-[mppi] tuning: 740/750 trials finished; best=228578.33999626656
 [mppi] tuning: 750/750 trials finished; best=228578.33999626656
 [mppi] best trial #365: value=228578.33999626656; params={'ma_min_dist_weight': 404.23408861837146, 'ma_av_dist_weight': 29.37616492342667, 'ma_collision_weight': 712.1801096868537, 'goal_weight': 0.25883862697203835, 'decreased_goal_multiplier': 0.01, 'terminal_weight': 485.65853307796306, 'jiggle_weight': 14.596616952215209, 'velocity_weight': 109.57757837169044}
 [mppi] tuning finished
@@ -55,4 +50,9 @@ Started: 2026-12-23 continuation of the 300-trial studies
 [mppi] scenario 1/3: circle-car-like-scenario-unc started
 [mppi] scenario 1/3: circle-car-like-scenario-unc finished
 [mppi] scenario 2/3: circle-layered-car-like-scenario-unc started
+[mppi] scenario 2/3: circle-layered-car-like-scenario-unc finished
+[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc started
+[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc finished
+[mppi] finished in 26047.3s; errors: 0
+Pipeline finished in 26047.8s; errors: 0
 ```
