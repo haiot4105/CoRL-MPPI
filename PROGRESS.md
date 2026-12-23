@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-23 06:02:35 MSK
+Updated: 2026-12-23 06:17:38 MSK
 Status: running
 Host: selectel
 Run: 2026-12-23_car-like-continue-10h
@@ -18,13 +18,13 @@ Started: 2026-12-23 continuation of the 300-trial studies
 
 ## mppi
 
-- Finished trials: 867 / 1050
+- Finished trials: 902 / 1050
 - Complete: 25
-- Pruned: 842
+- Pruned: 877
 - Failed: 0
-- Trials created: 931
+- Trials created: 966
 - Trials reporting steps: 128
-- Mean step: 30.42 / 35
+- Mean step: 30.49 / 35
 - Step range: 19 to 35
 - Best completed value: 228578
 
@@ -43,16 +43,16 @@ Started: 2026-12-23 continuation of the 300-trial studies
 ## Console
 
 ```
-[mppi_rl] tuning finished
-[mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-22-21-31-29/mppi_rl_config.xml
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
-[mppi] tuning: 500/750 trials finished; best=228578.33999626656
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
 [mppi] tuning: 510/750 trials finished; best=228578.33999626656
 [mppi] tuning: 520/750 trials finished; best=228578.33999626656
 [mppi] tuning: 530/750 trials finished; best=228578.33999626656
 [mppi] tuning: 540/750 trials finished; best=228578.33999626656
 [mppi] tuning: 550/750 trials finished; best=228578.33999626656
 [mppi] tuning: 560/750 trials finished; best=228578.33999626656
+[mppi] tuning: 570/750 trials finished; best=228578.33999626656
+[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
+[mppi] tuning: 580/750 trials finished; best=228578.33999626656
+[mppi] tuning: 590/750 trials finished; best=228578.33999626656
+[mppi] tuning: 600/750 trials finished; best=228578.33999626656
 ```
