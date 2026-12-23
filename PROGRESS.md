@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-23 07:02:46 MSK
+Updated: 2026-12-23 07:17:49 MSK
 Status: running
 Host: selectel
 Run: 2026-12-23_car-like-continue-10h
@@ -18,13 +18,13 @@ Started: 2026-12-23 continuation of the 300-trial studies
 
 ## mppi
 
-- Finished trials: 994 / 1050
+- Finished trials: 1048 / 1050
 - Complete: 25
-- Pruned: 969
+- Pruned: 1023
 - Failed: 0
 - Trials created: 1050
 - Trials reporting steps: 128
-- Mean step: 30.54 / 35
+- Mean step: 30.67 / 35
 - Step range: 20 to 35
 - Best completed value: 228578
 
@@ -43,11 +43,6 @@ Started: 2026-12-23 continuation of the 300-trial studies
 ## Console
 
 ```
-[mppi] tuning: 600/750 trials finished; best=228578.33999626656
-[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc finished
-[mppi_rl] finished in 20809.9s; errors: 0
-[mppi] tuning: 610/750 trials finished; best=228578.33999626656
-[mppi] tuning: 620/750 trials finished; best=228578.33999626656
 [mppi] tuning: 630/750 trials finished; best=228578.33999626656
 [mppi] tuning: 640/750 trials finished; best=228578.33999626656
 [mppi] tuning: 650/750 trials finished; best=228578.33999626656
@@ -55,4 +50,9 @@ Started: 2026-12-23 continuation of the 300-trial studies
 [mppi] tuning: 670/750 trials finished; best=228578.33999626656
 [mppi] tuning: 680/750 trials finished; best=228578.33999626656
 [mppi] tuning: 690/750 trials finished; best=228578.33999626656
+[mppi] tuning: 700/750 trials finished; best=228578.33999626656
+[mppi] tuning: 710/750 trials finished; best=228578.33999626656
+[mppi] tuning: 720/750 trials finished; best=228578.33999626656
+[mppi] tuning: 730/750 trials finished; best=228578.33999626656
+[mppi] tuning: 740/750 trials finished; best=228578.33999626656
 ```
