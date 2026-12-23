@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-23 03:32:05 MSK
+Updated: 2026-12-23 03:47:08 MSK
 Status: running
 Host: selectel
 Run: 2026-12-23_car-like-continue-10h
@@ -18,41 +18,41 @@ Started: 2026-12-23 continuation of the 300-trial studies
 
 ## mppi
 
-- Finished trials: 572 / 1050
+- Finished trials: 600 / 1050
 - Complete: 25
-- Pruned: 547
+- Pruned: 575
 - Failed: 0
-- Trials created: 636
+- Trials created: 664
 - Trials reporting steps: 128
-- Mean step: 29.55 / 35
-- Step range: 16 to 35
+- Mean step: 29.73 / 35
+- Step range: 19 to 35
 - Best completed value: 228578
 
 ## mppi_rl
 
-- Finished trials: 725 / 1050
+- Finished trials: 773 / 1050
 - Complete: 26
-- Pruned: 699
+- Pruned: 747
 - Failed: 0
-- Trials created: 789
+- Trials created: 837
 - Trials reporting steps: 128
-- Mean step: 27.86 / 35
+- Mean step: 28.09 / 35
 - Step range: 11 to 35
 - Best completed value: 7.46747
 
 ## Console
 
 ```
-[mppi] tuning: 230/750 trials finished; best=228578.33999626656
-[mppi_rl] tuning: 360/750 trials finished; best=7.4674715161980885
-[mppi_rl] tuning: 370/750 trials finished; best=7.4674715161980885
-[mppi_rl] tuning: 380/750 trials finished; best=7.4674715161980885
-[mppi] tuning: 240/750 trials finished; best=228578.33999626656
-[mppi_rl] tuning: 390/750 trials finished; best=7.4674715161980885
-[mppi_rl] tuning: 400/750 trials finished; best=7.4674715161980885
-[mppi] tuning: 250/750 trials finished; best=228578.33999626656
 [mppi] tuning: 260/750 trials finished; best=228578.33999626656
 [mppi_rl] tuning: 410/750 trials finished; best=7.4674715161980885
 [mppi_rl] tuning: 420/750 trials finished; best=7.4674715161980885
 [mppi] tuning: 270/750 trials finished; best=228578.33999626656
+[mppi_rl] tuning: 430/750 trials finished; best=7.4674715161980885
+[mppi] tuning: 280/750 trials finished; best=228578.33999626656
+[mppi_rl] tuning: 440/750 trials finished; best=7.4674715161980885
+[mppi_rl] tuning: 450/750 trials finished; best=7.4674715161980885
+[mppi] tuning: 290/750 trials finished; best=228578.33999626656
+[mppi_rl] tuning: 460/750 trials finished; best=7.4674715161980885
+[mppi_rl] tuning: 470/750 trials finished; best=7.4674715161980885
+[mppi] tuning: 300/750 trials finished; best=228578.33999626656
 ```
