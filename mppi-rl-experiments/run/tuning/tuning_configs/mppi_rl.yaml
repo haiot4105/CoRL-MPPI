@@ -16,7 +16,7 @@ study:
     constant_liar: true
   pruner:
     type: successive_halving
-    min_resource: 7
+    min_resource: 9
     reduction_factor: 2
     min_early_stopping_rate: 0
 

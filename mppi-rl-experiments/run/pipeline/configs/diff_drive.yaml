@@ -1,10 +1,7 @@
 output:
   configs_dir: ../../../tasks/configs
   results_dir: ../../../results
-  # logs_dir: ../logs  # Optional. Defaults to run/pipeline/logs.
-  run_prefix: tuning
-
-# Omit execution to tune all algorithms concurrently.
+  run_prefix: tuning-diff-drive
 execution:
   max_parallel_algorithms: 1
 
@@ -19,8 +16,6 @@ algorithms:
     tuning_config: ../../tuning/tuning_configs/mppi_n_step.yaml
     template_xml: ../alg-configs-templates/mppi_n_step_config.xml
 
-
-# Omit this entire section to generate tuned XML without running experiments.
 experiment:
   overrides:
     max_steps: 1000

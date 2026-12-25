@@ -4,6 +4,7 @@ output:
   run_prefix: tuning-car-like
 execution:
   max_parallel_algorithms: 1
+
 algorithms:
 - name: mppi
   tuning_config: ../../tuning/tuning_configs/car_like_mppi_orca.yaml
@@ -11,6 +12,7 @@ algorithms:
 - name: mppi_rl
   tuning_config: ../../tuning/tuning_configs/car_like_mppi_rl.yaml
   template_xml: ../alg-configs-templates/car_like_mppi_rl_config.xml
+  
 experiment:
   overrides:
     max_steps: 1000

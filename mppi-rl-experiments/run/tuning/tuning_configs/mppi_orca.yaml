@@ -6,7 +6,7 @@ study:
   direction: minimize
   n_trials: 1000
   warm_start: false
-  n_jobs: 32
+  n_jobs: 64
   load_if_exists: true
   sampler:
     type: tpe
@@ -16,7 +16,7 @@ study:
     constant_liar: true
   pruner:
     type: successive_halving
-    min_resource: 7
+    min_resource: 9
     reduction_factor: 2
     min_early_stopping_rate: 0
 
