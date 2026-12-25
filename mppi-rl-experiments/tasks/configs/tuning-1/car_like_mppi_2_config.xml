@@ -15,12 +15,12 @@
 		<disable_noise_in_control_near_goal>false</disable_noise_in_control_near_goal>
 		<disable_noise_speed_threshold>0.0</disable_noise_speed_threshold>
 	</experiment>
-	<algorithm name="mppi_n_step">
+	<algorithm name="mppi_orca">
 		<batch_size>1500</batch_size>
 		<time_steps>31</time_steps>
 		<sample_mean>[0.0, 0.0]</sample_mean>
-		<sample_cov>[[0.2, 0.0], [0.0, 4.0]]</sample_cov>
-		<control_limits>[[-0.1, 1.0], [-2.0, 2.0]]</control_limits>
+		<sample_cov>[[0.1, 0.0], [0.0, 0.1]]</sample_cov>
+		<control_limits>[[-1.0, 1.0], [-0.785, 0.785]]</control_limits>
 		<control_limits_relax_radius>3.0</control_limits_relax_radius>
 		<initial_values>[0.0, 0.0]</initial_values>
 		<dt>0.1</dt>
@@ -28,33 +28,33 @@
 		<mppi_enable_control_cost>false</mppi_enable_control_cost>
 		<mppi_gamma>0.000001</mppi_gamma>
 		<control_noise_accounting>true</control_noise_accounting>
-		<control_noise_std>[0.1, 0.2]</control_noise_std>
+		<control_noise_std>[0.1, 0.05]</control_noise_std>
 		<control_noise_k_alpha>-4.0</control_noise_k_alpha>
 		<rad_eps>0.01</rad_eps>
 		<ma_dist_decay>5.0</ma_dist_decay>
-		<ma_min_dist_weight>78.17820941672352</ma_min_dist_weight>
-		<ma_av_dist_weight>377.07915920016114</ma_av_dist_weight>
+		<ma_min_dist_weight>404.23408861837146</ma_min_dist_weight>
+		<ma_av_dist_weight>29.37616492342667</ma_av_dist_weight>
 		<ma_side_weight>0.0</ma_side_weight>
-		<ma_collision_weight>2379.2909258975765</ma_collision_weight>
+		<ma_collision_weight>712.1801096868537</ma_collision_weight>
 		<ma_steps_stride>3</ma_steps_stride>
 		<ma_ignore_radius>20.0</ma_ignore_radius>
 		<ma_near_goal_radius>0.4</ma_near_goal_radius>
 		<ma_near_goal_steps_horizon>3</ma_near_goal_steps_horizon>
 		<max_neighbors_num>10</max_neighbors_num>
-		<goal_weight>27.034002850671076</goal_weight>
+		<goal_weight>0.25883862697203835</goal_weight>
 		<goal_steps_stride>3</goal_steps_stride>
 		<goal_lookahead_distance>5.0</goal_lookahead_distance>
 		<goal_lookahead_disable_radius>1.0</goal_lookahead_disable_radius>
-		<decreased_goal_multiplier>0.001</decreased_goal_multiplier>
+		<decreased_goal_multiplier>0.01</decreased_goal_multiplier>
 		<decreased_goal_enter_radius>0.3</decreased_goal_enter_radius>
 		<decreased_goal_exit_radius>0.4</decreased_goal_exit_radius>
 		<decreased_goal_neighbor_radius>0.75</decreased_goal_neighbor_radius>
-		<terminal_weight>445.06063638869074</terminal_weight>
-		<velocity_weight>153.0117613249722</velocity_weight>
+		<terminal_weight>485.65853307796306</terminal_weight>
+		<velocity_weight>109.57757837169044</velocity_weight>
 		<velocity_reference_speed>1.0</velocity_reference_speed>
 		<velocity_disable_radius>0.4</velocity_disable_radius>
 		<velocity_steps_stride>3</velocity_steps_stride>
-		<jiggle_weight>18.793749608053975</jiggle_weight>
+		<jiggle_weight>14.596616952215209</jiggle_weight>
 		<jiggle_disable_radius>0.4</jiggle_disable_radius>
 		<jiggle_steps_horizon>1</jiggle_steps_horizon>
 		<jiggle_speed_threshold>0.01</jiggle_speed_threshold>
@@ -68,10 +68,6 @@
 		<smpl_adj_k_alpha>-3.0</smpl_adj_k_alpha>
 		<smpl_adj_std_distance_weight>5.0</smpl_adj_std_distance_weight>
 		<smpl_adj_limits_multiplier>50.0</smpl_adj_limits_multiplier>
-		<exclude_unsafe>false</exclude_unsafe>
-		<guide_constraints_steps_horizon>30</guide_constraints_steps_horizon>
-		<safe_constraints_steps_horizon>3</safe_constraints_steps_horizon>
-		<safe_constraints_batch_size>2000</safe_constraints_batch_size>
-		<fallback_control>[0.0, 0.0]</fallback_control>
+		<exclude_unsafe>true</exclude_unsafe>
 	</algorithm>
 </root>

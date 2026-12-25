@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version='1.0' encoding='utf-8'?>
 <root>
 	<experiment>
 		<timestep>0.1</timestep>
@@ -32,29 +32,29 @@
 		<control_noise_k_alpha>-4.0</control_noise_k_alpha>
 		<rad_eps>0.01</rad_eps>
 		<ma_dist_decay>5.0</ma_dist_decay>
-		<ma_min_dist_weight>43.288543763301355</ma_min_dist_weight>
-		<ma_av_dist_weight>437.60734489686007</ma_av_dist_weight>
+		<ma_min_dist_weight>78.17820941672352</ma_min_dist_weight>
+		<ma_av_dist_weight>377.07915920016114</ma_av_dist_weight>
 		<ma_side_weight>0.0</ma_side_weight>
-		<ma_collision_weight>6854.8124647182785</ma_collision_weight>
+		<ma_collision_weight>2379.2909258975765</ma_collision_weight>
 		<ma_steps_stride>3</ma_steps_stride>
 		<ma_ignore_radius>20.0</ma_ignore_radius>
 		<ma_near_goal_radius>0.4</ma_near_goal_radius>
 		<ma_near_goal_steps_horizon>3</ma_near_goal_steps_horizon>
 		<max_neighbors_num>10</max_neighbors_num>
-		<goal_weight>0.2846384802853849</goal_weight>
+		<goal_weight>27.034002850671076</goal_weight>
 		<goal_steps_stride>3</goal_steps_stride>
 		<goal_lookahead_distance>5.0</goal_lookahead_distance>
-		<goal_lookahead_disable_radius>1.0</goal_lookahead_disable_radius>
+		<goal_lookahead_disable_radius>0.3</goal_lookahead_disable_radius>
 		<decreased_goal_multiplier>0.001</decreased_goal_multiplier>
 		<decreased_goal_enter_radius>0.3</decreased_goal_enter_radius>
 		<decreased_goal_exit_radius>0.4</decreased_goal_exit_radius>
 		<decreased_goal_neighbor_radius>0.75</decreased_goal_neighbor_radius>
-		<terminal_weight>262.3457974402147</terminal_weight>
-		<velocity_weight>65.69520978757733</velocity_weight>
+		<terminal_weight>445.06063638869074</terminal_weight>
+		<velocity_weight>153.0117613249722</velocity_weight>
 		<velocity_reference_speed>1.0</velocity_reference_speed>
-		<velocity_disable_radius>0.4</velocity_disable_radius>
+		<velocity_disable_radius>1.0</velocity_disable_radius>
 		<velocity_steps_stride>3</velocity_steps_stride>
-		<jiggle_weight>31.264289466527657</jiggle_weight>
+		<jiggle_weight>18.793749608053975</jiggle_weight>
 		<jiggle_disable_radius>0.4</jiggle_disable_radius>
 		<jiggle_steps_horizon>1</jiggle_steps_horizon>
 		<jiggle_speed_threshold>0.01</jiggle_speed_threshold>
@@ -71,7 +71,7 @@
 		<exclude_unsafe>false</exclude_unsafe>
 		<guide_constraints_steps_horizon>30</guide_constraints_steps_horizon>
 		<safe_constraints_steps_horizon>3</safe_constraints_steps_horizon>
-		<safe_constraints_batch_size>2000</safe_constraints_batch_size>
+		<safe_constraints_batch_size>1000</safe_constraints_batch_size>
 		<fallback_control>[0.0, 0.0]</fallback_control>
 	</algorithm>
 </root>
