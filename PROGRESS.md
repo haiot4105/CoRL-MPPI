@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 21:44:01 MSK
+Updated: 2026-12-26 21:59:05 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,26 +22,26 @@ Diff-drive chunk: 1
 
 ### car-like mppi
 
-- Finished trials: 392
+- Finished trials: 396
 - Complete: 6
-- Pruned: 386
+- Pruned: 390
 - Failed: 0
-- Trials created: 456
+- Trials created: 460
 - Trials reporting steps: 128
-- Mean step: 19.39 / 45
-- Step range: 4 to 45
+- Mean step: 20.25 / 45
+- Step range: 5 to 45
 - Best completed value: 44454.3
 
 ### car-like mppi_rl
 
-- Finished trials: 430
+- Finished trials: 438
 - Complete: 21
-- Pruned: 409
+- Pruned: 417
 - Failed: 0
-- Trials created: 494
+- Trials created: 502
 - Trials reporting steps: 128
-- Mean step: 20.56 / 45
-- Step range: 2 to 45
+- Mean step: 21.32 / 45
+- Step range: 3 to 45
 - Best completed value: 6.58485
 
 ## Diff-drive
@@ -60,13 +60,13 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_rl
 
-- Finished trials: 126
-- Complete: 3
-- Pruned: 123
+- Finished trials: 133
+- Complete: 4
+- Pruned: 129
 - Failed: 0
-- Trials created: 158
+- Trials created: 165
 - Trials reporting steps: 32
-- Mean step: 36.34 / 45
+- Mean step: 36.97 / 45
 - Step range: 18 to 45
 - Best completed value: 3.32372
 
@@ -109,7 +109,6 @@ Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-li
 ## Diff-drive console
 
 ```
-[mppi_rl] tuning: 50/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 60/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 70/100000 trials finished; best=3.930348033725175
 [mppi_rl] tuning: 80/100000 trials finished; best=3.3237214141122347
@@ -117,4 +116,5 @@ Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-li
 [mppi_rl] tuning: 100/100000 trials finished; best=3.3237214141122347
 [mppi_rl] tuning: 110/100000 trials finished; best=3.3237214141122347
 [mppi_rl] tuning: 120/100000 trials finished; best=3.3237214141122347
+[mppi_rl] tuning: 130/100000 trials finished; best=3.3237214141122347
 ```
