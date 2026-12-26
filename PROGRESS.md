@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 13:42:15 MSK
+Updated: 2026-12-26 13:57:19 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -28,34 +28,34 @@ Diff-drive chunk: 1
 - Failed: 0
 - Trials created: 68
 - Trials reporting steps: 64
-- Mean step: 11.06 / 45
-- Step range: 8 to 29
+- Mean step: 14.09 / 45
+- Step range: 9 to 34
 - Best completed value: none yet
 
 ### car-like mppi_rl
 
-- Finished trials: 9
+- Finished trials: 25
 - Complete: 0
-- Pruned: 9
+- Pruned: 25
 - Failed: 0
-- Trials created: 73
+- Trials created: 89
 - Trials reporting steps: 64
-- Mean step: 12.80 / 45
-- Step range: 7 to 37
+- Mean step: 15.14 / 45
+- Step range: 8 to 43
 - Best completed value: none yet
 
 ## Diff-drive
 
 ### diff-drive mppi
 
-- Finished trials: 62
+- Finished trials: 63
 - Complete: 0
-- Pruned: 62
+- Pruned: 63
 - Failed: 0
-- Trials created: 126
+- Trials created: 127
 - Trials reporting steps: 64
-- Mean step: 9.22 / 45
-- Step range: 9 to 16
+- Mean step: 9.39 / 45
+- Step range: 9 to 23
 - Best completed value: none yet
 
 ### diff-drive mppi_rl
@@ -95,14 +95,14 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-car_like_mppi_orca.yaml timeout 21600
-car_like_mppi_rl.yaml timeout 21600
 2026-12-26 12:42:06 starting chunk 1 timeout 21600s
 Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-26-09-42-06
 Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-car-like-2026-12-26-09-42-06
 Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-like-2026-12-26-09-42-06
 [mppi_rl] tuning started
 [mppi] tuning started
+[mppi_rl] tuning: 10/100000 trials finished; best=no completed trial
+[mppi_rl] tuning: 20/100000 trials finished; best=no completed trial
 ```
 
 ## Diff-drive console
