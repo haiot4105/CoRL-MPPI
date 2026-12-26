@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 20:58:51 MSK
+Updated: 2026-12-26 21:13:55 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -60,13 +60,13 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_rl
 
-- Finished trials: 89
+- Finished trials: 105
 - Complete: 3
-- Pruned: 86
+- Pruned: 102
 - Failed: 0
-- Trials created: 121
+- Trials created: 137
 - Trials reporting steps: 32
-- Mean step: 28.34 / 45
+- Mean step: 32.84 / 45
 - Step range: 18 to 45
 - Best completed value: 3.32372
 
@@ -95,25 +95,25 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi] finished in 25629.8s; errors: 0
-[mppi_rl] tuning: 410/100000 trials finished; best=6.584846354684287
 [mppi_rl] best trial #275: value=6.584846354684287; params={'ma_min_dist_weight': 734.6294466875731, 'ma_av_dist_weight': 13.963112567372931, 'ma_collision_weight': 259.70622356497296, 'goal_weight': 121.1361941339247, 'decreased_goal_multiplier': 0.01, 'terminal_weight': 433.5733576789496, 'jiggle_weight': 1.6109763360075435, 'velocity_weight': 334.3138298158023}
 [mppi_rl] tuning finished
 [mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-26-09-42-06/mppi_rl_config.xml
 [mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
 [mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
 [mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
+[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
 ```
 
 ## Diff-drive console
 
 ```
-[mppi] finished in 25102.8s; errors: 0
-[mppi_rl] tuning: 20/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 30/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 40/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 50/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 60/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 70/100000 trials finished; best=3.930348033725175
 [mppi_rl] tuning: 80/100000 trials finished; best=3.3237214141122347
+[mppi_rl] tuning: 90/100000 trials finished; best=3.3237214141122347
+[mppi_rl] tuning: 100/100000 trials finished; best=3.3237214141122347
 ```
