@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 13:57:19 MSK
+Updated: 2026-12-26 14:12:22 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,40 +22,40 @@ Diff-drive chunk: 1
 
 ### car-like mppi
 
-- Finished trials: 4
+- Finished trials: 6
 - Complete: 0
-- Pruned: 4
+- Pruned: 6
 - Failed: 0
-- Trials created: 68
+- Trials created: 70
 - Trials reporting steps: 64
-- Mean step: 14.09 / 45
-- Step range: 9 to 34
+- Mean step: 16.64 / 45
+- Step range: 9 to 42
 - Best completed value: none yet
 
 ### car-like mppi_rl
 
-- Finished trials: 25
-- Complete: 0
-- Pruned: 25
+- Finished trials: 30
+- Complete: 1
+- Pruned: 29
 - Failed: 0
-- Trials created: 89
+- Trials created: 94
 - Trials reporting steps: 64
-- Mean step: 15.14 / 45
-- Step range: 8 to 43
-- Best completed value: none yet
+- Mean step: 16.78 / 45
+- Step range: 9 to 45
+- Best completed value: 7.33334e+06
 
 ## Diff-drive
 
 ### diff-drive mppi
 
-- Finished trials: 63
+- Finished trials: 75
 - Complete: 0
-- Pruned: 63
+- Pruned: 75
 - Failed: 0
-- Trials created: 127
+- Trials created: 139
 - Trials reporting steps: 64
-- Mean step: 9.39 / 45
-- Step range: 9 to 23
+- Mean step: 12.45 / 45
+- Step range: 9 to 30
 - Best completed value: none yet
 
 ### diff-drive mppi_rl
@@ -95,7 +95,6 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-2026-12-26 12:42:06 starting chunk 1 timeout 21600s
 Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-26-09-42-06
 Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-car-like-2026-12-26-09-42-06
 Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-like-2026-12-26-09-42-06
@@ -103,12 +102,12 @@ Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-li
 [mppi] tuning started
 [mppi_rl] tuning: 10/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 20/100000 trials finished; best=no completed trial
+[mppi_rl] tuning: 30/100000 trials finished; best=7333335.403103587
 ```
 
 ## Diff-drive console
 
 ```
-Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-diff-drive-2026-12-26-10-00-10
 [mppi] tuning started
 [mppi] tuning: 10/100000 trials finished; best=no completed trial
 [mppi] tuning: 20/100000 trials finished; best=no completed trial
@@ -116,4 +115,5 @@ Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-diff-d
 [mppi] tuning: 40/100000 trials finished; best=no completed trial
 [mppi] tuning: 50/100000 trials finished; best=no completed trial
 [mppi] tuning: 60/100000 trials finished; best=no completed trial
+[mppi] tuning: 70/100000 trials finished; best=no completed trial
 ```
