@@ -1,6 +1,6 @@
 # Car-like tuning progress
 
-Updated: 2026-12-26 12:43:16 MSK
+Updated: 2026-12-26 12:57:06 MSK
 Status: running
 Host: selectel
 Run: 2026-12-26_car-like-search2
@@ -25,21 +25,21 @@ Current chunk: 1
 - Pruned: 0
 - Failed: 0
 - Trials created: 64
-- Trials reporting steps: 30
-- Mean step: 1.00 / 45
-- Step range: 1 to 1
+- Trials reporting steps: 64
+- Mean step: 3.14 / 45
+- Step range: 2 to 7
 - Best completed value: none yet
 
 ## mppi_rl
 
-- Finished trials: 0
+- Finished trials: 1
 - Complete: 0
-- Pruned: 0
+- Pruned: 1
 - Failed: 0
-- Trials created: 64
-- Trials reporting steps: 33
-- Mean step: 1.00 / 45
-- Step range: 1 to 1
+- Trials created: 65
+- Trials reporting steps: 64
+- Mean step: 3.80 / 45
+- Step range: 2 to 10
 - Best completed value: none yet
 
 ## Result archives
