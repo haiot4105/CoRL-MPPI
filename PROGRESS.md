@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 20:13:41 MSK
+Updated: 2026-12-26 20:28:45 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -60,14 +60,14 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_rl
 
-- Finished trials: 36
+- Finished trials: 56
 - Complete: 0
-- Pruned: 36
+- Pruned: 56
 - Failed: 0
-- Trials created: 68
+- Trials created: 88
 - Trials reporting steps: 32
-- Mean step: 12.69 / 45
-- Step range: 9 to 29
+- Mean step: 20.19 / 45
+- Step range: 9 to 43
 - Best completed value: none yet
 
 ### diff-drive mppi_n_step
@@ -95,25 +95,25 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc started
-[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc finished
 [mppi] finished in 25629.8s; errors: 0
 [mppi_rl] tuning: 410/100000 trials finished; best=6.584846354684287
 [mppi_rl] best trial #275: value=6.584846354684287; params={'ma_min_dist_weight': 734.6294466875731, 'ma_av_dist_weight': 13.963112567372931, 'ma_collision_weight': 259.70622356497296, 'goal_weight': 121.1361941339247, 'decreased_goal_multiplier': 0.01, 'terminal_weight': 433.5733576789496, 'jiggle_weight': 1.6109763360075435, 'velocity_weight': 334.3138298158023}
 [mppi_rl] tuning finished
 [mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-26-09-42-06/mppi_rl_config.xml
 [mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
+[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
+[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
 ```
 
 ## Diff-drive console
 
 ```
-[mppi] scenario 2/3: circle-layered-scenario-unc started
-[mppi_rl] tuning: 10/100000 trials finished; best=no completed trial
 [mppi] scenario 2/3: circle-layered-scenario-unc finished
 [mppi] scenario 3/3: corridor-diag-scenario-unc started
 [mppi] scenario 3/3: corridor-diag-scenario-unc finished
 [mppi] finished in 25102.8s; errors: 0
 [mppi_rl] tuning: 20/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 30/100000 trials finished; best=no completed trial
+[mppi_rl] tuning: 40/100000 trials finished; best=no completed trial
+[mppi_rl] tuning: 50/100000 trials finished; best=no completed trial
 ```
