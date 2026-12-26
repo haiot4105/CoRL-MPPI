@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 13:27:12 MSK
+Updated: 2026-12-26 13:42:15 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,40 +22,40 @@ Diff-drive chunk: 1
 
 ### car-like mppi
 
-- Finished trials: 2
+- Finished trials: 4
 - Complete: 0
-- Pruned: 2
+- Pruned: 4
 - Failed: 0
-- Trials created: 66
+- Trials created: 68
 - Trials reporting steps: 64
-- Mean step: 8.31 / 45
-- Step range: 6 to 24
+- Mean step: 11.06 / 45
+- Step range: 8 to 29
 - Best completed value: none yet
 
 ### car-like mppi_rl
 
-- Finished trials: 5
+- Finished trials: 9
 - Complete: 0
-- Pruned: 5
+- Pruned: 9
 - Failed: 0
-- Trials created: 69
+- Trials created: 73
 - Trials reporting steps: 64
-- Mean step: 9.91 / 45
-- Step range: 5 to 28
+- Mean step: 12.80 / 45
+- Step range: 7 to 37
 - Best completed value: none yet
 
 ## Diff-drive
 
 ### diff-drive mppi
 
-- Finished trials: 3
+- Finished trials: 62
 - Complete: 0
-- Pruned: 3
+- Pruned: 62
 - Failed: 0
-- Trials created: 67
+- Trials created: 126
 - Trials reporting steps: 64
-- Mean step: 6.84 / 45
-- Step range: 6 to 11
+- Mean step: 9.22 / 45
+- Step range: 9 to 16
 - Best completed value: none yet
 
 ### diff-drive mppi_rl
@@ -108,12 +108,12 @@ Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-li
 ## Diff-drive console
 
 ```
-mppi_orca.yaml timeout 21600
-mppi_rl.yaml timeout 21600
-mppi_n_step.yaml timeout 21600
-2026-12-26 13:00:09 starting chunk 1 timeout 21600s
-Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-diff-drive-2026-12-26-10-00-10
-Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-diff-drive-2026-12-26-10-00-10
 Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-diff-drive-2026-12-26-10-00-10
 [mppi] tuning started
+[mppi] tuning: 10/100000 trials finished; best=no completed trial
+[mppi] tuning: 20/100000 trials finished; best=no completed trial
+[mppi] tuning: 30/100000 trials finished; best=no completed trial
+[mppi] tuning: 40/100000 trials finished; best=no completed trial
+[mppi] tuning: 50/100000 trials finished; best=no completed trial
+[mppi] tuning: 60/100000 trials finished; best=no completed trial
 ```
