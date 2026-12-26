@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 20:28:45 MSK
+Updated: 2026-12-26 20:43:48 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -60,15 +60,15 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_rl
 
-- Finished trials: 56
-- Complete: 0
-- Pruned: 56
+- Finished trials: 79
+- Complete: 3
+- Pruned: 76
 - Failed: 0
-- Trials created: 88
+- Trials created: 111
 - Trials reporting steps: 32
-- Mean step: 20.19 / 45
-- Step range: 9 to 43
-- Best completed value: none yet
+- Mean step: 24.25 / 45
+- Step range: 13 to 45
+- Best completed value: 3.32372
 
 ### diff-drive mppi_n_step
 
@@ -108,12 +108,12 @@ Diff-drive chunk: 1
 ## Diff-drive console
 
 ```
-[mppi] scenario 2/3: circle-layered-scenario-unc finished
-[mppi] scenario 3/3: corridor-diag-scenario-unc started
 [mppi] scenario 3/3: corridor-diag-scenario-unc finished
 [mppi] finished in 25102.8s; errors: 0
 [mppi_rl] tuning: 20/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 30/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 40/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 50/100000 trials finished; best=no completed trial
+[mppi_rl] tuning: 60/100000 trials finished; best=no completed trial
+[mppi_rl] tuning: 70/100000 trials finished; best=3.930348033725175
 ```
