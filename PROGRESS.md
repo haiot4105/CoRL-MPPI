@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-26 23:14:23 MSK
+Updated: 2026-12-26 23:29:26 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,26 +22,26 @@ Diff-drive chunk: 1
 
 ### car-like mppi
 
-- Finished trials: 447
+- Finished trials: 459
 - Complete: 6
-- Pruned: 441
+- Pruned: 453
 - Failed: 0
-- Trials created: 511
+- Trials created: 523
 - Trials reporting steps: 128
-- Mean step: 25.66 / 45
+- Mean step: 26.27 / 45
 - Step range: 7 to 45
 - Best completed value: 44454.3
 
 ### car-like mppi_rl
 
-- Finished trials: 461
+- Finished trials: 469
 - Complete: 21
-- Pruned: 440
+- Pruned: 448
 - Failed: 0
-- Trials created: 525
+- Trials created: 533
 - Trials reporting steps: 128
-- Mean step: 26.52 / 45
-- Step range: 6 to 45
+- Mean step: 27.54 / 45
+- Step range: 9 to 45
 - Best completed value: 6.58485
 
 ## Diff-drive
@@ -60,14 +60,14 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_rl
 
-- Finished trials: 161
+- Finished trials: 169
 - Complete: 4
-- Pruned: 157
+- Pruned: 165
 - Failed: 0
-- Trials created: 193
+- Trials created: 201
 - Trials reporting steps: 32
-- Mean step: 39.94 / 45
-- Step range: 35 to 45
+- Mean step: 40.28 / 45
+- Step range: 36 to 45
 - Best completed value: 3.32372
 
 ### diff-drive mppi_n_step
@@ -96,14 +96,14 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi_rl] tuning: 20/100000 trials finished; best=6.584846354684287
-[mppi] tuning: 20/100000 trials finished; best=44454.3440550314
 [mppi_rl] tuning: 30/100000 trials finished; best=6.584846354684287
 [mppi] tuning: 30/100000 trials finished; best=44454.3440550314
 [mppi] tuning: 40/100000 trials finished; best=44454.3440550314
 [mppi] tuning: 50/100000 trials finished; best=44454.3440550314
 [mppi_rl] tuning: 40/100000 trials finished; best=6.584846354684287
 [mppi] tuning: 60/100000 trials finished; best=44454.3440550314
+[mppi_rl] tuning: 50/100000 trials finished; best=6.584846354684287
+[mppi] tuning: 70/100000 trials finished; best=44454.3440550314
 ```
 
 ## Diff-drive console
