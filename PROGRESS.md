@@ -1,7 +1,7 @@
 # Tuning progress
 
-Updated: 2026-12-26 21:13:55 MSK
-Car-like status: running
+Updated: 2026-12-26 21:23:04 MSK
+Car-like status: between chunks or not running
 Diff-drive status: running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
@@ -60,13 +60,13 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_rl
 
-- Finished trials: 105
+- Finished trials: 113
 - Complete: 3
-- Pruned: 102
+- Pruned: 110
 - Failed: 0
-- Trials created: 137
+- Trials created: 145
 - Trials reporting steps: 32
-- Mean step: 32.84 / 45
+- Mean step: 34.69 / 45
 - Step range: 18 to 45
 - Best completed value: 3.32372
 
@@ -86,7 +86,8 @@ Diff-drive chunk: 1
 
 ### Car-like
 
-- none yet
+- `chunk-01-20261226-212304.tgz`
+- `latest.tgz`
 
 ### Diff-drive
 
@@ -95,20 +96,19 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi_rl] best trial #275: value=6.584846354684287; params={'ma_min_dist_weight': 734.6294466875731, 'ma_av_dist_weight': 13.963112567372931, 'ma_collision_weight': 259.70622356497296, 'goal_weight': 121.1361941339247, 'decreased_goal_multiplier': 0.01, 'terminal_weight': 433.5733576789496, 'jiggle_weight': 1.6109763360075435, 'velocity_weight': 334.3138298158023}
-[mppi_rl] tuning finished
-[mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-26-09-42-06/mppi_rl_config.xml
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
 [mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
 [mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc finished
+[mppi_rl] finished in 31252.3s; errors: 0
+Pipeline finished in 31257.6s; errors: 0
+2026-12-26 21:23:04 chunk 1 pipeline exit 0
+/home/skrynnik/experiments/car-like-tuning/progress-repo/archives/search2/chunk-01-20261226-212304.tgz
+size 421529
 ```
 
 ## Diff-drive console
 
 ```
-[mppi_rl] tuning: 30/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 40/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 50/100000 trials finished; best=no completed trial
 [mppi_rl] tuning: 60/100000 trials finished; best=no completed trial
@@ -116,4 +116,5 @@ Diff-drive chunk: 1
 [mppi_rl] tuning: 80/100000 trials finished; best=3.3237214141122347
 [mppi_rl] tuning: 90/100000 trials finished; best=3.3237214141122347
 [mppi_rl] tuning: 100/100000 trials finished; best=3.3237214141122347
+[mppi_rl] tuning: 110/100000 trials finished; best=3.3237214141122347
 ```
