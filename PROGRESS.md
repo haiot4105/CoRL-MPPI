@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 06:01:01 MSK
+Updated: 2026-12-27 06:16:04 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,26 +22,26 @@ Diff-drive chunk: 1
 
 ### car-like mppi
 
-- Finished trials: 726
+- Finished trials: 743
 - Complete: 10
-- Pruned: 716
+- Pruned: 733
 - Failed: 0
-- Trials created: 790
+- Trials created: 807
 - Trials reporting steps: 192
-- Mean step: 23.51 / 45
-- Step range: 4 to 45
+- Mean step: 24.42 / 45
+- Step range: 5 to 45
 - Best completed value: 22232.5
 
 ### car-like mppi_rl
 
-- Finished trials: 666
+- Finished trials: 679
 - Complete: 28
-- Pruned: 638
+- Pruned: 651
 - Failed: 0
-- Trials created: 730
+- Trials created: 743
 - Trials reporting steps: 192
-- Mean step: 27.00 / 45
-- Step range: 2 to 45
+- Mean step: 27.66 / 45
+- Step range: 3 to 45
 - Best completed value: 6.29526
 
 ## Diff-drive
@@ -72,13 +72,13 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_n_step
 
-- Finished trials: 599
+- Finished trials: 661
 - Complete: 13
-- Pruned: 586
+- Pruned: 648
 - Failed: 0
-- Trials created: 663
+- Trials created: 725
 - Trials reporting steps: 64
-- Mean step: 33.69 / 45
+- Mean step: 33.91 / 45
 - Step range: 17 to 45
 - Best completed value: 9.17989
 
@@ -97,25 +97,25 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-car_like_mppi_orca.yaml timeout 21600
-car_like_mppi_rl.yaml timeout 21600
-2026-12-27 05:43:32 starting chunk 3 timeout 21600s
 Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-27-02-43-32
 Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-car-like-2026-12-27-02-43-32
 Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-like-2026-12-27-02-43-32
 [mppi] tuning started
 [mppi_rl] tuning started
+[mppi_rl] tuning: 10/100000 trials finished; best=6.295255810339798
+[mppi_rl] tuning: 20/100000 trials finished; best=6.295255810339798
+[mppi] tuning: 10/100000 trials finished; best=22232.539266258107
 ```
 
 ## Diff-drive console
 
 ```
-[mppi_n_step] tuning: 520/100000 trials finished; best=9.179893942377328
-[mppi_n_step] tuning: 530/100000 trials finished; best=9.179893942377328
-[mppi_n_step] tuning: 540/100000 trials finished; best=9.179893942377328
-[mppi_n_step] tuning: 550/100000 trials finished; best=9.179893942377328
-[mppi_n_step] tuning: 560/100000 trials finished; best=9.179893942377328
-[mppi_n_step] tuning: 570/100000 trials finished; best=9.179893942377328
-[mppi_n_step] tuning: 580/100000 trials finished; best=9.179893942377328
 [mppi_n_step] tuning: 590/100000 trials finished; best=9.179893942377328
+[mppi_n_step] tuning: 600/100000 trials finished; best=9.179893942377328
+[mppi_n_step] tuning: 610/100000 trials finished; best=9.179893942377328
+[mppi_n_step] tuning: 620/100000 trials finished; best=9.179893942377328
+[mppi_n_step] tuning: 630/100000 trials finished; best=9.179893942377328
+[mppi_n_step] tuning: 640/100000 trials finished; best=9.179893942377328
+[mppi_n_step] tuning: 650/100000 trials finished; best=9.179893942377328
+[mppi_n_step] tuning: 660/100000 trials finished; best=9.179893942377328
 ```
