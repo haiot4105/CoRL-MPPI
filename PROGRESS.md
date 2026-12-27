@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 22:19:55 MSK
+Updated: 2026-12-27 22:34:59 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,26 +22,26 @@ Diff-drive chunk: 2
 
 ### car-like mppi
 
-- Finished trials: 1910
+- Finished trials: 1933
 - Complete: 17
-- Pruned: 1893
+- Pruned: 1916
 - Failed: 0
-- Trials created: 1974
+- Trials created: 1997
 - Trials reporting steps: 320
-- Mean step: 24.96 / 45
-- Step range: 2 to 45
+- Mean step: 25.46 / 45
+- Step range: 3 to 45
 - Best completed value: 10.5427
 
 ### car-like mppi_rl
 
-- Finished trials: 1094
+- Finished trials: 1101
 - Complete: 46
-- Pruned: 1048
+- Pruned: 1055
 - Failed: 0
-- Trials created: 1158
+- Trials created: 1165
 - Trials reporting steps: 320
-- Mean step: 32.67 / 45
-- Step range: 2 to 45
+- Mean step: 33.31 / 45
+- Step range: 4 to 45
 - Best completed value: 5.91668
 
 ## Diff-drive
@@ -60,15 +60,15 @@ Diff-drive chunk: 2
 
 ### diff-drive mppi_rl
 
-- Finished trials: 466
-- Complete: 32
-- Pruned: 434
+- Finished trials: 476
+- Complete: 37
+- Pruned: 439
 - Failed: 0
 - Trials created: 496
 - Trials reporting steps: 64
-- Mean step: 43.86 / 45
+- Mean step: 43.92 / 45
 - Step range: 36 to 45
-- Best completed value: 3.13507
+- Best completed value: 3.13209
 
 ### diff-drive mppi_n_step
 
@@ -100,20 +100,19 @@ Diff-drive chunk: 2
 ## Car-like console
 
 ```
-car_like_mppi_orca.yaml timeout 21600
-car_like_mppi_rl.yaml timeout 21600
 2026-12-27 22:10:26 starting chunk 5 timeout 21600s
 Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-27-19-10-26
 Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-car-like-2026-12-27-19-10-26
 Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-like-2026-12-27-19-10-26
 [mppi_rl] tuning started
 [mppi] tuning started
+[mppi] tuning: 10/100000 trials finished; best=10.542678023301546
+[mppi] tuning: 20/100000 trials finished; best=10.542678023301546
 ```
 
 ## Diff-drive console
 
 ```
-[mppi_rl] tuning: 140/100000 trials finished; best=3.143279398063525
 [mppi_rl] tuning: 150/100000 trials finished; best=3.143279398063525
 [mppi_rl] tuning: 160/100000 trials finished; best=3.143279398063525
 [mppi_rl] tuning: 170/100000 trials finished; best=3.143279398063525
@@ -121,4 +120,5 @@ Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-li
 [mppi_rl] tuning: 190/100000 trials finished; best=3.143279398063525
 [mppi_rl] tuning: 200/100000 trials finished; best=3.143279398063525
 [mppi_rl] tuning: 210/100000 trials finished; best=3.13506580621291
+[mppi_rl] tuning: 220/100000 trials finished; best=3.13506580621291
 ```
