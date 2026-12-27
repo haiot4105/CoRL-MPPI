@@ -1,13 +1,13 @@
 # Tuning progress
 
-Updated: 2026-12-27 09:44:52 MSK
+Updated: 2026-12-27 09:46:51 MSK
 Car-like status: running
-Diff-drive status: between chunks or not running
+Diff-drive status: running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
 Deadline: 2026-12-29 00:42:01 MSK
 Car-like chunk: 3
-Diff-drive chunk: 1
+Diff-drive chunk: 2
 
 ## Settings
 
@@ -28,19 +28,19 @@ Diff-drive chunk: 1
 - Failed: 0
 - Trials created: 1021
 - Trials reporting steps: 192
-- Mean step: 30.53 / 45
+- Mean step: 30.56 / 45
 - Step range: 14 to 45
 - Best completed value: 22232.4
 
 ### car-like mppi_rl
 
-- Finished trials: 786
+- Finished trials: 787
 - Complete: 33
-- Pruned: 753
+- Pruned: 754
 - Failed: 0
-- Trials created: 850
+- Trials created: 851
 - Trials reporting steps: 192
-- Mean step: 37.83 / 45
+- Mean step: 37.85 / 45
 - Step range: 13 to 45
 - Best completed value: 6.14848
 
@@ -52,10 +52,10 @@ Diff-drive chunk: 1
 - Complete: 8
 - Pruned: 523
 - Failed: 0
-- Trials created: 531
-- Trials reporting steps: 64
-- Mean step: 38.77 / 45
-- Step range: 23 to 45
+- Trials created: 595
+- Trials reporting steps: 128
+- Mean step: 20.08 / 45
+- Step range: 1 to 45
 - Best completed value: 5.04743
 
 ### diff-drive mppi_rl
@@ -98,7 +98,6 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi_rl] tuning: 100/100000 trials finished; best=6.148475051289788
 [mppi_rl] tuning: 110/100000 trials finished; best=6.148475051289788
 [mppi] tuning: 190/100000 trials finished; best=22232.418955262732
 [mppi] tuning: 200/100000 trials finished; best=22232.418955262732
@@ -106,17 +105,18 @@ Diff-drive chunk: 1
 [mppi] tuning: 210/100000 trials finished; best=22232.418955262732
 [mppi] tuning: 220/100000 trials finished; best=22232.418955262732
 [mppi] tuning: 230/100000 trials finished; best=22232.418955262732
+[mppi_rl] tuning: 130/100000 trials finished; best=6.148475051289788
 ```
 
 ## Diff-drive console
 
 ```
-[mppi_n_step] scenario 2/3: circle-layered-scenario-unc finished
-[mppi_n_step] scenario 3/3: corridor-diag-scenario-unc started
-[mppi_n_step] scenario 3/3: corridor-diag-scenario-unc finished
-[mppi_n_step] finished in 25978.7s; errors: 0
-Pipeline finished in 74681.8s; errors: 0
-2026-12-27 09:44:52 chunk 1 pipeline exit 0
-/home/skrynnik/experiments/car-like-tuning/progress-repo/archives/diff-drive-search2/chunk-01-20261227-094452.tgz
-size 1022244
+mppi_orca.yaml timeout 21600
+mppi_rl.yaml timeout 21600
+mppi_n_step.yaml timeout 21600
+2026-12-27 09:44:56 starting chunk 2 timeout 21600s
+Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-diff-drive-2026-12-27-06-44-56
+Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-diff-drive-2026-12-27-06-44-56
+Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-diff-drive-2026-12-27-06-44-56
+[mppi] tuning started
 ```
