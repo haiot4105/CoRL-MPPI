@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 13:47:45 MSK
+Updated: 2026-12-27 14:02:49 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,39 +22,39 @@ Diff-drive chunk: 2
 
 ### car-like mppi
 
-- Finished trials: 1173
+- Finished trials: 1194
 - Complete: 13
-- Pruned: 1160
+- Pruned: 1181
 - Failed: 0
-- Trials created: 1237
+- Trials created: 1258
 - Trials reporting steps: 256
-- Mean step: 24.45 / 45
-- Step range: 1 to 45
+- Mean step: 25.24 / 45
+- Step range: 2 to 45
 - Best completed value: 11.0495
 
 ### car-like mppi_rl
 
-- Finished trials: 895
+- Finished trials: 899
 - Complete: 40
-- Pruned: 855
+- Pruned: 859
 - Failed: 0
-- Trials created: 959
+- Trials created: 963
 - Trials reporting steps: 256
-- Mean step: 30.08 / 45
-- Step range: 1 to 45
+- Mean step: 30.97 / 45
+- Step range: 3 to 45
 - Best completed value: 5.93734
 
 ## Diff-drive
 
 ### diff-drive mppi
 
-- Finished trials: 863
-- Complete: 10
-- Pruned: 853
+- Finished trials: 886
+- Complete: 11
+- Pruned: 875
 - Failed: 0
-- Trials created: 927
+- Trials created: 950
 - Trials reporting steps: 128
-- Mean step: 40.20 / 45
+- Mean step: 40.28 / 45
 - Step range: 23 to 45
 - Best completed value: 5.04743
 
@@ -99,25 +99,25 @@ Diff-drive chunk: 2
 ## Car-like console
 
 ```
-car_like_mppi_orca.yaml timeout 21600
-car_like_mppi_rl.yaml timeout 21600
 2026-12-27 13:44:56 starting chunk 4 timeout 21600s
 Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-27-10-44-57
 Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-car-like-2026-12-27-10-44-57
 Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-like-2026-12-27-10-44-57
 [mppi] tuning started
 [mppi_rl] tuning started
+[mppi] tuning: 10/100000 trials finished; best=11.04946805871535
+[mppi] tuning: 20/100000 trials finished; best=11.04946805871535
 ```
 
 ## Diff-drive console
 
 ```
-[mppi] tuning: 260/100000 trials finished; best=5.047427530528181
-[mppi] tuning: 270/100000 trials finished; best=5.047427530528181
 [mppi] tuning: 280/100000 trials finished; best=5.047427530528181
 [mppi] tuning: 290/100000 trials finished; best=5.047427530528181
 [mppi] tuning: 300/100000 trials finished; best=5.047427530528181
 [mppi] tuning: 310/100000 trials finished; best=5.047427530528181
 [mppi] tuning: 320/100000 trials finished; best=5.047427530528181
 [mppi] tuning: 330/100000 trials finished; best=5.047427530528181
+[mppi] tuning: 340/100000 trials finished; best=5.047427530528181
+[mppi] tuning: 350/100000 trials finished; best=5.047427530528181
 ```
