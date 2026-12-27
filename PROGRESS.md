@@ -1,7 +1,7 @@
 # Tuning progress
 
-Updated: 2026-12-27 05:30:55 MSK
-Car-like status: running
+Updated: 2026-12-27 05:43:28 MSK
+Car-like status: between chunks or not running
 Diff-drive status: running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
@@ -72,13 +72,13 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_n_step
 
-- Finished trials: 459
+- Finished trials: 495
 - Complete: 12
-- Pruned: 447
+- Pruned: 483
 - Failed: 0
-- Trials created: 523
+- Trials created: 559
 - Trials reporting steps: 64
-- Mean step: 32.91 / 45
+- Mean step: 33.34 / 45
 - Step range: 17 to 45
 - Best completed value: 44450.5
 
@@ -87,6 +87,7 @@ Diff-drive chunk: 1
 ### Car-like
 
 - `chunk-01-20261226-212304.tgz`
+- `chunk-02-20261227-054328.tgz`
 - `latest.tgz`
 
 ### Diff-drive
@@ -96,25 +97,25 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi] finished in 26137.0s; errors: 0
-[mppi_rl] tuning: 230/100000 trials finished; best=6.295255810339798
-[mppi_rl] best trial #457: value=6.295255810339798; params={'ma_min_dist_weight': 255.576243527245, 'ma_av_dist_weight': 1.6560776662206913, 'ma_collision_weight': 46.062855521415344, 'goal_weight': 316.1078507683072, 'decreased_goal_multiplier': 0.001, 'terminal_weight': 159.09701368373848, 'jiggle_weight': 37.5136140640573, 'velocity_weight': 233.15840767173734}
-[mppi_rl] tuning finished
-[mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-26-18-23-08/mppi_rl_config.xml
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
+[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc finished
+[mppi_rl] finished in 30013.4s; errors: 0
+Pipeline finished in 30020.2s; errors: 0
+2026-12-27 05:43:28 chunk 2 pipeline exit 0
+/home/skrynnik/experiments/car-like-tuning/progress-repo/archives/search2/chunk-02-20261227-054328.tgz
+size 744066
 ```
 
 ## Diff-drive console
 
 ```
-[mppi_n_step] tuning: 380/100000 trials finished; best=44450.509224452486
-[mppi_n_step] tuning: 390/100000 trials finished; best=44450.509224452486
-[mppi_n_step] tuning: 400/100000 trials finished; best=44450.509224452486
-[mppi_n_step] tuning: 410/100000 trials finished; best=44450.509224452486
 [mppi_n_step] tuning: 420/100000 trials finished; best=44450.509224452486
 [mppi_n_step] tuning: 430/100000 trials finished; best=44450.509224452486
 [mppi_n_step] tuning: 440/100000 trials finished; best=44450.509224452486
 [mppi_n_step] tuning: 450/100000 trials finished; best=44450.509224452486
+[mppi_n_step] tuning: 460/100000 trials finished; best=44450.509224452486
+[mppi_n_step] tuning: 470/100000 trials finished; best=44450.509224452486
+[mppi_n_step] tuning: 480/100000 trials finished; best=44450.509224452486
+[mppi_n_step] tuning: 490/100000 trials finished; best=44450.509224452486
 ```
