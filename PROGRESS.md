@@ -1,12 +1,12 @@
 # Tuning progress
 
-Updated: 2026-12-27 22:10:22 MSK
-Car-like status: between chunks or not running
+Updated: 2026-12-27 22:19:55 MSK
+Car-like status: running
 Diff-drive status: running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
 Deadline: 2026-12-29 00:42:01 MSK
-Car-like chunk: 4
+Car-like chunk: 5
 Diff-drive chunk: 2
 
 ## Settings
@@ -22,14 +22,14 @@ Diff-drive chunk: 2
 
 ### car-like mppi
 
-- Finished trials: 1904
+- Finished trials: 1910
 - Complete: 17
-- Pruned: 1887
+- Pruned: 1893
 - Failed: 0
-- Trials created: 1904
-- Trials reporting steps: 256
-- Mean step: 30.55 / 45
-- Step range: 11 to 45
+- Trials created: 1974
+- Trials reporting steps: 320
+- Mean step: 24.96 / 45
+- Step range: 2 to 45
 - Best completed value: 10.5427
 
 ### car-like mppi_rl
@@ -38,10 +38,10 @@ Diff-drive chunk: 2
 - Complete: 46
 - Pruned: 1048
 - Failed: 0
-- Trials created: 1094
-- Trials reporting steps: 256
-- Mean step: 40.30 / 45
-- Step range: 15 to 45
+- Trials created: 1158
+- Trials reporting steps: 320
+- Mean step: 32.67 / 45
+- Step range: 2 to 45
 - Best completed value: 5.91668
 
 ## Diff-drive
@@ -60,11 +60,11 @@ Diff-drive chunk: 2
 
 ### diff-drive mppi_rl
 
-- Finished trials: 463
+- Finished trials: 466
 - Complete: 32
-- Pruned: 431
+- Pruned: 434
 - Failed: 0
-- Trials created: 495
+- Trials created: 496
 - Trials reporting steps: 64
 - Mean step: 43.86 / 45
 - Step range: 36 to 45
@@ -100,14 +100,14 @@ Diff-drive chunk: 2
 ## Car-like console
 
 ```
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
-[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
-[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc finished
-[mppi_rl] finished in 30318.8s; errors: 0
-Pipeline finished in 30324.5s; errors: 0
-2026-12-27 22:10:21 chunk 4 pipeline exit 0
-/home/skrynnik/experiments/car-like-tuning/progress-repo/archives/search2/chunk-04-20261227-221021.tgz
-size 1568446
+car_like_mppi_orca.yaml timeout 21600
+car_like_mppi_rl.yaml timeout 21600
+2026-12-27 22:10:26 starting chunk 5 timeout 21600s
+Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-27-19-10-26
+Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-car-like-2026-12-27-19-10-26
+Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-car-like-2026-12-27-19-10-26
+[mppi_rl] tuning started
+[mppi] tuning started
 ```
 
 ## Diff-drive console
