@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 18:03:48 MSK
+Updated: 2026-12-27 18:18:52 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,25 +22,25 @@ Diff-drive chunk: 2
 
 ### car-like mppi
 
-- Finished trials: 1673
+- Finished trials: 1692
 - Complete: 14
-- Pruned: 1659
+- Pruned: 1678
 - Failed: 0
-- Trials created: 1737
+- Trials created: 1756
 - Trials reporting steps: 256
-- Mean step: 29.04 / 45
+- Mean step: 29.16 / 45
 - Step range: 6 to 45
 - Best completed value: 10.755
 
 ### car-like mppi_rl
 
-- Finished trials: 992
+- Finished trials: 1001
 - Complete: 44
-- Pruned: 948
+- Pruned: 957
 - Failed: 0
-- Trials created: 1056
+- Trials created: 1065
 - Trials reporting steps: 256
-- Mean step: 39.09 / 45
+- Mean step: 39.27 / 45
 - Step range: 15 to 45
 - Best completed value: 5.91668
 
@@ -60,15 +60,15 @@ Diff-drive chunk: 2
 
 ### diff-drive mppi_rl
 
-- Finished trials: 290
-- Complete: 11
-- Pruned: 279
+- Finished trials: 310
+- Complete: 13
+- Pruned: 297
 - Failed: 0
-- Trials created: 322
+- Trials created: 342
 - Trials reporting steps: 64
-- Mean step: 42.94 / 45
+- Mean step: 43.28 / 45
 - Step range: 36 to 45
-- Best completed value: 3.30219
+- Best completed value: 3.19861
 
 ### diff-drive mppi_n_step
 
@@ -99,25 +99,25 @@ Diff-drive chunk: 2
 ## Car-like console
 
 ```
-[mppi_rl] tuning: 80/100000 trials finished; best=5.937336768497184
-[mppi] tuning: 450/100000 trials finished; best=10.755002627665485
 [mppi_rl] tuning: 90/100000 trials finished; best=5.916680669864517
 [mppi] tuning: 460/100000 trials finished; best=10.755002627665485
 [mppi] tuning: 470/100000 trials finished; best=10.755002627665485
 [mppi] tuning: 480/100000 trials finished; best=10.755002627665485
 [mppi] tuning: 490/100000 trials finished; best=10.755002627665485
 [mppi] tuning: 500/100000 trials finished; best=10.755002627665485
+[mppi_rl] tuning: 100/100000 trials finished; best=5.916680669864517
+[mppi] tuning: 510/100000 trials finished; best=10.755002627665485
 ```
 
 ## Diff-drive console
 
 ```
-[mppi] scenario 2/3: circle-layered-scenario-unc finished
-[mppi] scenario 3/3: corridor-diag-scenario-unc started
 [mppi] scenario 3/3: corridor-diag-scenario-unc finished
 [mppi] finished in 24687.6s; errors: 0
 [mppi_rl] tuning: 10/100000 trials finished; best=3.3021867588386757
 [mppi_rl] tuning: 20/100000 trials finished; best=3.3021867588386757
 [mppi_rl] tuning: 30/100000 trials finished; best=3.3021867588386757
 [mppi_rl] tuning: 40/100000 trials finished; best=3.3021867588386757
+[mppi_rl] tuning: 50/100000 trials finished; best=3.3021867588386757
+[mppi_rl] tuning: 60/100000 trials finished; best=3.19861488884796
 ```
