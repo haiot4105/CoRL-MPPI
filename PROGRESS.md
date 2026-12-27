@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 08:16:31 MSK
+Updated: 2026-12-27 08:31:34 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,25 +22,25 @@ Diff-drive chunk: 1
 
 ### car-like mppi
 
-- Finished trials: 842
+- Finished trials: 860
 - Complete: 10
-- Pruned: 832
+- Pruned: 850
 - Failed: 0
-- Trials created: 906
+- Trials created: 924
 - Trials reporting steps: 192
-- Mean step: 29.17 / 45
+- Mean step: 29.42 / 45
 - Step range: 6 to 45
 - Best completed value: 22232.5
 
 ### car-like mppi_rl
 
-- Finished trials: 722
+- Finished trials: 731
 - Complete: 28
-- Pruned: 694
+- Pruned: 703
 - Failed: 0
-- Trials created: 786
+- Trials created: 795
 - Trials reporting steps: 192
-- Mean step: 34.15 / 45
+- Mean step: 34.88 / 45
 - Step range: 9 to 45
 - Best completed value: 6.29526
 
@@ -72,13 +72,13 @@ Diff-drive chunk: 1
 
 ### diff-drive mppi_n_step
 
-- Finished trials: 1126
+- Finished trials: 1183
 - Complete: 14
-- Pruned: 1112
+- Pruned: 1169
 - Failed: 0
-- Trials created: 1190
+- Trials created: 1247
 - Trials reporting steps: 64
-- Mean step: 36.33 / 45
+- Mean step: 36.58 / 45
 - Step range: 18 to 45
 - Best completed value: 6.13087
 
@@ -97,25 +97,25 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi] tuning: 60/100000 trials finished; best=22232.539266258107
-[mppi] tuning: 70/100000 trials finished; best=22232.539266258107
-[mppi_rl] tuning: 50/100000 trials finished; best=6.295255810339798
 [mppi] tuning: 80/100000 trials finished; best=22232.539266258107
 [mppi_rl] tuning: 60/100000 trials finished; best=6.295255810339798
 [mppi] tuning: 90/100000 trials finished; best=22232.539266258107
 [mppi] tuning: 100/100000 trials finished; best=22232.539266258107
 [mppi] tuning: 110/100000 trials finished; best=22232.539266258107
+[mppi] tuning: 120/100000 trials finished; best=22232.539266258107
+[mppi_rl] tuning: 70/100000 trials finished; best=6.295255810339798
+[mppi] tuning: 130/100000 trials finished; best=22232.539266258107
 ```
 
 ## Diff-drive console
 
 ```
-[mppi_n_step] tuning: 1050/100000 trials finished; best=6.1308718228317165
-[mppi_n_step] tuning: 1060/100000 trials finished; best=6.1308718228317165
-[mppi_n_step] tuning: 1070/100000 trials finished; best=6.1308718228317165
-[mppi_n_step] tuning: 1080/100000 trials finished; best=6.1308718228317165
-[mppi_n_step] tuning: 1090/100000 trials finished; best=6.1308718228317165
-[mppi_n_step] tuning: 1100/100000 trials finished; best=6.1308718228317165
 [mppi_n_step] tuning: 1110/100000 trials finished; best=6.1308718228317165
 [mppi_n_step] tuning: 1120/100000 trials finished; best=6.1308718228317165
+[mppi_n_step] tuning: 1130/100000 trials finished; best=6.1308718228317165
+[mppi_n_step] tuning: 1140/100000 trials finished; best=6.1308718228317165
+[mppi_n_step] tuning: 1150/100000 trials finished; best=6.1308718228317165
+[mppi_n_step] tuning: 1160/100000 trials finished; best=6.1308718228317165
+[mppi_n_step] tuning: 1170/100000 trials finished; best=6.1308718228317165
+[mppi_n_step] tuning: 1180/100000 trials finished; best=6.1308718228317165
 ```
