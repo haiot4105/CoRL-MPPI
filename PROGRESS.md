@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 20:49:33 MSK
+Updated: 2026-12-27 21:04:36 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -34,13 +34,13 @@ Diff-drive chunk: 2
 
 ### car-like mppi_rl
 
-- Finished trials: 1071
-- Complete: 45
-- Pruned: 1026
+- Finished trials: 1088
+- Complete: 46
+- Pruned: 1042
 - Failed: 0
 - Trials created: 1094
 - Trials reporting steps: 256
-- Mean step: 40.17 / 45
+- Mean step: 40.29 / 45
 - Step range: 15 to 45
 - Best completed value: 5.91668
 
@@ -60,13 +60,13 @@ Diff-drive chunk: 2
 
 ### diff-drive mppi_rl
 
-- Finished trials: 389
-- Complete: 18
-- Pruned: 371
+- Finished trials: 408
+- Complete: 19
+- Pruned: 389
 - Failed: 0
-- Trials created: 421
+- Trials created: 440
 - Trials reporting steps: 64
-- Mean step: 43.66 / 45
+- Mean step: 43.69 / 45
 - Step range: 36 to 45
 - Best completed value: 3.14328
 
@@ -99,25 +99,25 @@ Diff-drive chunk: 2
 ## Car-like console
 
 ```
-[mppi] best trial #1874: value=10.542678023301546; params={'ma_min_dist_weight': 508.623735844765, 'ma_av_dist_weight': 26.64401194283479, 'ma_collision_weight': 1017.1423051962684, 'goal_weight': 3.8434291170916994, 'decreased_goal_multiplier': 1.0, 'terminal_weight': 520.1190145608183, 'jiggle_weight': 75.77922159612548, 'velocity_weight': 319.294030358881}
-[mppi] tuning finished
-[mppi] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-27-10-44-57/mppi_config.xml
-[mppi] scenario 1/3: circle-car-like-scenario-unc started
-[mppi_rl] tuning: 160/100000 trials finished; best=5.916680669864517
-[mppi] scenario 1/3: circle-car-like-scenario-unc finished
 [mppi] scenario 2/3: circle-layered-car-like-scenario-unc started
 [mppi_rl] tuning: 170/100000 trials finished; best=5.916680669864517
+[mppi] scenario 2/3: circle-layered-car-like-scenario-unc finished
+[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc started
+[mppi_rl] tuning: 180/100000 trials finished; best=5.916680669864517
+[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc finished
+[mppi] finished in 25969.0s; errors: 0
+[mppi_rl] tuning: 190/100000 trials finished; best=5.916680669864517
 ```
 
 ## Diff-drive console
 
 ```
-[mppi_rl] tuning: 70/100000 trials finished; best=3.19861488884796
-[mppi_rl] tuning: 80/100000 trials finished; best=3.19861488884796
 [mppi_rl] tuning: 90/100000 trials finished; best=3.19861488884796
 [mppi_rl] tuning: 100/100000 trials finished; best=3.19861488884796
 [mppi_rl] tuning: 110/100000 trials finished; best=3.19861488884796
 [mppi_rl] tuning: 120/100000 trials finished; best=3.143279398063525
 [mppi_rl] tuning: 130/100000 trials finished; best=3.143279398063525
 [mppi_rl] tuning: 140/100000 trials finished; best=3.143279398063525
+[mppi_rl] tuning: 150/100000 trials finished; best=3.143279398063525
+[mppi_rl] tuning: 160/100000 trials finished; best=3.143279398063525
 ```
