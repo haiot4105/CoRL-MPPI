@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 09:16:44 MSK
+Updated: 2026-12-27 09:31:48 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,25 +22,25 @@ Diff-drive chunk: 1
 
 ### car-like mppi
 
-- Finished trials: 916
+- Finished trials: 938
 - Complete: 11
-- Pruned: 905
+- Pruned: 927
 - Failed: 0
-- Trials created: 980
+- Trials created: 1002
 - Trials reporting steps: 192
-- Mean step: 30.07 / 45
-- Step range: 9 to 45
+- Mean step: 30.32 / 45
+- Step range: 11 to 45
 - Best completed value: 22232.4
 
 ### car-like mppi_rl
 
-- Finished trials: 770
-- Complete: 32
-- Pruned: 738
+- Finished trials: 781
+- Complete: 33
+- Pruned: 748
 - Failed: 0
-- Trials created: 834
+- Trials created: 845
 - Trials reporting steps: 192
-- Mean step: 37.18 / 45
+- Mean step: 37.54 / 45
 - Step range: 9 to 45
 - Best completed value: 6.14848
 
@@ -97,14 +97,14 @@ Diff-drive chunk: 1
 ## Car-like console
 
 ```
-[mppi_rl] tuning: 80/100000 trials finished; best=6.295255810339798
-[mppi] tuning: 160/100000 trials finished; best=22232.539266258107
-[mppi] tuning: 170/100000 trials finished; best=22232.539266258107
 [mppi_rl] tuning: 90/100000 trials finished; best=6.295255810339798
 [mppi] tuning: 180/100000 trials finished; best=22232.539266258107
 [mppi_rl] tuning: 100/100000 trials finished; best=6.148475051289788
 [mppi_rl] tuning: 110/100000 trials finished; best=6.148475051289788
 [mppi] tuning: 190/100000 trials finished; best=22232.418955262732
+[mppi] tuning: 200/100000 trials finished; best=22232.418955262732
+[mppi_rl] tuning: 120/100000 trials finished; best=6.148475051289788
+[mppi] tuning: 210/100000 trials finished; best=22232.418955262732
 ```
 
 ## Diff-drive console
