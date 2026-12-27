@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-27 18:33:56 MSK
+Updated: 2026-12-27 18:49:00 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,25 +22,25 @@ Diff-drive chunk: 2
 
 ### car-like mppi
 
-- Finished trials: 1718
+- Finished trials: 1744
 - Complete: 14
-- Pruned: 1704
+- Pruned: 1730
 - Failed: 0
-- Trials created: 1782
+- Trials created: 1808
 - Trials reporting steps: 256
-- Mean step: 29.32 / 45
-- Step range: 8 to 45
+- Mean step: 29.47 / 45
+- Step range: 9 to 45
 - Best completed value: 10.755
 
 ### car-like mppi_rl
 
-- Finished trials: 1005
+- Finished trials: 1011
 - Complete: 44
-- Pruned: 961
+- Pruned: 967
 - Failed: 0
-- Trials created: 1069
+- Trials created: 1075
 - Trials reporting steps: 256
-- Mean step: 39.44 / 45
+- Mean step: 39.55 / 45
 - Step range: 15 to 45
 - Best completed value: 5.91668
 
@@ -60,11 +60,11 @@ Diff-drive chunk: 2
 
 ### diff-drive mppi_rl
 
-- Finished trials: 314
+- Finished trials: 319
 - Complete: 14
-- Pruned: 300
+- Pruned: 305
 - Failed: 0
-- Trials created: 346
+- Trials created: 351
 - Trials reporting steps: 64
 - Mean step: 43.30 / 45
 - Step range: 36 to 45
@@ -99,20 +99,19 @@ Diff-drive chunk: 2
 ## Car-like console
 
 ```
-[mppi] tuning: 490/100000 trials finished; best=10.755002627665485
-[mppi] tuning: 500/100000 trials finished; best=10.755002627665485
-[mppi_rl] tuning: 100/100000 trials finished; best=5.916680669864517
 [mppi] tuning: 510/100000 trials finished; best=10.755002627665485
 [mppi] tuning: 520/100000 trials finished; best=10.755002627665485
 [mppi] tuning: 530/100000 trials finished; best=10.755002627665485
 [mppi] tuning: 540/100000 trials finished; best=10.755002627665485
 [mppi_rl] tuning: 110/100000 trials finished; best=5.916680669864517
+[mppi] tuning: 550/100000 trials finished; best=10.755002627665485
+[mppi] tuning: 560/100000 trials finished; best=10.755002627665485
+[mppi] tuning: 570/100000 trials finished; best=10.755002627665485
 ```
 
 ## Diff-drive console
 
 ```
-[mppi] scenario 3/3: corridor-diag-scenario-unc finished
 [mppi] finished in 24687.6s; errors: 0
 [mppi_rl] tuning: 10/100000 trials finished; best=3.3021867588386757
 [mppi_rl] tuning: 20/100000 trials finished; best=3.3021867588386757
@@ -120,4 +119,5 @@ Diff-drive chunk: 2
 [mppi_rl] tuning: 40/100000 trials finished; best=3.3021867588386757
 [mppi_rl] tuning: 50/100000 trials finished; best=3.3021867588386757
 [mppi_rl] tuning: 60/100000 trials finished; best=3.19861488884796
+[mppi_rl] tuning: 70/100000 trials finished; best=3.19861488884796
 ```
