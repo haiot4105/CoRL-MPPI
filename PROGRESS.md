@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-28 16:18:16 MSK
+Updated: 2026-12-28 16:24:44 MSK
 Car-like status: finished, exit code 143
 Diff-drive status: running
 Host: selectel
@@ -60,11 +60,11 @@ Diff-drive chunk: 3
 
 ### diff-drive mppi_rl
 
-- Finished trials: 625
+- Finished trials: 630
 - Complete: 67
-- Pruned: 558
+- Pruned: 563
 - Failed: 0
-- Trials created: 657
+- Trials created: 662
 - Trials reporting steps: 96
 - Mean step: 44.16 / 45
 - Step range: 36 to 45
@@ -117,7 +117,6 @@ Diff-drive chunk: 3
 ## Diff-drive console
 
 ```
-[mppi_rl] tuning: 50/100000 trials finished; best=3.064999530189088
 [mppi_rl] tuning: 60/100000 trials finished; best=3.064999530189088
 [mppi_rl] tuning: 70/100000 trials finished; best=3.064999530189088
 [mppi_rl] tuning: 80/100000 trials finished; best=3.064999530189088
@@ -125,4 +124,5 @@ Diff-drive chunk: 3
 [mppi_rl] tuning: 100/100000 trials finished; best=3.037240507577928
 [mppi_rl] tuning: 110/100000 trials finished; best=3.037240507577928
 [mppi_rl] tuning: 120/100000 trials finished; best=3.037240507577928
+[mppi_rl] tuning: 130/100000 trials finished; best=3.0218164260668994
 ```
