@@ -1,8 +1,8 @@
 # Tuning progress
 
-Updated: 2026-12-28 16:24:47 MSK
+Updated: 2026-12-29 02:12:50 MSK
 Car-like status: finished, exit code 143
-Diff-drive status: running
+Diff-drive status: between chunks or not running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
 Deadline: 2026-12-29 00:42:01 MSK
@@ -60,27 +60,27 @@ Diff-drive chunk: 3
 
 ### diff-drive mppi_rl
 
-- Finished trials: 630
-- Complete: 67
-- Pruned: 563
+- Finished trials: 765
+- Complete: 110
+- Pruned: 655
 - Failed: 0
-- Trials created: 662
+- Trials created: 765
 - Trials reporting steps: 96
-- Mean step: 44.16 / 45
+- Mean step: 44.29 / 45
 - Step range: 36 to 45
-- Best completed value: 3.02182
+- Best completed value: 3.01151
 
 ### diff-drive mppi_n_step
 
-- Finished trials: 2422
-- Complete: 21
-- Pruned: 2401
+- Finished trials: 3967
+- Complete: 24
+- Pruned: 3943
 - Failed: 0
-- Trials created: 2422
-- Trials reporting steps: 128
-- Mean step: 36.56 / 45
-- Step range: 18 to 45
-- Best completed value: 5.62755
+- Trials created: 3967
+- Trials reporting steps: 192
+- Mean step: 36.33 / 45
+- Step range: 15 to 45
+- Best completed value: 5.57566
 
 ## Result archives
 
@@ -99,6 +99,7 @@ Diff-drive chunk: 3
 
 - `chunk-01-20261227-094452.tgz`
 - `chunk-02-20261228-060818.tgz`
+- `chunk-03-20261229-021249.tgz`
 - `latest.tgz`
 
 ## Car-like console
@@ -117,12 +118,12 @@ Diff-drive chunk: 3
 ## Diff-drive console
 
 ```
-[mppi_rl] tuning: 60/100000 trials finished; best=3.064999530189088
-[mppi_rl] tuning: 70/100000 trials finished; best=3.064999530189088
-[mppi_rl] tuning: 80/100000 trials finished; best=3.064999530189088
-[mppi_rl] tuning: 90/100000 trials finished; best=3.037240507577928
-[mppi_rl] tuning: 100/100000 trials finished; best=3.037240507577928
-[mppi_rl] tuning: 110/100000 trials finished; best=3.037240507577928
-[mppi_rl] tuning: 120/100000 trials finished; best=3.037240507577928
-[mppi_rl] tuning: 130/100000 trials finished; best=3.0218164260668994
+[mppi_n_step] scenario 2/3: circle-layered-scenario-unc finished
+[mppi_n_step] scenario 3/3: corridor-diag-scenario-unc started
+[mppi_n_step] scenario 3/3: corridor-diag-scenario-unc finished
+[mppi_n_step] finished in 25797.8s; errors: 0
+Pipeline finished in 72264.8s; errors: 0
+2026-12-29 02:12:49 chunk 3 pipeline exit 0
+/home/skrynnik/experiments/car-like-tuning/progress-repo/archives/diff-drive-search2/chunk-03-20261229-021249.tgz
+size 3452120
 ```
