@@ -1,7 +1,7 @@
 # Tuning progress
 
-Updated: 2026-12-28 16:09:39 MSK
-Car-like status: running
+Updated: 2026-12-28 16:18:16 MSK
+Car-like status: finished, exit code 143
 Diff-drive status: running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
@@ -22,26 +22,26 @@ Diff-drive chunk: 3
 
 ### car-like mppi
 
-- Finished trials: 3819
+- Finished trials: 3839
 - Complete: 17
-- Pruned: 3802
+- Pruned: 3822
 - Failed: 0
-- Trials created: 3883
+- Trials created: 3903
 - Trials reporting steps: 448
-- Mean step: 25.23 / 45
+- Mean step: 25.33 / 45
 - Step range: 5 to 45
 - Best completed value: 10.5427
 
 ### car-like mppi_rl
 
-- Finished trials: 1539
+- Finished trials: 1544
 - Complete: 63
-- Pruned: 1476
+- Pruned: 1481
 - Failed: 0
-- Trials created: 1603
+- Trials created: 1608
 - Trials reporting steps: 448
-- Mean step: 37.30 / 45
-- Step range: 6 to 45
+- Mean step: 37.51 / 45
+- Step range: 7 to 45
 - Best completed value: 5.86998
 
 ## Diff-drive
@@ -60,15 +60,15 @@ Diff-drive chunk: 3
 
 ### diff-drive mppi_rl
 
-- Finished trials: 618
-- Complete: 64
-- Pruned: 554
+- Finished trials: 625
+- Complete: 67
+- Pruned: 558
 - Failed: 0
-- Trials created: 650
+- Trials created: 657
 - Trials reporting steps: 96
-- Mean step: 44.14 / 45
+- Mean step: 44.16 / 45
 - Step range: 36 to 45
-- Best completed value: 3.03724
+- Best completed value: 3.02182
 
 ### diff-drive mppi_n_step
 
@@ -92,6 +92,7 @@ Diff-drive chunk: 3
 - `chunk-04-20261227-221021.tgz`
 - `chunk-05-20261228-063354.tgz`
 - `chunk-06-20261228-145522.tgz`
+- `chunk-07-20261228-161815.tgz`
 - `latest.tgz`
 
 ### Diff-drive
@@ -103,14 +104,14 @@ Diff-drive chunk: 3
 ## Car-like console
 
 ```
-[mppi] tuning: 110/100000 trials finished; best=10.542678023301546
-[mppi] tuning: 120/100000 trials finished; best=10.542678023301546
-[mppi] tuning: 130/100000 trials finished; best=10.542678023301546
-[mppi_rl] tuning: 20/100000 trials finished; best=5.869980879836595
 [mppi] tuning: 140/100000 trials finished; best=10.542678023301546
 [mppi] tuning: 150/100000 trials finished; best=10.542678023301546
 [mppi] tuning: 160/100000 trials finished; best=10.542678023301546
 [mppi] tuning: 170/100000 trials finished; best=10.542678023301546
+[mppi_rl] tuning: 30/100000 trials finished; best=5.869980879836595
+[mppi] tuning: 180/100000 trials finished; best=10.542678023301546
+[mppi] tuning: 190/100000 trials finished; best=10.542678023301546
+2026-12-28 16:18:04 chunk 7 pipeline exit 143
 ```
 
 ## Diff-drive console
