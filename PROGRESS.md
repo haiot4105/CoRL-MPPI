@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-28 12:53:45 MSK
+Updated: 2026-12-28 13:08:50 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -22,25 +22,25 @@ Diff-drive chunk: 3
 
 ### car-like mppi
 
-- Finished trials: 3633
+- Finished trials: 3646
 - Complete: 17
-- Pruned: 3616
+- Pruned: 3629
 - Failed: 0
 - Trials created: 3649
 - Trials reporting steps: 384
-- Mean step: 27.66 / 45
+- Mean step: 27.91 / 45
 - Step range: 6 to 45
 - Best completed value: 10.5427
 
 ### car-like mppi_rl
 
-- Finished trials: 1457
+- Finished trials: 1463
 - Complete: 59
-- Pruned: 1398
+- Pruned: 1404
 - Failed: 0
 - Trials created: 1512
 - Trials reporting steps: 384
-- Mean step: 40.66 / 45
+- Mean step: 40.71 / 45
 - Step range: 15 to 45
 - Best completed value: 5.91236
 
@@ -66,8 +66,8 @@ Diff-drive chunk: 3
 - Failed: 0
 - Trials created: 528
 - Trials reporting steps: 96
-- Mean step: 34.03 / 45
-- Step range: 11 to 45
+- Mean step: 38.07 / 45
+- Step range: 22 to 45
 - Best completed value: 3.08024
 
 ### diff-drive mppi_n_step
@@ -102,25 +102,25 @@ Diff-drive chunk: 3
 ## Car-like console
 
 ```
-[mppi] tuning: 830/100000 trials finished; best=10.542678023301546
-[mppi] tuning: 840/100000 trials finished; best=10.542678023301546
-[mppi] tuning: 850/100000 trials finished; best=10.542678023301546
 [mppi] tuning: 860/100000 trials finished; best=10.542678023301546
 [mppi_rl] tuning: 140/100000 trials finished; best=5.912361153082854
 [mppi] tuning: 870/100000 trials finished; best=10.542678023301546
 [mppi] tuning: 880/100000 trials finished; best=10.542678023301546
 [mppi] tuning: 890/100000 trials finished; best=10.542678023301546
+[mppi] tuning: 900/100000 trials finished; best=10.542678023301546
+[mppi_rl] tuning: 150/100000 trials finished; best=5.912361153082854
+[mppi] tuning: 910/100000 trials finished; best=10.542678023301546
 ```
 
 ## Diff-drive console
 
 ```
-[mppi] tuning finished
-[mppi] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-diff-drive-2026-12-28-03-08-24/mppi_config.xml
 [mppi] scenario 1/3: circle-scenario-unc started
 [mppi_rl] tuning started
 [mppi] scenario 1/3: circle-scenario-unc finished
 [mppi] scenario 2/3: circle-layered-scenario-unc started
 [mppi] scenario 2/3: circle-layered-scenario-unc finished
 [mppi] scenario 3/3: corridor-diag-scenario-unc started
+[mppi] scenario 3/3: corridor-diag-scenario-unc finished
+[mppi] finished in 24454.9s; errors: 0
 ```
