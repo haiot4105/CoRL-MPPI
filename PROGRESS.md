@@ -1,7 +1,7 @@
 # Tuning progress
 
-Updated: 2026-12-28 06:22:02 MSK
-Car-like status: running
+Updated: 2026-12-28 06:33:55 MSK
+Car-like status: between chunks or not running
 Diff-drive status: running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
@@ -48,14 +48,14 @@ Diff-drive chunk: 3
 
 ### diff-drive mppi
 
-- Finished trials: 1131
+- Finished trials: 1163
 - Complete: 14
-- Pruned: 1117
+- Pruned: 1149
 - Failed: 0
-- Trials created: 1195
+- Trials created: 1227
 - Trials reporting steps: 192
-- Mean step: 29.27 / 45
-- Step range: 4 to 45
+- Mean step: 30.71 / 45
+- Step range: 5 to 45
 - Best completed value: 5.04217
 
 ### diff-drive mppi_rl
@@ -90,6 +90,7 @@ Diff-drive chunk: 3
 - `chunk-02-20261227-054328.tgz`
 - `chunk-03-20261227-134451.tgz`
 - `chunk-04-20261227-221021.tgz`
+- `chunk-05-20261228-063354.tgz`
 - `latest.tgz`
 
 ### Diff-drive
@@ -101,25 +102,25 @@ Diff-drive chunk: 3
 ## Car-like console
 
 ```
-[mppi_rl] best trial #1269: value=5.912361153082854; params={'ma_min_dist_weight': 373.2108503880093, 'ma_av_dist_weight': 1.1199790964188778, 'ma_collision_weight': 205.7980619218361, 'goal_weight': 698.8840520396135, 'decreased_goal_multiplier': 0.001, 'terminal_weight': 91.44113314722063, 'jiggle_weight': 20.759813681623772, 'velocity_weight': 322.620357793418}
-[mppi_rl] tuning finished
-[mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-27-19-10-26/mppi_rl_config.xml
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
 [mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
 [mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc finished
+[mppi_rl] finished in 30202.1s; errors: 0
+Pipeline finished in 30207.6s; errors: 0
+2026-12-28 06:33:54 chunk 5 pipeline exit 0
+/home/skrynnik/experiments/car-like-tuning/progress-repo/archives/search2/chunk-05-20261228-063354.tgz
+size 2044692
 ```
 
 ## Diff-drive console
 
 ```
-mppi_rl.yaml timeout 21600
-mppi_n_step.yaml timeout 21600
-2026-12-28 06:08:24 starting chunk 3 timeout 21600s
 Configs: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-diff-drive-2026-12-28-03-08-24
 Results: /home/skrynnik/mppi-rl-project/experiments/results/tuning-diff-drive-2026-12-28-03-08-24
 Logs: /home/skrynnik/mppi-rl-project/experiments/run/pipeline/logs/tuning-diff-drive-2026-12-28-03-08-24
 [mppi] tuning started
 [mppi] tuning: 10/100000 trials finished; best=5.042174951012285
+[mppi] tuning: 20/100000 trials finished; best=5.042174951012285
+[mppi] tuning: 30/100000 trials finished; best=5.042174951012285
+[mppi] tuning: 40/100000 trials finished; best=5.042174951012285
 ```
