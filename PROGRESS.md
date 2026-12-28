@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-28 05:36:51 MSK
+Updated: 2026-12-28 05:51:55 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -34,9 +34,9 @@ Diff-drive chunk: 2
 
 ### car-like mppi_rl
 
-- Finished trials: 1308
-- Complete: 53
-- Pruned: 1255
+- Finished trials: 1310
+- Complete: 54
+- Pruned: 1256
 - Failed: 0
 - Trials created: 1310
 - Trials reporting steps: 320
@@ -100,14 +100,14 @@ Diff-drive chunk: 2
 ## Car-like console
 
 ```
-[mppi] scenario 2/3: circle-layered-car-like-scenario-unc finished
-[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc started
-[mppi_rl] tuning: 180/100000 trials finished; best=5.916680669864517
-[mppi] scenario 3/3: corridor-diag-car-like-scenario-unc finished
-[mppi] finished in 25245.6s; errors: 0
-[mppi_rl] tuning: 190/100000 trials finished; best=5.916680669864517
 [mppi_rl] tuning: 200/100000 trials finished; best=5.912361153082854
 [mppi_rl] tuning: 210/100000 trials finished; best=5.912361153082854
+[mppi_rl] best trial #1269: value=5.912361153082854; params={'ma_min_dist_weight': 373.2108503880093, 'ma_av_dist_weight': 1.1199790964188778, 'ma_collision_weight': 205.7980619218361, 'goal_weight': 698.8840520396135, 'decreased_goal_multiplier': 0.001, 'terminal_weight': 91.44113314722063, 'jiggle_weight': 20.759813681623772, 'velocity_weight': 322.620357793418}
+[mppi_rl] tuning finished
+[mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-27-19-10-26/mppi_rl_config.xml
+[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
+[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
+[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
 ```
 
 ## Diff-drive console
