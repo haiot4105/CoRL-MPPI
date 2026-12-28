@@ -1,7 +1,7 @@
 # Tuning progress
 
-Updated: 2026-12-28 14:54:18 MSK
-Car-like status: running
+Updated: 2026-12-28 14:55:23 MSK
+Car-like status: between chunks or not running
 Diff-drive status: running
 Host: selectel
 Started: 2026-12-26 12:42:01 MSK
@@ -60,13 +60,13 @@ Diff-drive chunk: 3
 
 ### diff-drive mppi_rl
 
-- Finished trials: 576
+- Finished trials: 579
 - Complete: 56
-- Pruned: 520
+- Pruned: 523
 - Failed: 0
-- Trials created: 608
+- Trials created: 611
 - Trials reporting steps: 96
-- Mean step: 44.04 / 45
+- Mean step: 44.05 / 45
 - Step range: 36 to 45
 - Best completed value: 3.065
 
@@ -91,6 +91,7 @@ Diff-drive chunk: 3
 - `chunk-03-20261227-134451.tgz`
 - `chunk-04-20261227-221021.tgz`
 - `chunk-05-20261228-063354.tgz`
+- `chunk-06-20261228-145522.tgz`
 - `latest.tgz`
 
 ### Diff-drive
@@ -102,14 +103,14 @@ Diff-drive chunk: 3
 ## Car-like console
 
 ```
-[mppi_rl] best trial #1455: value=5.869980879836595; params={'ma_min_dist_weight': 361.9000162496437, 'ma_av_dist_weight': 3.5276454927270544, 'ma_collision_weight': 340.8131328510019, 'goal_weight': 834.2713599392496, 'decreased_goal_multiplier': 0.001, 'terminal_weight': 48.29983023466569, 'jiggle_weight': 17.502190176195747, 'velocity_weight': 482.96689159159047}
-[mppi_rl] tuning finished
-[mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-28-03-33-59/mppi_rl_config.xml
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
-[mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
-[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
 [mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
 [mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc finished
+[mppi_rl] finished in 30074.6s; errors: 0
+Pipeline finished in 30082.8s; errors: 0
+2026-12-28 14:55:22 chunk 6 pipeline exit 0
+/home/skrynnik/experiments/car-like-tuning/progress-repo/archives/search2/chunk-06-20261228-145522.tgz
+size 2532815
 ```
 
 ## Diff-drive console
