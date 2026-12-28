@@ -1,6 +1,6 @@
 # Tuning progress
 
-Updated: 2026-12-28 14:39:14 MSK
+Updated: 2026-12-28 14:54:18 MSK
 Car-like status: running
 Diff-drive status: running
 Host: selectel
@@ -60,13 +60,13 @@ Diff-drive chunk: 3
 
 ### diff-drive mppi_rl
 
-- Finished trials: 564
-- Complete: 54
-- Pruned: 510
+- Finished trials: 576
+- Complete: 56
+- Pruned: 520
 - Failed: 0
-- Trials created: 596
+- Trials created: 608
 - Trials reporting steps: 96
-- Mean step: 43.98 / 45
+- Mean step: 44.04 / 45
 - Step range: 36 to 45
 - Best completed value: 3.065
 
@@ -102,25 +102,25 @@ Diff-drive chunk: 3
 ## Car-like console
 
 ```
-[mppi] finished in 25906.8s; errors: 0
-[mppi_rl] tuning: 200/100000 trials finished; best=5.869980879836595
 [mppi_rl] best trial #1455: value=5.869980879836595; params={'ma_min_dist_weight': 361.9000162496437, 'ma_av_dist_weight': 3.5276454927270544, 'ma_collision_weight': 340.8131328510019, 'goal_weight': 834.2713599392496, 'decreased_goal_multiplier': 0.001, 'terminal_weight': 48.29983023466569, 'jiggle_weight': 17.502190176195747, 'velocity_weight': 482.96689159159047}
 [mppi_rl] tuning finished
 [mppi_rl] XML ready: /home/skrynnik/mppi-rl-project/experiments/tasks/configs/tuning-car-like-2026-12-28-03-33-59/mppi_rl_config.xml
 [mppi_rl] scenario 1/3: circle-car-like-scenario-unc started
 [mppi_rl] scenario 1/3: circle-car-like-scenario-unc finished
 [mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc started
+[mppi_rl] scenario 2/3: circle-layered-car-like-scenario-unc finished
+[mppi_rl] scenario 3/3: corridor-diag-car-like-scenario-unc started
 ```
 
 ## Diff-drive console
 
 ```
-[mppi] scenario 3/3: corridor-diag-scenario-unc finished
-[mppi] finished in 24454.9s; errors: 0
 [mppi_rl] tuning: 10/100000 trials finished; best=3.0802361721730342
 [mppi_rl] tuning: 20/100000 trials finished; best=3.0802361721730342
 [mppi_rl] tuning: 30/100000 trials finished; best=3.0802361721730342
 [mppi_rl] tuning: 40/100000 trials finished; best=3.0802361721730342
 [mppi_rl] tuning: 50/100000 trials finished; best=3.064999530189088
 [mppi_rl] tuning: 60/100000 trials finished; best=3.064999530189088
+[mppi_rl] tuning: 70/100000 trials finished; best=3.064999530189088
+[mppi_rl] tuning: 80/100000 trials finished; best=3.064999530189088
 ```
