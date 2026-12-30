@@ -48,7 +48,7 @@ def plot_av_metric_per_agents(
             title,
             fontsize=48,
             fontweight="bold",
-            fontfamily="JetBrains Mono",
+            fontfamily="JetBrainsMono NFM",
             color="#000000",
             pad=20,
         )
@@ -124,14 +124,14 @@ def plot_av_metric_per_agents(
             f"{metric_disp_name}, {units}",
             fontsize=44,
             labelpad=20,
-            fontfamily="JetBrains Mono",
+            fontfamily="JetBrainsMono NFM",
             fontweight="normal",
         )
     ax.set_xlabel(
         "Number of agents",
         fontsize=44,
         labelpad=20,
-        fontfamily="JetBrains Mono",
+        fontfamily="JetBrainsMono NFM",
         fontweight="normal",
     )
     # ax.legend(plots_leg, makespan_legend, fontsize=24, bbox_to_anchor=(1.04, 1.0))

@@ -16,7 +16,7 @@
 		<disable_noise_speed_threshold>0.0</disable_noise_speed_threshold>
 	</experiment>
 	<algorithm name="mppi_rl">
-		<batch_size>250</batch_size>
+		<batch_size>150</batch_size>
 		<time_steps>31</time_steps>
 		<sample_mean>[0.0, 0.0]</sample_mean>
 		<sample_cov>[[0.2, 0.0], [0.0, 4.0]]</sample_cov>
