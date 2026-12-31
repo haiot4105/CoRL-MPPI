@@ -503,8 +503,8 @@ def validate_config(config: MutableMapping[str, Any]) -> None:
         config["search_space"] = {}
 
 
-def run_tuning(config_path: str, *, callbacks=None) -> optuna.Study:
-    """Run the existing tuning workflow and return its completed study."""
+def run_tuning(config_path: str, *, callbacks=None, trial_interval=None, on_interval=None) -> optuna.Study:
+    """Run one study, optionally pausing between blocks of trials for evaluation."""
     config, yaml_path = load_tuning_config(config_path)
     validate_config(config)
 
@@ -557,12 +557,19 @@ def run_tuning(config_path: str, *, callbacks=None) -> optuna.Study:
             skip_if_exists=True,
         )
 
-    study.optimize(
-        objective,
-        n_trials=int(study_cfg.get("n_trials", 100)),
-        n_jobs=int(study_cfg.get("n_jobs", 1)),
-        callbacks=callbacks,
-    )
+    total = int(study_cfg.get("n_trials", 100))
+    interval = total if trial_interval is None else trial_interval
+    for start in range(0, total, interval):
+        # Wait for all parallel trials in this block, including pruned trials.
+        count = min(interval, total - start)
+        study.optimize(
+            objective,
+            n_trials=count,
+            n_jobs=int(study_cfg.get("n_jobs", 1)),
+            callbacks=callbacks,
+        )
+        if start + count < total and on_interval is not None:
+            on_interval(study, start + count)
     print("Best:", study.best_params, study.best_value)
     return study
 

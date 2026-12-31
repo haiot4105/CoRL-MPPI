@@ -12,6 +12,7 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 import traceback
 import xml.etree.ElementTree as ET
@@ -108,6 +109,9 @@ def load_plan(config_path):
     experiment = config.get("experiment")
     if experiment is not None and not isinstance(experiment, dict):
         raise ValueError("experiment must be a mapping")
+    interval = (experiment or {}).get("every_n_trials")
+    if interval is not None:
+        integer(interval, "experiment.every_n_trials", 1)
     overrides = (experiment or {}).get("overrides", {})
     if not isinstance(overrides, dict):
         raise ValueError("experiment.overrides must be a mapping")
@@ -187,7 +191,7 @@ def load_plan(config_path):
     if not isinstance(prefix, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", prefix):
         raise ValueError("Invalid output.run_prefix")
     run_name = prefix + datetime.datetime.now().strftime("-%Y-%m-%d-%H-%M-%S")
-    return dict(algorithms=algorithms, enabled=enabled, overrides=overrides,
+    return dict(algorithms=algorithms, enabled=enabled, overrides=overrides, interval=interval,
                 scenarios=scenarios, limit=limit, storages=sorted(storages),
                 configs_dir=resolve(output.get("configs_dir", "../../../tasks/configs"), base) / run_name,
                 logs_dir=resolve(output.get("logs_dir", Path(__file__).resolve().parent / "logs"), base) / run_name,
@@ -216,6 +220,31 @@ def scenario_command(scenario, name, configs_dir, results_dir):
     return command
 
 
+def run_experiments(name, run_name, plan, events):
+    errors = []
+    for index, scenario in enumerate(plan["scenarios"], 1):
+        label = f"scenario {index}/{len(plan['scenarios'])}: {scenario['path'].name}"
+        if run_name != name:
+            label = f"{run_name} {label}"
+        events.put((name, label + " started"))
+        # Separate directories only for names that would collide in multiple_run.
+        basename = scenario["path"].name.replace("-", "_")
+        duplicate = any(s["path"].name.replace("-", "_") == basename
+                        for s in plan["scenarios"][:index - 1])
+        results = plan["results_dir"] / f"scenario-{index}" if duplicate else plan["results_dir"]
+        results.mkdir(exist_ok=True)
+        try:
+            command = scenario_command(scenario, run_name, plan["configs_dir"], results)
+            print("Command:", command, flush=True)
+            subprocess.run(command, cwd=EXPERIMENTS_ROOT, check=True)
+            events.put((name, label + " finished"))
+        except Exception as error:
+            traceback.print_exc()
+            errors.append(f"{label}: {error}")
+            events.put((name, label + f" FAILED: {error}"))
+    return errors
+
+
 def algorithm_worker(algorithm, plan, events):
     os.setsid()
     signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -225,6 +254,29 @@ def algorithm_worker(algorithm, plan, events):
     with (plan["logs_dir"] / f"{name}.log").open("w", buffering=1) as log:
         os.dup2(log.fileno(), 1)
         os.dup2(log.fileno(), 2)
+        last_params = None
+        last_run = None
+
+        def report(message):
+            print(message, flush=True)
+            events.put((name, message))
+
+        def evaluate(best, step=None):
+            nonlocal last_params, last_run
+            run_name = name if step is None else f"{name}_{step}"
+            destination = plan["configs_dir"] / f"{run_name}_config.xml"
+            generate_xml(algorithm["xml_path"], destination, best, plan["overrides"])
+            events.put((name, f"XML ready: {destination}"))
+            if best == last_params:
+                report(f"{run_name}: unchanged best parameters, skipping experiments; results: {last_run}_result_*")
+                return
+
+            failures = run_experiments(name, run_name, plan, events)
+            errors.extend(failures)
+            if not failures:
+                last_params = best
+                last_run = run_name
+
         try:
             best = {}
             if plan["enabled"]:
@@ -233,8 +285,8 @@ def algorithm_worker(algorithm, plan, events):
                 tuning_config = read_yaml(algorithm["tuning_config"])
                 total = tuning_config["study"].get("n_trials", 100)
                 completed = 0
-                import threading
                 callback_lock = threading.Lock()
+
                 def progress(study, trial):
                     nonlocal completed
                     with callback_lock:
@@ -245,31 +297,22 @@ def algorithm_worker(algorithm, plan, events):
                             except ValueError:
                                 best_value = "no completed trial"
                             events.put((name, f"tuning: {completed}/{total} trials finished; best={best_value}"))
-                study = run_tuning(str(algorithm["tuning_config"]), callbacks=[progress])
+
+                def checkpoint(study, step):
+                    try:
+                        trial = study.best_trial
+                    except ValueError:
+                        report(f"After {step} trials: no completed trial, skipping experiments")
+                        return
+                    report(f"After {step} trials: best trial #{trial.number}, value={trial.value}")
+                    evaluate(trial.params, step)
+
+                study = run_tuning(str(algorithm["tuning_config"]), callbacks=[progress],
+                                   trial_interval=plan["interval"], on_interval=checkpoint)
                 best = study.best_params
-                events.put((name, f"best trial #{study.best_trial.number}: value={study.best_value}; params={best}"))
+                report(f"best trial #{study.best_trial.number}: value={study.best_value}; params={best}")
                 events.put((name, "tuning finished"))
-            destination = plan["configs_dir"] / f"{name}_config.xml"
-            generate_xml(algorithm["xml_path"], destination, best, plan["overrides"])
-            events.put((name, f"XML ready: {destination}"))
-            for index, scenario in enumerate(plan["scenarios"], 1):
-                label = f"scenario {index}/{len(plan['scenarios'])}: {scenario['path'].name}"
-                events.put((name, label + " started"))
-                # Separate directories only for names that would collide in multiple_run.
-                basename = scenario["path"].name.replace("-", "_")
-                duplicate = any(s["path"].name.replace("-", "_") == basename
-                                for s in plan["scenarios"][:index - 1])
-                results = plan["results_dir"] / f"scenario-{index}" if duplicate else plan["results_dir"]
-                results.mkdir(exist_ok=True)
-                try:
-                    command = scenario_command(scenario, name, plan["configs_dir"], results)
-                    print("Command:", command, flush=True)
-                    subprocess.run(command, cwd=EXPERIMENTS_ROOT, check=True)
-                    events.put((name, label + " finished"))
-                except Exception as error:
-                    traceback.print_exc()
-                    errors.append(f"{label}: {error}")
-                    events.put((name, label + f" FAILED: {error}"))
+            evaluate(best)
         except Exception as error:
             traceback.print_exc()
             errors.append(str(error))
